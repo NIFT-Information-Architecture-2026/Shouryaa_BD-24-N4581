@@ -82,7 +82,6 @@ const BotanicalSpeciesLibrary = {
         ${seedDetail}
         <circle cx="-7" cy="218" r="0.9" fill="var(--border-chalk)" opacity="0.5" />
         <circle cx="8" cy="216" r="0.9" fill="var(--border-chalk)" opacity="0.5" />
-        <text class="plant-stage-label" x="0" y="196" font-family="'Kalam', cursive" font-size="10" fill="${whisperColor}" text-anchor="middle" opacity="${whisperOpacity}">${whisperText}</text>
       `;
     }
 
@@ -118,7 +117,6 @@ const BotanicalSpeciesLibrary = {
         <path class="plant-soil-mound" d="M -20 215 Q 0 207 20 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" />
         <path class="plant-stem" d="M 0 215 Q 1 195 0 178" stroke="var(--chalk-mint)" ${stemStroke} stroke-linecap="round" fill="none" />
         ${leafMorph}
-        <text class="plant-stage-label" x="0" y="166" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-mint)" text-anchor="middle">Sprout</text>
       `;
     }
 
@@ -193,7 +191,6 @@ const BotanicalSpeciesLibrary = {
         <path class="plant-soil-mound" d="M -18 215 Q 0 209 18 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" />
         <path class="plant-stem" d="${stemPath}" stroke="var(--chalk-mint)" stroke-width="${stemWidth}" stroke-linecap="round" fill="none" />
         ${leaves}
-        <text class="plant-stage-label" x="0" y="122" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-mint)" text-anchor="middle">Branching</text>
       `;
     }
 
@@ -296,7 +293,6 @@ const BotanicalSpeciesLibrary = {
         <path class="plant-stem" d="${stemD}" stroke="var(--chalk-mint)" stroke-width="${stemWidth}" stroke-linecap="round" fill="none" />
         ${leaves}
         ${budPath}
-        <text class="plant-stage-label" x="0" y="78" font-family="'Kalam', cursive" font-size="10" fill="#EF476F" text-anchor="middle">Budding</text>
       `;
     }
 
@@ -332,7 +328,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-24" y="82" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
             <text x="22" y="86" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="62" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -378,7 +373,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-18" y="44" font-family="'Kalam', cursive" font-size="12" fill="#B388FF">✦</text>
             <text x="16" y="58" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="28" font-family="'Kalam', cursive" font-size="10" fill="#B388FF" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -407,7 +401,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-26" y="68" font-family="'Kalam', cursive" font-size="12" fill="#FF4D6D">✦</text>
             <text x="24" y="74" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="48" font-family="'Kalam', cursive" font-size="10" fill="#E63946" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -435,7 +428,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-22" y="60" font-family="'Kalam', cursive" font-size="12" fill="#FF85A1">✦</text>
             <text x="20" y="64" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="44" font-family="'Kalam', cursive" font-size="10" fill="#FF5C8A" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -470,7 +462,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-24" y="74" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
             <text x="22" y="78" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="54" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -505,7 +496,6 @@ const BotanicalSpeciesLibrary = {
             <text x="36" y="48" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
             <text x="20" y="24" font-family="'Kalam', cursive" font-size="14" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="18" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -542,7 +532,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-26" y="74" font-family="'Kalam', cursive" font-size="12" fill="#4CC9F0">✦</text>
             <text x="18" y="94" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="66" font-family="'Kalam', cursive" font-size="10" fill="#4361EE" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -574,7 +563,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-26" y="44" font-family="'Kalam', cursive" font-size="13" fill="#B388FF">✦</text>
             <text x="24" y="50" font-family="'Kalam', cursive" font-size="11" fill="var(--chalk-amber)">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="28" font-family="'Kalam', cursive" font-size="10" fill="#9D4EDD" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -619,7 +607,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-26" y="74" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
             <text x="24" y="80" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="60" font-family="'Kalam', cursive" font-size="10" fill="#48CAE4" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -655,7 +642,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-24" y="74" font-family="'Kalam', cursive" font-size="12" fill="#FCBF49">✦</text>
             <text x="22" y="78" font-family="'Kalam', cursive" font-size="10" fill="#F77F00">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="56" font-family="'Kalam', cursive" font-size="10" fill="#F77F00" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -691,7 +677,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-24" y="60" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
             <text x="22" y="66" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="44" font-family="'Kalam', cursive" font-size="10" fill="#0077B6" text-anchor="middle">Bloomed</text>
         `;
       }
 
@@ -726,7 +711,6 @@ const BotanicalSpeciesLibrary = {
             <text x="-24" y="68" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
             <text x="22" y="72" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
-          <text class="plant-stage-label" x="0" y="52" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA" text-anchor="middle">Bloomed</text>
         `;
       }
     }
@@ -1402,7 +1386,8 @@ const ChalkMeadowPanorama = {
     const labelColor = isToday ? 'style="fill: var(--chalk-amber); font-weight:700;"' : (isFuture ? 'style="opacity: 0.55;"' : '');
     const underlineColor = isToday ? 'stroke="var(--chalk-amber)" stroke-width="2.2"' : (isFuture ? 'stroke="var(--border-chalk)" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.45"' : 'stroke="var(--text-primary)" stroke-width="2" opacity="0.8"');
     const isBloom = stage === 4;
-    const todayBadge = isToday ? `<text x="0" y="253" font-family="'Kalam', cursive" font-size="12" font-weight="700" fill="var(--chalk-amber)" text-anchor="middle">★ Today</text>` : (isBloom ? `<text x="0" y="253" font-family="'Kalam', cursive" font-size="11" font-weight="700" fill="var(--chalk-coral)" text-anchor="middle">🌸 Bloom</text>` : '');
+    const stageNamesShort = ['Seed', 'Sprout', 'Stem', 'Bud', 'Bloom'];
+    const todayBadge = isToday ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="12" font-weight="700" fill="var(--chalk-amber)" text-anchor="middle">★ Today</text>` : (isBloom ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="11" font-weight="700" fill="var(--chalk-coral)" text-anchor="middle">🌸 Bloom</text>` : (stage > 0 && !isFuture ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="10" fill="var(--text-muted)" text-anchor="middle" opacity="0.8">${stageNamesShort[stage]}</text>` : ''));
     const todayPedestal = isToday ? `
       <!-- Soft Amber Ground Highlight for Today's Specimen (highlighted wash, no circle) -->
       <ellipse cx="0" cy="220" rx="38" ry="8" fill="rgba(255, 209, 102, 0.16)" />
