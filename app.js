@@ -1386,8 +1386,6 @@ const ChalkMeadowPanorama = {
     const labelColor = isToday ? 'style="fill: var(--chalk-amber); font-weight:700;"' : (isFuture ? 'style="opacity: 0.55;"' : '');
     const underlineColor = isToday ? 'stroke="var(--chalk-amber)" stroke-width="2.2"' : (isFuture ? 'stroke="var(--border-chalk)" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.45"' : 'stroke="var(--text-primary)" stroke-width="2" opacity="0.8"');
     const isBloom = stage === 4;
-    const stageNamesShort = ['Seed', 'Sprout', 'Stem', 'Bud', 'Bloom'];
-    const todayBadge = isToday ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="12" font-weight="700" fill="var(--chalk-amber)" text-anchor="middle">★ Today</text>` : (isBloom ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="11" font-weight="700" fill="var(--chalk-coral)" text-anchor="middle">🌸 Bloom</text>` : (stage > 0 && !isFuture ? `<text x="0" y="258" font-family="'Kalam', cursive" font-size="10" fill="var(--text-muted)" text-anchor="middle" opacity="0.8">${stageNamesShort[stage]}</text>` : ''));
     const todayPedestal = isToday ? `
       <!-- Soft Amber Ground Highlight for Today's Specimen (highlighted wash, no circle) -->
       <ellipse cx="0" cy="220" rx="38" ry="8" fill="rgba(255, 209, 102, 0.16)" />
@@ -1415,11 +1413,10 @@ const ChalkMeadowPanorama = {
         <g class="${hotspotClasses}" ${delayStyle} id="plant-hotspot-d${day}">
           ${plantArtwork}
         </g>
-        <!-- Ground Day Number, Highlight & Today Badge (anchored, static) -->
+        <!-- Ground Day Number & Highlight (anchored, static) -->
         ${isToday ? `<rect x="-19" y="222" width="38" height="15" rx="4" fill="rgba(255, 209, 102, 0.22)" />` : ''}
         <text x="0" y="${isToday ? 234 : 238}" class="meadow-chalk-label" ${labelColor} text-anchor="middle">D${day}</text>
         <path d="M -16 ${isToday ? 241 : 244} Q 0 ${isToday ? 243 : 246} 16 ${isToday ? 241 : 244}" ${underlineColor} stroke-linecap="round" fill="none" />
-        ${todayBadge}
       </g>
     `;
   },
