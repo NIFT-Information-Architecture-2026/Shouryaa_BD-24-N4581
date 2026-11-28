@@ -948,7 +948,46 @@ body {
 .task-card-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+
+/* Today's Slate Serene Empty State Card */
+.slate-empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 44px 28px;
+  gap: 8px;
+  border: 1.5px dashed var(--border-chalk);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  margin: 10px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.slate-empty-seed-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+  opacity: 0.95;
+}
+
+.slate-empty-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.slate-empty-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 480px;
 }
 
 /* Task Card (Uniform neutral styling, no colored borders or backgrounds for priority) */
@@ -1471,15 +1510,31 @@ body {
   padding: 2px 0;
 }
 
+.upcoming-est-time-input {
+  width: 90px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 6px 12px !important;
+  font-size: 14.5px !important;
+  box-sizing: border-box !important;
+}
+
 .bucket-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 14px 10px;
+  padding: 26px 14px;
   color: var(--text-muted);
-  font-size: 12px;
-  border: 1px dashed var(--border-chalk);
+  font-size: 13.5px;
+  min-height: 100px;
+  flex: 1;
+  border: 1.5px dashed var(--border-chalk);
   border-radius: var(--radius-sm);
   background: var(--bg-hover);
   margin: 0;
+  line-height: 1.45;
 }
 
 /* Compact Upcoming Task Card with proportional spacing */
@@ -2364,7 +2419,7 @@ svg.anim-unfurl-bloom .plant-stage-label {
 .botanical-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -2373,8 +2428,8 @@ svg.anim-unfurl-bloom .plant-stage-label {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-sm);
-  padding: 10px 8px;
-  min-height: 112px;
+  padding: 12px 10px;
+  min-height: 126px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2433,9 +2488,9 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 }
 
 .tile-artwork-svg {
-  width: 44px;
-  height: 44px;
-  margin: 4px 0;
+  width: 48px;
+  height: 48px;
+  margin: 4px auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2792,22 +2847,23 @@ body.theme-white-board .habit-graph-viewport-wrap {
 }
 
 .habit-empty-icon {
-  font-size: 30px;
-  opacity: 0.85;
+  font-size: 34px;
+  opacity: 0.9;
 }
 
 .habit-empty-title {
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
 
 .habit-empty-subtext {
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--text-muted);
-  max-width: 400px;
+  max-width: 440px;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .habit-list-empty-state {
@@ -2815,28 +2871,44 @@ body.theme-white-board .habit-graph-viewport-wrap {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 20px;
+  padding: 40px 24px;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
   background: var(--bg-surface-elevated);
-  border: 1px dashed var(--border-chalk);
-  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-chalk);
+  border-radius: var(--radius-md);
 }
 
 .habit-empty-sprout {
-  font-size: 28px;
-  opacity: 0.8;
+  font-size: 34px;
+  margin-bottom: 2px;
 }
 
 .habit-empty-msg {
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
 
 .habit-empty-hint {
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.btn-plant-first-habit {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 24px;
+  font-size: 15px;
+  border-radius: 22px;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
 }
 
 .habit-header-row {
@@ -3274,7 +3346,7 @@ body.theme-parchment-cream .maximize-focus-btn:hover {
 
 /* 3. Task Anchor Pill Neatly Positioned Above Timer */
 .focus-task-headline-wrap {
-  margin: 0 0 clamp(52px, 7vh, 80px) 0;
+  margin: 0 0 clamp(24px, 3.4vh, 36px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3291,7 +3363,8 @@ body.theme-parchment-cream .maximize-focus-btn:hover {
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--border-chalk);
   border-radius: 24px;
-  padding: 5px 18px 5px 14px;
+  padding: 6px 20px 6px 16px;
+  min-width: 300px;
   max-width: 90vw;
   box-sizing: border-box;
   transition: all 0.2s ease;
@@ -3360,8 +3433,8 @@ body.theme-parchment-cream .focus-task-icon {
 
 .clock-display-wrapper {
   position: relative;
-  width: clamp(300px, 38vh, 360px);
-  height: clamp(300px, 38vh, 360px);
+  width: clamp(380px, 46vh, 440px);
+  height: clamp(380px, 46vh, 440px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3378,21 +3451,21 @@ body.theme-parchment-cream .focus-task-icon {
   width: 125%;
   height: 125%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(82, 183, 149, 0.08) 0%, rgba(30, 56, 44, 0.035) 48%, transparent 70%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.12) 0%, rgba(30, 56, 44, 0.05) 50%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
 
 body.theme-dark-slate .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(82, 183, 149, 0.065) 0%, rgba(24, 38, 30, 0.03) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.12) 0%, rgba(24, 38, 30, 0.05) 50%, transparent 72%);
 }
 
 body.theme-vintage-green .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(82, 183, 149, 0.09) 0%, rgba(35, 65, 48, 0.045) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.14) 0%, rgba(35, 65, 48, 0.06) 50%, transparent 72%);
 }
 
 body.theme-parchment-cream .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(46, 139, 102, 0.06) 0%, rgba(46, 139, 102, 0.02) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(46, 139, 102, 0.09) 0%, rgba(46, 139, 102, 0.03) 50%, transparent 72%);
 }
 
 .clock-ring-svg-container {
@@ -3469,7 +3542,7 @@ body.theme-parchment-cream .time-status-underline {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: clamp(48px, 6.5vh, 72px);
+  margin-top: clamp(28px, 3.8vh, 40px);
   margin-bottom: 0;
   position: relative;
   z-index: 5;
@@ -3482,11 +3555,11 @@ body.theme-parchment-cream .time-status-underline {
   font-weight: 700;
   border: none;
   border-radius: 28px;
-  min-height: 44px;
-  height: 44px;
+  min-height: 48px;
+  height: 48px;
   box-sizing: border-box;
-  padding: 0 28px;
-  font-size: 15.5px;
+  padding: 0 34px;
+  font-size: 16.5px;
   letter-spacing: 0.2px;
   box-shadow: 0 4px 18px rgba(82, 183, 149, 0.28);
   display: inline-flex;
@@ -3520,8 +3593,11 @@ body.theme-parchment-cream .play-btn:hover {
 
 .end-btn {
   border-radius: 28px;
-  padding: clamp(8px, 1.2vh, 10px) clamp(16px, 2vw, 20px);
-  font-size: 12.5px;
+  min-height: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 24px;
+  font-size: 14px;
   font-weight: 600;
   background: transparent;
   border: 1px solid var(--border-chalk, rgba(255, 255, 255, 0.2));
@@ -3553,7 +3629,7 @@ body.focus-session-active .end-btn {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: clamp(32px, 4.2vh, 46px);
+  margin-top: clamp(22px, 2.8vh, 30px);
   margin-bottom: 0;
   position: relative;
   z-index: 25;
@@ -3938,25 +4014,25 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
 .focus-fern-top-left {
   top: 0;
   left: 0;
-  width: clamp(190px, 22vw, 320px);
-  height: clamp(170px, 20vw, 290px);
+  width: clamp(220px, 24vw, 360px);
+  height: clamp(200px, 22vw, 330px);
 }
 
 .focus-fern-bottom-right {
   bottom: 0;
   right: 0;
-  width: clamp(210px, 24vw, 340px);
-  height: clamp(190px, 22vw, 310px);
+  width: clamp(240px, 26vw, 380px);
+  height: clamp(220px, 24vw, 350px);
 }
 
 body.focus-maximized .focus-fern-top-left {
-  width: clamp(230px, 25vw, 380px);
-  height: clamp(200px, 23vw, 340px);
+  width: clamp(250px, 27vw, 400px);
+  height: clamp(220px, 24vw, 360px);
 }
 
 body.focus-maximized .focus-fern-bottom-right {
-  width: clamp(250px, 27vw, 420px);
-  height: clamp(220px, 25vw, 370px);
+  width: clamp(270px, 29vw, 440px);
+  height: clamp(240px, 26vw, 390px);
 }
 
 .botanical-fern-svg {
@@ -3967,18 +4043,18 @@ body.focus-maximized .focus-fern-bottom-right {
 
 /* Corner Fern Palettes Across Themes */
 body.theme-vintage-green .focus-fern-corner {
-  color: #1e3e2b;
-  opacity: 0.88;
+  color: #52B795;
+  opacity: 0.16;
 }
 
 body.theme-dark-slate .focus-fern-corner {
-  color: #16241c;
-  opacity: 0.78;
+  color: #52B795;
+  opacity: 0.14;
 }
 
 body.theme-parchment-cream .focus-fern-corner {
-  color: #3b5649;
-  opacity: 0.18;
+  color: #2E8B66;
+  opacity: 0.13;
 }
 
 /* Frond layer depths for organic silhouette effect */
@@ -4235,7 +4311,7 @@ body.focus-maximized .focus-main-cluster {
 
 /* Task Header & Task Selector Pill */
 .focus-task-headline-wrap {
-  margin: 0 0 clamp(52px, 7vh, 80px) 0;
+  margin: 0 0 clamp(24px, 3.4vh, 36px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4243,7 +4319,7 @@ body.focus-maximized .focus-main-cluster {
 }
 
 body.focus-maximized .focus-task-headline-wrap {
-  margin: 0 0 clamp(52px, 7vh, 84px) 0 !important;
+  margin: 0 0 clamp(24px, 3.4vh, 40px) 0 !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -4558,17 +4634,17 @@ body.focus-maximized .time-label {
 }
 
 body.focus-maximized .focus-primary-controls-wrap {
-  margin-top: clamp(48px, 6.5vh, 72px) !important;
+  margin-top: clamp(28px, 3.8vh, 40px) !important;
   margin-bottom: 0 !important;
 }
 
 body.focus-maximized .play-btn {
-  padding: clamp(12px, 1.6vh, 14px) clamp(30px, 3.5vw, 40px) !important;
-  font-size: 15.5px !important;
+  padding: clamp(12px, 1.6vh, 16px) clamp(32px, 3.8vw, 44px) !important;
+  font-size: 16.5px !important;
 }
 
 body.focus-maximized .focus-secondary-control-bar {
-  margin-top: clamp(32px, 4.2vh, 46px) !important;
+  margin-top: clamp(22px, 2.8vh, 30px) !important;
   margin-bottom: 0 !important;
 }
 
@@ -6642,10 +6718,37 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-task-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 24px 10px;
+  padding: 38px 20px;
+  gap: 8px;
+  flex: 1;
+  min-height: 180px;
+}
+
+.dash-empty-seed {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+  opacity: 0.9;
+}
+
+.dash-empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.dash-empty-sub {
+  font-size: 14px;
   color: var(--text-muted);
-  font-size: 12.5px;
+  margin: 0;
+  line-height: 1.45;
+  max-width: 360px;
 }
 
 /* Big Box 2: Growth Progress (Large Visually Appealing Daily Flower) */
@@ -7445,30 +7548,30 @@ body.theme-parchment-cream .carried-mini-indicator {
 .upcoming-unified-empty-state {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 22px 26px;
+  gap: 18px;
+  padding: 26px 30px;
   border: 1.5px dashed var(--border-chalk);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-surface);
   margin: 12px 0 20px 0;
 }
 
 .upcoming-unified-empty-state .empty-state-icon {
-  font-size: 26px;
+  font-size: 32px;
   color: var(--chalk-mint);
-  opacity: 0.85;
+  opacity: 0.9;
   flex-shrink: 0;
 }
 
 .upcoming-unified-empty-state .empty-state-text h4 {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 3px 0;
+  margin: 0 0 4px 0;
 }
 
 .upcoming-unified-empty-state .empty-state-text p {
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--text-muted);
   margin: 0;
   line-height: 1.5;
@@ -7619,8 +7722,8 @@ body.theme-parchment-cream .rhythm-ring-percentage {
   align-items: center;
   justify-content: center;
   position: relative;
-  width: clamp(360px, 44vh, 420px);
-  height: clamp(360px, 44vh, 420px);
+  width: clamp(380px, 46vh, 440px);
+  height: clamp(380px, 46vh, 440px);
   margin: 0 auto;
 }
 
@@ -7643,7 +7746,7 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 
 .time-readout {
   font-family: 'Caveat', cursive, var(--font-chalk) !important;
-  font-size: clamp(78px, 9vh, 92px) !important;
+  font-size: clamp(84px, 10.5vh, 98px) !important;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1;
@@ -7751,14 +7854,14 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 }
 
 .calendar-day-tile .day-num {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .calendar-day-tile .tile-bottom {
-  font-size: 12px;
-  line-height: 1.25;
+  font-size: 13px;
+  line-height: 1.3;
 }
 
 /* --- 7. Theme Specific Adjustments for Cohesion --- */

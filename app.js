@@ -3049,7 +3049,13 @@ function renderDashboard() {
   if (taskStream) {
     taskStream.innerHTML = '';
     if (todayTasks.length === 0) {
-      taskStream.innerHTML = `<div class="dash-task-empty chalk-font">No tasks on today's slate yet.</div>`;
+      taskStream.innerHTML = `
+        <div class="dash-task-empty">
+          <div class="dash-empty-seed">${ChalkBotanicals.renderRestingSeed(44)}</div>
+          <h4 class="chalk-font dash-empty-title">Your slate is clear today</h4>
+          <p class="dash-empty-sub">Plan a task from Upcoming or focus freely on what matters.</p>
+        </div>
+      `;
     } else {
       const priorityWeights = { HIGH: 3, MEDIUM: 2, LOW: 1 };
       const sortedTodayTasks = [...todayTasks].sort((a, b) => {
@@ -3473,10 +3479,10 @@ function renderTodaySlate() {
 
   if (todayTasks.length === 0) {
     taskList.innerHTML = `
-      <div class="chalk-card" style="text-align:center; padding: 24px 16px;">
-        <div style="display:flex; justify-content:center; margin-bottom:6px;">${ChalkBotanicals.renderRestingSeed(36)}</div>
-        <h4 class="chalk-font" style="font-size: 15px;">A Clean Slate</h4>
-        <p style="color: var(--text-muted); font-size: 12px; margin-top: 2px;">Write a task above or enjoy this quiet moment of rest.</p>
+      <div class="slate-empty-state-card chalk-card">
+        <div class="slate-empty-seed-wrap">${ChalkBotanicals.renderRestingSeed(52)}</div>
+        <h4 class="chalk-font slate-empty-title">A Clean Slate</h4>
+        <p class="slate-empty-desc">Write a task above or enjoy this quiet moment of rest.</p>
       </div>
     `;
     populateFocusTaskDropdown();
@@ -5395,9 +5401,10 @@ function renderHabitLedger() {
   if (habits.length === 0) {
     container.innerHTML = `
       <div class="habit-list-empty-state">
-        <p class="chalk-font habit-empty-msg">Small routines begin with one step.</p>
+        <span class="habit-empty-sprout">🌱</span>
+        <p class="chalk-font habit-empty-msg">Small routines begin with one step</p>
         <span class="habit-empty-hint">Track daily hydration, reading, mindfulness or wellness routines.</span>
-        <button type="button" class="chalk-btn primary-btn chalk-font btn-plant-first-habit" id="btn-plant-first-habit-list" style="margin-top: 10px; padding: 6px 16px; font-size: 13px;">
+        <button type="button" class="chalk-btn primary-btn chalk-font btn-plant-first-habit" id="btn-plant-first-habit-list">
           <i class="fa-solid fa-plus"></i> Create Habit
         </button>
       </div>
