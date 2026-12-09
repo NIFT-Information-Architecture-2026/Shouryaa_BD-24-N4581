@@ -2466,25 +2466,38 @@ class SoundscapeEngine {
     this.chimeEnabled = true;
     this.chimeVolume = 0.6;
     this.lastPlayedAt = {};
+    this.hasUserInteracted = false;
+  }
+
+  unlockFromGesture() {
+    this.hasUserInteracted = true;
+    try {
+      this.initContext();
+    } catch (e) {}
   }
 
   initContext() {
-    if (!this.ctx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return null;
-      this.ctx = new AudioContext();
-      this.masterLimiter = this.ctx.createDynamicsCompressor();
-      this.masterLimiter.threshold.setValueAtTime(-16, this.ctx.currentTime);
-      this.masterLimiter.knee.setValueAtTime(18, this.ctx.currentTime);
-      this.masterLimiter.ratio.setValueAtTime(6, this.ctx.currentTime);
-      this.masterLimiter.attack.setValueAtTime(0.005, this.ctx.currentTime);
-      this.masterLimiter.release.setValueAtTime(0.15, this.ctx.currentTime);
-      this.masterLimiter.connect(this.ctx.destination);
+    if (!this.hasUserInteracted) return null;
+    try {
+      if (!this.ctx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return null;
+        this.ctx = new AudioContext();
+        this.masterLimiter = this.ctx.createDynamicsCompressor();
+        this.masterLimiter.threshold.setValueAtTime(-16, this.ctx.currentTime);
+        this.masterLimiter.knee.setValueAtTime(18, this.ctx.currentTime);
+        this.masterLimiter.ratio.setValueAtTime(6, this.ctx.currentTime);
+        this.masterLimiter.attack.setValueAtTime(0.005, this.ctx.currentTime);
+        this.masterLimiter.release.setValueAtTime(0.15, this.ctx.currentTime);
+        this.masterLimiter.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    } catch (e) {
+      return null;
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
   }
 
   getDestination() {
@@ -2980,7 +2993,7 @@ function syncSoundControlsUI() {
 
   const ambVolIcon = document.getElementById('sound-volume-icon');
   if (ambVolIcon) {
-    setUiIcon(ambVolIcon, (!ambEnabled || sp.ambientVolume === 0 || AudioEngine.currentSound === 'none') ? 'volume-mute' : (sp.ambientVolume < 0.5 ? 'volume-low' : 'volume-high'));
+    setUiIcon(ambVolIcon, (!ambEnabled || sp.ambientVolume === 0) ? 'volume-mute' : (sp.ambientVolume < 0.5 ? 'volume-low' : 'volume-high'));
   }
   const chimeVolIcon = document.getElementById('chime-volume-icon');
   if (chimeVolIcon) {
@@ -3002,16 +3015,22 @@ function syncSoundControlsUI() {
     'brown-noise': 'Brown Noise',
     none: 'Mute'
   };
+  const selectedSound = sp.ambientSound || 'rain';
+  const activePillSound = sp.ambientMuted ? 'none' : selectedSound;
+
+  document.querySelectorAll('.sound-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.sound === activePillSound);
+  });
+
   if (sp.ambientMuted) {
     if (labelSound) labelSound.innerText = 'Muted';
     if (currentSoundName) currentSoundName.innerText = 'Muted';
     if (tabSoundIcon) setUiIcon(tabSoundIcon, 'volume-mute');
   } else {
-    const activeType = AudioEngine.currentSound !== 'none' ? AudioEngine.currentSound : (sp.ambientSound || 'none');
-    const displayName = activeType === 'none' ? 'Mute' : (soundNames[activeType] || 'Steady Rain');
+    const displayName = soundNames[selectedSound] || 'Steady Rain';
     if (labelSound) labelSound.innerText = displayName;
     if (currentSoundName) currentSoundName.innerText = displayName;
-    if (tabSoundIcon) setUiIcon(tabSoundIcon, activeType === 'none' ? 'volume-mute' : 'volume-high');
+    if (tabSoundIcon) setUiIcon(tabSoundIcon, 'volume-high');
   }
 }
 
@@ -3026,12 +3045,20 @@ function initSoundDesignSystem() {
   ensureSoundPrefs(AppState);
   syncSoundControlsUI();
 
+  // Satisfy browser autoplay policies cleanly: unlock Web Audio on first user interaction
+  const unlockAudioOnce = () => {
+    AudioEngine.unlockFromGesture();
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, { once: true, capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudioOnce, { once: true, capture: true, passive: true });
+
   // Interface sound toggles & sliders (Modal + Popover)
   ['btn-ui-sound-toggle', 'btn-ui-mute-icon', 'modal-interface-enabled'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      AudioEngine.unlockFromGesture();
       const next = !AppState.soundPrefs.interfaceEnabled;
       updateSoundPref({ interfaceEnabled: next });
       if (next) AudioEngine.playButtonTap();
@@ -3042,6 +3069,7 @@ function initSoundDesignSystem() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', (e) => {
+      AudioEngine.unlockFromGesture();
       const val = parseFloat(e.target.value);
       updateSoundPref({
         interfaceVolume: val,
@@ -3056,6 +3084,7 @@ function initSoundDesignSystem() {
     if (!el) return;
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      AudioEngine.unlockFromGesture();
       const next = !AppState.soundPrefs.chimeEnabled;
       updateSoundPref({ chimeEnabled: next });
       if (next) AudioEngine.playBloomChime();
@@ -3066,6 +3095,7 @@ function initSoundDesignSystem() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', (e) => {
+      AudioEngine.unlockFromGesture();
       const val = parseFloat(e.target.value);
       updateSoundPref({
         chimeVolume: val,
@@ -3079,10 +3109,13 @@ function initSoundDesignSystem() {
   if (modalAmbToggle) {
     modalAmbToggle.addEventListener('click', (e) => {
       e.stopPropagation();
+      AudioEngine.unlockFromGesture();
       const nextMuted = !AppState.soundPrefs.ambientMuted;
       updateSoundPref({ ambientMuted: nextMuted });
-      if (!nextMuted && AudioEngine.currentSound === 'none' && AppState.soundPrefs.ambientSound && AppState.soundPrefs.ambientSound !== 'none') {
-        AudioEngine.playSoundscape(AppState.soundPrefs.ambientSound);
+      if (nextMuted) {
+        AudioEngine.stopAll();
+      } else {
+        AudioEngine.playSoundscape(AppState.soundPrefs.ambientSound || 'rain');
       }
       syncSoundControlsUI();
     });
@@ -3100,6 +3133,7 @@ function initSoundDesignSystem() {
   const modalAmbSlider = document.getElementById('modal-ambient-volume');
   if (modalAmbSlider) {
     modalAmbSlider.addEventListener('input', (e) => {
+      AudioEngine.unlockFromGesture();
       const val = parseFloat(e.target.value);
       updateSoundPref({ ambientVolume: val, ambientMuted: val === 0 });
     });
@@ -3107,6 +3141,7 @@ function initSoundDesignSystem() {
 
   // Delegated soft wooden tap for general interactive buttons & navigation (skipped for specific semantic sounds)
   document.addEventListener('click', (e) => {
+    AudioEngine.unlockFromGesture();
     const target = e.target.closest('button, .nav-item, .calendar-day-tile, .dash-plant-card');
     if (!target) return;
     if (
@@ -3123,7 +3158,9 @@ function initSoundDesignSystem() {
     ) {
       return;
     }
-    AudioEngine.playButtonTap();
+    try {
+      AudioEngine.playButtonTap();
+    } catch (err) {}
   });
 }
 
@@ -7330,7 +7367,7 @@ function openFocusSession(taskId = null) {
     FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
     const statusLabel = document.getElementById('timer-status-label');
     if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
-    if (typeof updateDisplay === 'function') updateDisplay();
+    updateDisplay();
   }
 
   if (typeof renderSidebarSummary === 'function') {
@@ -7339,20 +7376,62 @@ function openFocusSession(taskId = null) {
   navigateToSurface('deep-focus');
 }
 
-function endFocusSession() {
-  dismissDeepFocusCelebration();
-  if (FocusTimer.isRunning) {
-    clearInterval(FocusTimer.intervalId);
-    FocusTimer.isRunning = false;
-    const toggleBtn = document.getElementById('btn-timer-toggle');
-    const actionText = document.getElementById('timer-action-text');
-    const iconState = document.getElementById('timer-icon-state');
-    const liveDot = document.getElementById('focus-live-indicator');
-    if (toggleBtn) toggleBtn.classList.remove('running');
-    if (actionText) actionText.innerText = 'Begin Session';
-    setUiIcon(iconState, 'play');
-    if (liveDot) liveDot.style.display = 'none';
+/**
+ * Synchronizes `#timer-display` readout and the 60-dash botanical dial ring
+ * with the current `FocusTimer` remaining/duration state.
+ */
+function updateDisplay() {
+  const display = document.getElementById('timer-display');
+  const mins = Math.floor(FocusTimer.remainingSeconds / 60);
+  const secs = FocusTimer.remainingSeconds % 60;
+  const minsStr = mins < 10 ? '0' + mins : String(mins);
+  const secsStr = secs < 10 ? '0' + secs : String(secs);
+
+  // 1. Update text readout (used by Botanical Dash & accessibility)
+  if (display) display.innerText = `${minsStr}:${secsStr}`;
+
+  // 2. Update Botanical Dash Segmented Circular Ring
+  const progress = FocusTimer.durationSeconds > 0
+    ? (FocusTimer.durationSeconds - FocusTimer.remainingSeconds) / FocusTimer.durationSeconds
+    : 0;
+
+  const activeFloat = progress * 60;
+  const fullActive = Math.floor(activeFloat);
+  const fracLeading = activeFloat - fullActive;
+
+  for (let i = 0; i < 60; i++) {
+    const dash = document.getElementById(`timer-dash-${i}`);
+    if (!dash) continue;
+
+    if (progress > 0 && i < fullActive) {
+      dash.setAttribute('class', `timer-dash active ${i === 0 ? 'dash-12' : ''}`);
+      dash.style.opacity = '1';
+    } else if (progress > 0 && i === fullActive) {
+      dash.setAttribute('class', `timer-dash active leading ${i === 0 ? 'dash-12' : ''}`);
+      dash.style.opacity = (0.35 + 0.65 * fracLeading).toFixed(2);
+    } else {
+      dash.setAttribute('class', `timer-dash inactive ${i === 0 ? 'dash-12' : ''}`);
+      dash.style.opacity = (i === 0 && progress === 0) ? '1' : '';
+    }
   }
+}
+
+function endFocusSession(shouldRedirect = false) {
+  dismissDeepFocusCelebration();
+  if (FocusTimer.intervalId) {
+    clearInterval(FocusTimer.intervalId);
+    FocusTimer.intervalId = null;
+  }
+  FocusTimer.isRunning = false;
+
+  const toggleBtn = document.getElementById('btn-timer-toggle');
+  const actionText = document.getElementById('timer-action-text');
+  const iconState = document.getElementById('timer-icon-state');
+  const liveDot = document.getElementById('focus-live-indicator');
+  if (toggleBtn) toggleBtn.classList.remove('running');
+  if (actionText) actionText.innerText = 'Begin Focus';
+  setUiIcon(iconState, 'play');
+  if (liveDot) liveDot.style.display = 'none';
 
   // Finalize any full earned minute accrued prior to ending
   if (FocusTimer.mode === 'FOCUS') {
@@ -7368,7 +7447,7 @@ function endFocusSession() {
   if (sessionMins > 0) {
     showToast(`🌿 Recorded ${sessionMins}m of Deep Focus on "${FocusTimer.currentTaskTitle}". Progress saved!`);
   } else {
-    showToast('Focus session ended. No completed minutes recorded.');
+    showToast('Focus session ended. Ready for your next block.');
   }
 
   // Exit fullscreen / maximized if active
@@ -7381,35 +7460,35 @@ function endFocusSession() {
   }
   document.body.classList.remove('focus-session-active');
 
-  // Stop ambient sound
+  // Stop active ambient audio nodes cleanly without corrupting selected preset UI
   AudioEngine.stopAll();
-  document.querySelectorAll('.sound-pill').forEach(p => {
-    p.classList.toggle('active', p.dataset.sound === 'none');
-  });
+  syncSoundControlsUI();
 
-  // Reset session elapsed state for next fresh session
+  // Reset session elapsed state cleanly to ready duration
   FocusTimer.elapsedSeconds = 0;
   FocusTimer.creditedMinutes = 0;
   FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
   const statusLabel = document.getElementById('timer-status-label');
   if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
-  if (typeof updateDisplay === 'function') updateDisplay();
+  updateDisplay();
   if (typeof renderSidebarSummary === 'function') {
     renderSidebarSummary();
   }
 
-  const targetSurface = FocusTimer.returnSurface || 'today-slate';
-  navigateToSurface(targetSurface);
+  if (shouldRedirect) {
+    const targetSurface = FocusTimer.returnSurface || 'today-slate';
+    navigateToSurface(targetSurface);
 
-  if (FocusTimer.returnTaskId && targetSurface === 'today-slate') {
-    setTimeout(() => {
-      const taskCard = document.querySelector(`[data-task-id="${FocusTimer.returnTaskId}"]`);
-      if (taskCard) {
-        taskCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        taskCard.classList.add('task-card-highlighted');
-        setTimeout(() => taskCard.classList.remove('task-card-highlighted'), 2000);
-      }
-    }, 150);
+    if (FocusTimer.returnTaskId && targetSurface === 'today-slate') {
+      setTimeout(() => {
+        const taskCard = document.querySelector(`[data-task-id="${FocusTimer.returnTaskId}"]`);
+        if (taskCard) {
+          taskCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          taskCard.classList.add('task-card-highlighted');
+          setTimeout(() => taskCard.classList.remove('task-card-highlighted'), 2000);
+        }
+      }, 150);
+    }
   }
 }
 
@@ -7469,9 +7548,7 @@ function dismissDeepFocusCelebration() {
     if (statusLabel) {
       statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
     }
-    if (typeof updateDisplay === 'function') {
-      updateDisplay();
-    }
+    updateDisplay();
   }
 }
 
@@ -7871,14 +7948,14 @@ function initDeepFocus() {
   // Return to previous task or dashboard
   if (returnBtn) {
     returnBtn.addEventListener('click', () => {
-      endFocusSession();
+      endFocusSession(true);
     });
   }
 
-  // End Session button
+  // End Session button stays cleanly on Deep Focus unless Return is explicitly clicked
   if (endBtn) {
     endBtn.addEventListener('click', () => {
-      endFocusSession();
+      endFocusSession(false);
     });
   }
 
@@ -8061,41 +8138,6 @@ function initDeepFocus() {
     updateDisplay();
   }
 
-  function updateDisplay() {
-    const mins = Math.floor(FocusTimer.remainingSeconds / 60);
-    const secs = FocusTimer.remainingSeconds % 60;
-    const minsStr = mins < 10 ? '0' + mins : String(mins);
-    const secsStr = secs < 10 ? '0' + secs : String(secs);
-
-    // 1. Update text readout (used by Botanical Dash & accessibility)
-    if (display) display.innerText = `${minsStr}:${secsStr}`;
-
-    // 2. Update Botanical Dash Segmented Circular Ring
-    const progress = FocusTimer.durationSeconds > 0 
-      ? (FocusTimer.durationSeconds - FocusTimer.remainingSeconds) / FocusTimer.durationSeconds 
-      : 0;
-
-    const activeFloat = progress * 60;
-    const fullActive = Math.floor(activeFloat);
-    const fracLeading = activeFloat - fullActive;
-
-    for (let i = 0; i < 60; i++) {
-      const dash = document.getElementById(`timer-dash-${i}`);
-      if (!dash) continue;
-
-      if (progress > 0 && i < fullActive) {
-        dash.setAttribute('class', `timer-dash active ${i === 0 ? 'dash-12' : ''}`);
-        dash.style.opacity = '1';
-      } else if (progress > 0 && i === fullActive) {
-        dash.setAttribute('class', `timer-dash active leading ${i === 0 ? 'dash-12' : ''}`);
-        dash.style.opacity = (0.35 + 0.65 * fracLeading).toFixed(2);
-      } else {
-        dash.setAttribute('class', `timer-dash inactive ${i === 0 ? 'dash-12' : ''}`);
-        dash.style.opacity = (i === 0 && progress === 0) ? '1' : '';
-      }
-    }
-  }
-
   // Collapsible Right Sidebar Controls
   const sidebar = document.getElementById('focus-right-sidebar');
   const sidebarTabBtn = document.getElementById('btn-toggle-focus-sidebar');
@@ -8188,7 +8230,7 @@ function initDeepFocus() {
               clearInterval(FocusTimer.intervalId);
               FocusTimer.isRunning = false;
               toggleBtn.classList.remove('running');
-              actionText.innerText = 'Begin Session';
+              actionText.innerText = 'Begin Focus';
               setUiIcon(iconState, 'play');
               if (liveDot) liveDot.style.display = 'none';
               if (statusLabel) statusLabel.innerText = 'Session complete!';
@@ -8264,7 +8306,7 @@ function initDeepFocus() {
       FocusTimer.elapsedSeconds = 0;
       FocusTimer.creditedMinutes = 0;
       if (toggleBtn) toggleBtn.classList.remove('running');
-      if (actionText) actionText.innerText = 'Begin Session';
+      if (actionText) actionText.innerText = 'Begin Focus';
       setUiIcon(iconState, 'play');
       if (liveDot) liveDot.style.display = 'none';
       if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
@@ -8293,18 +8335,22 @@ function initDeepFocus() {
 
   let prevSoundType = (AppState.soundPrefs?.ambientSound && AppState.soundPrefs.ambientSound !== 'none') ? AppState.soundPrefs.ambientSound : 'rain';
   let prevSoundName = 'Steady Rain';
+  const soundLabelMap = {
+    rain: 'Steady Rain',
+    campfire: 'Campfire',
+    forest: 'Forest Wind',
+    library: 'Quiet Room',
+    'brown-noise': 'Brown Noise'
+  };
 
   soundPills.forEach(pill => {
-    const isInitialActive = pill.dataset.sound === (AppState.soundPrefs?.ambientMuted ? 'none' : (AppState.soundPrefs?.ambientSound || 'rain'));
-    pill.classList.toggle('active', isInitialActive);
     if (pill.dataset.sound === prevSoundType) {
       const sNameEl = pill.querySelector('.s-name');
       if (sNameEl) prevSoundName = sNameEl.innerText;
     }
 
     pill.addEventListener('click', () => {
-      soundPills.forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
+      AudioEngine.unlockFromGesture();
       const soundType = pill.dataset.sound;
       const sNameEl = pill.querySelector('.s-name');
       const soundName = sNameEl ? sNameEl.innerText : soundType;
@@ -8316,7 +8362,7 @@ function initDeepFocus() {
         AudioEngine.playSoundscape(soundType);
       } else {
         updateSoundPref({ ambientMuted: true });
-        AudioEngine.playSoundscape('none');
+        AudioEngine.stopAll();
       }
       showToast(`Acoustic environment: ${soundName}`);
     });
@@ -8324,23 +8370,33 @@ function initDeepFocus() {
 
   if (quickMuteBtn) {
     quickMuteBtn.addEventListener('click', () => {
-      if (!AppState.soundPrefs?.ambientMuted && AudioEngine.currentSound !== 'none') {
+      AudioEngine.unlockFromGesture();
+      const isCurrentlyMuted = Boolean(AppState.soundPrefs?.ambientMuted);
+      if (!isCurrentlyMuted) {
         updateSoundPref({ ambientMuted: true });
-        soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === 'none'));
+        AudioEngine.stopAll();
         showToast('Ambient sound muted');
       } else {
-        updateSoundPref({ ambientMuted: false, ambientSound: prevSoundType });
-        AudioEngine.playSoundscape(prevSoundType);
-        soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === prevSoundType));
-        showToast(`Restored sound: ${prevSoundName}`);
+        const restoreType = (AppState.soundPrefs?.ambientSound && AppState.soundPrefs.ambientSound !== 'none') ? AppState.soundPrefs.ambientSound : prevSoundType;
+        updateSoundPref({ ambientMuted: false, ambientSound: restoreType });
+        AudioEngine.playSoundscape(restoreType);
+        showToast(`Restored sound: ${soundLabelMap[restoreType] || prevSoundName}`);
       }
     });
   }
 
   if (volumeSlider) {
     volumeSlider.addEventListener('input', (e) => {
+      AudioEngine.unlockFromGesture();
       const val = parseFloat(e.target.value);
+      const wasMuted = Boolean(AppState.soundPrefs?.ambientMuted);
       updateSoundPref({ ambientVolume: val, ambientMuted: val === 0 });
+      if (val > 0 && wasMuted) {
+        const activePreset = AppState.soundPrefs?.ambientSound || prevSoundType || 'rain';
+        AudioEngine.playSoundscape(activePreset);
+      } else if (val === 0) {
+        AudioEngine.stopAll();
+      }
     });
   }
 
