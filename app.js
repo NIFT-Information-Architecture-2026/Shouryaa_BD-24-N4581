@@ -2219,6 +2219,7 @@ const DEFAULT_STATE = {
   focusTimeLoggedToday: 0,
   completedFocusSessionsToday: 0,
   focusSessions: [],
+  focusBackground: 'classic-chalkboard',
   habitHistory: {},
   gardenData: buildInitialGardenData(TODAY_DAY_NUM),
   monthlyGardens: {
@@ -7396,6 +7397,32 @@ function initDeepFocus() {
       toggleFocusPopover(tabBtnSettings, popoverSettings);
     });
   }
+
+  // Optional Static Focus Background Selector (classic-chalkboard, forest-retreat, rainy-window, quiet-journal)
+  const VALID_FOCUS_BACKGROUNDS = ['classic-chalkboard', 'forest-retreat', 'rainy-window', 'quiet-journal'];
+  const focusPanelEl = document.getElementById('deep-focus-panel');
+  const focusBgButtons = document.querySelectorAll('.focus-bg-option-btn');
+
+  function applyFocusBackground(bgKey) {
+    const safeBg = VALID_FOCUS_BACKGROUNDS.includes(bgKey) ? bgKey : 'classic-chalkboard';
+    AppState.focusBackground = safeBg;
+    if (focusPanelEl) focusPanelEl.setAttribute('data-focus-bg', safeBg);
+    document.body.setAttribute('data-focus-bg', safeBg);
+    focusBgButtons.forEach(btn => {
+      const isSelected = btn.dataset.focusBg === safeBg;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+  }
+
+  applyFocusBackground(AppState.focusBackground);
+
+  focusBgButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyFocusBackground(btn.dataset.focusBg);
+      saveState();
+    });
+  });
 
   // Popover close buttons (x)
   document.querySelectorAll('.popover-close-btn').forEach(btn => {
