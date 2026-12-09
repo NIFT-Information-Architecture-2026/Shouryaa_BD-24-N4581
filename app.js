@@ -2066,25 +2066,25 @@ const DEFAULT_STATE = {
     // Today's Slate Tasks
     {
       id: 'task-1',
-      title: 'Complete CAT Quantitative Mock #4 (Algebra & Arithmetic)',
+      title: 'Review weekly project priorities & outline next milestones',
       priority: 'HIGH',
       category: 'ACADEMIC',
-      estTime: 60,
+      estTime: 45,
       targetDate: TODAY_DATE,
       status: 'TODO',
       isCarriedOver: true,
       subtasks: [
-        { id: 'sub-1-1', title: 'Section 1: Arithmetic (20 Questions)', completed: true },
-        { id: 'sub-1-2', title: 'Section 2: Algebra & Geometry (15 Questions)', completed: false }
+        { id: 'sub-1-1', title: 'Audit active action items and deadlines', completed: true },
+        { id: 'sub-1-2', title: 'Confirm top three outcomes for the day', completed: false }
       ],
       isExpanded: false
     },
     {
       id: 'task-2',
-      title: 'Source brass hardware & buckle samples for bag prototype',
+      title: 'Draft follow-up notes & share key decisions with the team',
       priority: 'MEDIUM',
       category: 'CREATIVE',
-      estTime: 45,
+      estTime: 30,
       targetDate: TODAY_DATE,
       status: 'TODO',
       isCarriedOver: false,
@@ -2093,9 +2093,9 @@ const DEFAULT_STATE = {
     },
     {
       id: 'task-3',
-      title: 'Buy A3 cartridge paper & 2B graphite pencils from stationery shop',
+      title: 'Clear inbox & tidy workspace desk setup',
       priority: 'LOW',
-      category: 'CREATIVE',
+      category: 'WELLNESS',
       estTime: 20,
       targetDate: TODAY_DATE,
       status: 'COMPLETED',
@@ -2103,29 +2103,29 @@ const DEFAULT_STATE = {
       subtasks: [],
       isExpanded: false
     },
-    // Upcoming Assignments for Tomorrow
+    // Upcoming Tasks for Tomorrow
     {
       id: 'task-4',
-      title: 'Accessory Design Jury Presentation Slide Deck',
+      title: 'Prepare presentation slides & talking points for kickoff',
       priority: 'HIGH',
       category: 'ACADEMIC',
-      estTime: 90,
+      estTime: 60,
       targetDate: TOMORROW_DATE,
       status: 'TODO',
       isCarriedOver: false,
       subtasks: [
-        { id: 'sub-4-1', title: 'Compile ergonomic handle sketches & CAD renders', completed: true },
-        { id: 'sub-4-2', title: 'Finalize material breakdown & cost sheet', completed: false },
-        { id: 'sub-4-3', title: 'Rehearse 7-minute pitch & timing', completed: false }
+        { id: 'sub-4-1', title: 'Finalize headline metrics & visual examples', completed: true },
+        { id: 'sub-4-2', title: 'Refine timeline slide and next steps', completed: false },
+        { id: 'sub-4-3', title: 'Run through pacing once aloud', completed: false }
       ],
       isExpanded: false
     },
     {
       id: 'task-tomorrow-2',
-      title: 'Submit Fashion Forecasting Trend Moodboard & Swatch Analysis',
+      title: 'Compile quarterly budget & resource checklist',
       priority: 'HIGH',
       category: 'ACADEMIC',
-      estTime: 60,
+      estTime: 45,
       targetDate: TOMORROW_DATE,
       status: 'TODO',
       isCarriedOver: false,
@@ -2134,7 +2134,7 @@ const DEFAULT_STATE = {
     },
     {
       id: 'task-tomorrow-3',
-      title: 'Print 300gsm Laser Proofs for Brand Identity Packaging Project',
+      title: 'Refine creative moodboard & visual inspiration archive',
       priority: 'MEDIUM',
       category: 'CREATIVE',
       estTime: 40,
@@ -2145,7 +2145,7 @@ const DEFAULT_STATE = {
     },
     {
       id: 'task-tomorrow-4',
-      title: 'Peer Review & Feedback Session: Ergonomic Bag Strap Prototypes',
+      title: 'Feedback & alignment check-in on upcoming launch',
       priority: 'LOW',
       category: 'ACADEMIC',
       estTime: 30,
@@ -2157,7 +2157,7 @@ const DEFAULT_STATE = {
     // Later This Week
     {
       id: 'task-5',
-      title: 'Read Chapter 5: 20th Century Textile Movements & Bauhaus Influence',
+      title: 'Read two chapters of current non-fiction book',
       priority: 'MEDIUM',
       category: 'ACADEMIC',
       estTime: 30,
@@ -2169,7 +2169,7 @@ const DEFAULT_STATE = {
     },
     {
       id: 'task-week-2',
-      title: 'Restock acrylic paints & fine-tip calligraphy nibs for studio workshop',
+      title: 'Restock notebooks, pens & desk supplies',
       priority: 'LOW',
       category: 'CREATIVE',
       estTime: 25,
@@ -2181,26 +2181,26 @@ const DEFAULT_STATE = {
     // Next Week
     {
       id: 'task-next-week-1',
-      title: 'Accessory Design Hardware Fabrication Final Studio Jury',
+      title: 'Quarterly goals review & milestone planning session',
       priority: 'HIGH',
       category: 'ACADEMIC',
-      estTime: 120,
+      estTime: 90,
       targetDate: CurrentDateInfo.nextWeekSampleStr,
       status: 'TODO',
       isCarriedOver: false,
       subtasks: [
-        { id: 'sub-nw-1', title: 'Polish brass buckles with emery paper', completed: false },
-        { id: 'sub-nw-2', title: 'Mount portfolio renders on black mount-board', completed: false }
+        { id: 'sub-nw-1', title: 'Summarize wins and lessons learned', completed: false },
+        { id: 'sub-nw-2', title: 'Map key focus blocks for next month', completed: false }
       ],
       isExpanded: false
     },
     // Later (Beyond Next Week)
     {
       id: 'task-later-1',
-      title: 'End-of-Semester Portfolio & Botanical Craft Exhibition Setup',
+      title: 'Personal portfolio refresh & archive cleanup',
       priority: 'MEDIUM',
       category: 'CREATIVE',
-      estTime: 90,
+      estTime: 60,
       targetDate: CurrentDateInfo.laterSampleStr,
       status: 'TODO',
       isCarriedOver: false,
@@ -2212,8 +2212,8 @@ const DEFAULT_STATE = {
   lastHabitDate: TODAY_DATE,
   habits: [
     { id: 'h-1', name: 'Drink 4 Liters Water', icon: '💧', type: 'COUNTER', current: 0, target: 4, unit: 'L', completions: Math.min(13, TODAY_DAY_NUM) },
-    { id: 'h-2', name: '30 Mins Design Reading', icon: '📖', type: 'COUNTER', current: 0, target: 30, unit: 'm', completions: Math.min(12, TODAY_DAY_NUM) },
-    { id: 'h-3', name: 'Morning Sketchbook Drill', icon: '🎨', type: 'CHECK', current: 0, target: 1, unit: '', completions: Math.min(11, TODAY_DAY_NUM) },
+    { id: 'h-2', name: '30 Mins Focused Reading', icon: '📖', type: 'COUNTER', current: 0, target: 30, unit: 'm', completions: Math.min(12, TODAY_DAY_NUM) },
+    { id: 'h-3', name: 'Morning Creative Warm-Up', icon: '🎨', type: 'CHECK', current: 0, target: 1, unit: '', completions: Math.min(11, TODAY_DAY_NUM) },
     { id: 'h-4', name: 'Evening Walk / Rest', icon: '🌿', type: 'CHECK', current: 0, target: 1, unit: '', completions: Math.min(12, TODAY_DAY_NUM) }
   ],
   focusTimeLoggedToday: 0,
@@ -2796,7 +2796,7 @@ function initUserProfile() {
       closeModal();
       AudioEngine.playChalkScratch();
       emitDustParticles(form.getBoundingClientRect());
-      showToast(`Welcome, ${newName}! Name updated ✨`);
+      showToast(`Welcome, ${newName}! Preferences saved ✨`);
     });
   }
 
@@ -3521,8 +3521,8 @@ let lastDeletedTaskState = null;
 let upcomingWeekOffset = 0;
 
 function formatCategoryDisplay(cat) {
-  if (!cat) return 'Academic';
-  const map = { ACADEMIC: 'Academic', CREATIVE: 'Creative', WELLNESS: 'Wellness' };
+  if (!cat) return 'Focus';
+  const map = { ACADEMIC: 'Focus', CREATIVE: 'Creative', WELLNESS: 'Wellness' };
   return map[cat.toUpperCase()] || (cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase());
 }
 

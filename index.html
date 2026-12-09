@@ -15,7 +15,7 @@
 </head>
 <body class="theme-parchment-cream">
 
-  <!-- Unified Outlined Botanical & Study SVG Icon Sprite (1.75px stroke) -->
+  <!-- Unified Outlined Botanical & Productivity SVG Icon Sprite (1.75px stroke) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
     <symbol id="icon-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
@@ -241,14 +241,14 @@
 
         <!-- Bottom Sidebar Controls: User Profile & Theme Switcher -->
         <div class="side-nav-footer">
-          <!-- User Profile Strip (Click to change name) -->
-          <div class="user-profile-strip" id="user-profile-strip" title="Click to customize your name">
+          <!-- User Profile Strip (Click to customize) -->
+          <div class="user-profile-strip" id="user-profile-strip" title="Click to make your workspace yours">
             <div class="user-avatar-circle" id="user-avatar-initial">S</div>
             <div class="user-profile-info">
               <span class="user-profile-name" id="nav-user-name">Shouryaa</span>
-              <span class="user-profile-role">Study Profile</span>
+              <span class="user-profile-role">Personal Workspace</span>
             </div>
-            <button type="button" class="user-name-quick-edit-btn" id="btn-side-edit-name" title="Change user name" aria-label="Change user name">
+            <button type="button" class="user-name-quick-edit-btn" id="btn-side-edit-name" title="Make it yours" aria-label="Make it yours">
               <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
             </button>
           </div>
@@ -439,7 +439,7 @@
                 </div>
                 <input type="text" id="dash-task-title-input" class="dash-quick-input" placeholder="Add a task for today..." required autocomplete="off">
                 <select id="dash-task-category-select" class="dash-quick-select" aria-label="Task Category">
-                  <option value="ACADEMIC">Academic</option>
+                  <option value="ACADEMIC">Focus</option>
                   <option value="CREATIVE">Creative</option>
                   <option value="WELLNESS">Wellness</option>
                 </select>
@@ -540,7 +540,7 @@
                 <input type="text" id="task-title-input" class="chalk-input" placeholder="Add a task for today..." required autocomplete="off">
                 <button type="button" class="quick-options-toggle-btn" id="btn-slate-options-toggle" aria-expanded="false" aria-controls="slate-options-row" title="Configure priority, category & estimated time">
                   <svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
-                  <span class="quick-options-summary" id="slate-options-summary">High • Academic • 30m</span>
+                  <span class="quick-options-summary" id="slate-options-summary">High • Focus • 30m</span>
                   <svg class="ui-icon options-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
                 </button>
                 <button type="submit" class="chalk-btn primary-btn">
@@ -572,7 +572,7 @@
                 <div class="control-group">
                   <label class="control-label">Category:</label>
                   <select id="task-category-select" class="chalk-select">
-                    <option value="ACADEMIC">Academic / Studio</option>
+                    <option value="ACADEMIC">Focus / Work</option>
                     <option value="CREATIVE">Creative / Personal</option>
                     <option value="WELLNESS">Wellness / Life</option>
                   </select>
@@ -672,7 +672,7 @@
                 <input type="date" id="upcoming-date-input" class="chalk-date-picker" required>
                 <button type="button" class="quick-options-toggle-btn" id="btn-upcoming-options-toggle" aria-expanded="false" aria-controls="upcoming-options-row" title="Configure priority, category & estimated time">
                   <svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
-                  <span class="quick-options-summary" id="upcoming-options-summary">Medium • Academic • 45m</span>
+                  <span class="quick-options-summary" id="upcoming-options-summary">Medium • Focus • 45m</span>
                   <svg class="ui-icon options-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
                 </button>
                 <button type="submit" class="chalk-btn primary-btn">
@@ -700,7 +700,7 @@
                 <div class="control-group">
                   <label class="control-label">Category:</label>
                   <select id="upcoming-category-select" class="chalk-select">
-                    <option value="ACADEMIC">Academic / Studio</option>
+                    <option value="ACADEMIC">Focus / Work</option>
                     <option value="CREATIVE">Creative / Personal</option>
                     <option value="WELLNESS">Wellness / Life</option>
                   </select>
@@ -1438,7 +1438,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="new-habit-name">Habit Name</label>
-            <input type="text" id="new-habit-name" class="chalk-input" placeholder="e.g. 30 Mins Sketchbook Drill..." required>
+            <input type="text" id="new-habit-name" class="chalk-input" placeholder="e.g. 20 Mins Morning Stretch..." required>
           </div>
           <div class="form-group">
             <label for="new-habit-type">Habit Type</label>
@@ -1459,8 +1459,8 @@
             <label for="new-habit-icon">Icon Symbol</label>
             <select id="new-habit-icon" class="chalk-select">
               <option value="💧">💧 Hydration</option>
-              <option value="📖">📖 Reading / Theory</option>
-              <option value="🎨">🎨 Sketching / Design</option>
+              <option value="📖">📖 Reading &amp; Learning</option>
+              <option value="🎨">🎨 Creative &amp; Crafts</option>
               <option value="🏃">🏃 Exercise / Movement</option>
               <option value="🧘">🧘 Mindfulness / Rest</option>
               <option value="🌿">🌿 Plant Care / Nature</option>
@@ -1536,8 +1536,8 @@
             <label for="edit-habit-icon">Icon Symbol</label>
             <select id="edit-habit-icon" class="chalk-select">
               <option value="💧">💧 Hydration</option>
-              <option value="📖">📖 Reading / Theory</option>
-              <option value="🎨">🎨 Sketching / Design</option>
+              <option value="📖">📖 Reading &amp; Learning</option>
+              <option value="🎨">🎨 Creative &amp; Crafts</option>
               <option value="🏃">🏃 Exercise / Movement</option>
               <option value="🧘">🧘 Mindfulness / Rest</option>
               <option value="🌿">🌿 Plant Care / Nature</option>
@@ -1585,35 +1585,26 @@
     </div>
   </div>
 
-  <!-- Modal 3: Change User Name Modal -->
+  <!-- Modal 3: Make It Yours Personalization Modal -->
   <div class="chalk-modal-backdrop" id="user-name-modal" style="display:none;">
     <div class="chalk-modal-dialog chalk-card name-modal-card">
       <div class="modal-header">
-        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-amber); margin-right:6px;" aria-hidden="true"><use href="#icon-user"></use></svg> Personalize Your Name</h3>
+        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-amber); margin-right:6px;" aria-hidden="true"><use href="#icon-user"></use></svg> Make It Yours</h3>
         <button class="modal-close-btn" id="btn-close-name-modal">&times;</button>
       </div>
       <form id="change-user-name-form">
         <div class="modal-body">
           <p style="color: var(--text-muted); font-size: 14.5px; margin-bottom: 14px;">
-            Set how you would like Chalkflow to greet you on your board.
+            Set how you would like Chalkflow to greet you in your personal workspace.
           </p>
           <div class="form-group">
-            <label for="input-change-user-name">Your Name or Preferred Nickname</label>
+            <label for="input-change-user-name">What should we call you?</label>
             <input type="text" id="input-change-user-name" class="chalk-input" maxlength="28" placeholder="Enter your name..." required>
-          </div>
-          <div class="name-quick-suggestions">
-            <span class="quick-suggest-label">Quick Suggestions:</span>
-            <div class="name-chip-group">
-              <button type="button" class="name-chip-btn" data-preset="Shouryaa">Shouryaa</button>
-              <button type="button" class="name-chip-btn" data-preset="El">El</button>
-              <button type="button" class="name-chip-btn" data-preset="Designer">Designer</button>
-              <button type="button" class="name-chip-btn" data-preset="Scholar">Scholar</button>
-            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-name-modal">Cancel</button>
-          <button type="submit" class="chalk-btn primary-btn"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Save Name</button>
+          <button type="submit" class="chalk-btn primary-btn"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Save Preferences</button>
         </div>
       </form>
     </div>
@@ -1664,7 +1655,7 @@
             <div class="form-group">
               <label for="edit-task-category">Category</label>
               <select id="edit-task-category" class="chalk-select">
-                <option value="ACADEMIC">Academic / Studio</option>
+                <option value="ACADEMIC">Focus / Work</option>
                 <option value="CREATIVE">Creative / Personal</option>
                 <option value="WELLNESS">Wellness / Life</option>
               </select>
