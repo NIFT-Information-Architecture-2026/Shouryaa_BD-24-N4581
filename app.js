@@ -3248,12 +3248,19 @@ function renderDashboard() {
     habitsCircle.style.strokeDashoffset = circumference * (1 - habitsPercent / 100);
   }
   if (habitsPercentText) habitsPercentText.innerText = `${habitsPercent}%`;
-  if (dashHabitsRatio) dashHabitsRatio.innerText = `${completedHabits} / ${totalHabits} Habits Met`;
+  if (dashHabitsRatio) {
+    dashHabitsRatio.innerText = (totalHabits === 0 && todayHabitStats.isScheduledRestDay)
+      ? 'Rest Day'
+      : `${completedHabits} / ${totalHabits} Habits Met`;
+  }
   if (dashHabitsSub) {
-    if (totalHabits === 0) {
+    if (totalHabits === 0 && todayHabitStats.isScheduledRestDay) {
+      dashHabitsSub.innerText = `${todayHabitStats.totalRest} habit${todayHabitStats.totalRest === 1 ? '' : 's'} resting today`;
+    } else if (totalHabits === 0) {
       dashHabitsSub.innerText = 'No habits active — plant one in Habit Ledger!';
     } else {
-      dashHabitsSub.innerText = `${completedHabits} of ${totalHabits} daily goals met (${habitsPercent}% consistency)`;
+      const restSuffix = todayHabitStats.totalRest > 0 ? ` · ${todayHabitStats.totalRest} resting` : '';
+      dashHabitsSub.innerText = `${completedHabits} of ${totalHabits} scheduled goals met${restSuffix}`;
     }
   }
 
@@ -5394,42 +5401,162 @@ function ensureHabitHistoryInitialized(state) {
   }
 }
 
+function parseLocalDateStr(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return new Date();
+  const [y, m, d] = dateStr.split('-').map(n => parseInt(n, 10));
+  return new Date(y || 2026, (m || 1) - 1, d || 1);
+}
+
+function formatLocalDateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getHabitValueForDate(habit, dateStr) {
+  const record = (AppState.habitHistory && AppState.habitHistory[dateStr]) || {};
+  if (dateStr === TODAY_DATE) {
+    return habit.current !== undefined ? habit.current : (record[habit.id] !== undefined ? record[habit.id] : 0);
+  }
+  return record[habit.id] !== undefined ? record[habit.id] : 0;
+}
+
+function getWeekDatesForDate(dateStr = TODAY_DATE) {
+  const base = parseLocalDateStr(dateStr);
+  const dow = base.getDay(); // 0=Sun..6=Sat
+  const diffToMon = dow === 0 ? -6 : (1 - dow);
+  const mon = new Date(base);
+  mon.setDate(base.getDate() + diffToMon);
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    dates.push(formatLocalDateStr(d));
+  }
+  return dates;
+}
+
+function getHabitWeeklyProgress(habit, dateStr = TODAY_DATE) {
+  const weekDates = getWeekDatesForDate(dateStr);
+  const target = habit.target || (habit.type === 'COUNTER' ? 4 : 1);
+  const weeklyTarget = Math.max(1, Math.min(7, parseInt(habit.weeklyTarget, 10) || 3));
+  let doneCount = 0;
+  let otherDaysDone = 0;
+  weekDates.forEach(wDate => {
+    if (wDate > TODAY_DATE) return;
+    if (habit.createdAt && habit.createdAt > wDate) return;
+    const val = getHabitValueForDate(habit, wDate);
+    if (val >= target) {
+      doneCount++;
+      if (wDate !== dateStr) otherDaysDone++;
+    }
+  });
+  return {
+    doneCount,
+    otherDaysDone,
+    weeklyTarget,
+    weekDates,
+    metWeeklyGoal: doneCount >= weeklyTarget,
+    metWithoutThisDay: otherDaysDone >= weeklyTarget
+  };
+}
+
+function getHabitScheduleStatus(habit, dateStr = TODAY_DATE) {
+  if (habit.createdAt && habit.createdAt > dateStr) {
+    return { scheduled: false, isRestDay: false, reason: 'not_created' };
+  }
+  const freq = habit.frequency || 'daily';
+  const dow = parseLocalDateStr(dateStr).getDay();
+
+  if (freq === 'weekdays') {
+    const isWeekday = dow >= 1 && dow <= 5;
+    return isWeekday
+      ? { scheduled: true, isRestDay: false, reason: 'weekday' }
+      : { scheduled: false, isRestDay: true, reason: 'weekend_rest' };
+  }
+
+  if (freq === 'custom') {
+    const allowed = Array.isArray(habit.scheduledDays) && habit.scheduledDays.length > 0
+      ? habit.scheduledDays.map(Number)
+      : [0, 1, 2, 3, 4, 5, 6];
+    return allowed.includes(dow)
+      ? { scheduled: true, isRestDay: false, reason: 'custom_day' }
+      : { scheduled: false, isRestDay: true, reason: 'custom_rest' };
+  }
+
+  if (freq === 'weekly_target') {
+    const val = getHabitValueForDate(habit, dateStr);
+    const weekly = getHabitWeeklyProgress(habit, dateStr);
+    if (val > 0 || !weekly.metWithoutThisDay) {
+      return { scheduled: true, isRestDay: false, reason: 'weekly_target' };
+    }
+    return { scheduled: false, isRestDay: true, reason: 'weekly_target_met' };
+  }
+
+  return { scheduled: true, isRestDay: false, reason: 'daily' };
+}
+
+function formatHabitScheduleLabel(habit) {
+  const freq = habit.frequency || 'daily';
+  if (freq === 'weekdays') return 'Weekdays (Sat–Sun Rest)';
+  if (freq === 'weekly_target') {
+    const wt = Math.max(1, Math.min(7, parseInt(habit.weeklyTarget, 10) || 3));
+    return `${wt}× / week (Flexible)`;
+  }
+  if (freq === 'custom') {
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = (habit.scheduledDays || [1, 2, 3, 4, 5]).map(Number).sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+    if (days.length === 7) return 'Daily';
+    return `${days.map(d => dayNames[d]).join(', ')}`;
+  }
+  return 'Daily';
+}
+
+function getNextScheduledDayLabel(habit, fromDateStr = TODAY_DATE) {
+  const base = parseLocalDateStr(fromDateStr);
+  for (let offset = 1; offset <= 7; offset++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + offset);
+    const dStr = formatLocalDateStr(d);
+    if (getHabitScheduleStatus(habit, dStr).scheduled) {
+      return offset === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'short' });
+    }
+  }
+  return 'Soon';
+}
+
 function getHabitCompletionForDate(dateStr) {
   const habits = AppState.habits || [];
-  // Habits scheduled on or before this date
-  const activeHabits = habits.filter(h => !h.createdAt || h.createdAt <= dateStr);
+  // Habits scheduled on this date (respecting createdAt, weekdays, custom rest days, weekly targets)
+  const activeHabits = habits.filter(h => {
+    if (h.createdAt && h.createdAt > dateStr) return false;
+    return getHabitScheduleStatus(h, dateStr).scheduled;
+  });
+  const anyCreatedHabits = habits.filter(h => !h.createdAt || h.createdAt <= dateStr);
   const totalScheduled = activeHabits.length;
+  const totalRest = Math.max(0, anyCreatedHabits.length - totalScheduled);
 
   if (totalScheduled === 0) {
     return {
       dateStr,
       totalScheduled: 0,
+      totalRest,
       fullyMetCount: 0,
       completedCount: 0,
-      percentage: 0
+      percentage: totalRest > 0 ? 100 : 0,
+      isScheduledRestDay: totalRest > 0
     };
   }
-
-  const record = (AppState.habitHistory && AppState.habitHistory[dateStr]) || {};
-  const isToday = dateStr === TODAY_DATE;
 
   let fullyMetCount = 0;
   let sumPercentages = 0;
 
   activeHabits.forEach(h => {
-    const val = isToday
-      ? (h.current !== undefined ? h.current : (record[h.id] !== undefined ? record[h.id] : 0))
-      : (record[h.id] !== undefined ? record[h.id] : 0);
+    const val = getHabitValueForDate(h, dateStr);
     const target = h.target || (h.type === 'COUNTER' ? 4 : 1);
 
-    // Check if daily goal was fully met
     if (val >= target) {
       fullyMetCount++;
     }
 
-    // Daily consistency percentage:
-    // For measurable habits: proportion of target completed, capped at 100%
-    // For yes/no habits: 100% when completed, 0% when incomplete
     let habitPct = 0;
     if (h.type === 'COUNTER') {
       habitPct = target > 0 ? Math.min(100, Math.max(0, (val / target) * 100)) : 0;
@@ -5444,9 +5571,11 @@ function getHabitCompletionForDate(dateStr) {
   return {
     dateStr,
     totalScheduled,
+    totalRest,
     fullyMetCount,
-    completedCount: fullyMetCount, // for backward compatibility
-    percentage: Math.min(100, Math.max(0, percentage))
+    completedCount: fullyMetCount,
+    percentage: Math.min(100, Math.max(0, percentage)),
+    isScheduledRestDay: false
   };
 }
 
@@ -5460,30 +5589,32 @@ function getHabitMonthlyStats(habit) {
     const parts = habit.createdAt.split('-');
     startDay = Math.max(1, Math.min(TODAY_DAY_NUM, parseInt(parts[2], 10) || 1));
   } else if (habit.createdAt && habit.createdAt > TODAY_DATE) {
-    return { daysReached: 0, daysScheduled: 0 };
+    return { daysReached: 0, daysScheduled: 0, rate: 0 };
   }
 
-  const daysScheduled = Math.max(1, TODAY_DAY_NUM - startDay + 1);
   const target = habit.target || (habit.type === 'COUNTER' ? 4 : 1);
   let daysReached = 0;
+  let daysScheduled = 0;
 
   for (let d = startDay; d <= TODAY_DAY_NUM; d++) {
     const dStr = `${currentMonthPrefix}-${String(d).padStart(2, '0')}`;
-    if (d === TODAY_DAY_NUM) {
-      if ((habit.current || 0) >= target) {
+    const sched = getHabitScheduleStatus(habit, dStr);
+    const val = getHabitValueForDate(habit, dStr);
+    if (sched.scheduled) {
+      daysScheduled++;
+      if (val >= target) {
         daysReached++;
       }
-    } else {
-      const histVal = (AppState.habitHistory && AppState.habitHistory[dStr] && AppState.habitHistory[dStr][habit.id] !== undefined)
-        ? AppState.habitHistory[dStr][habit.id]
-        : 0;
-      if (histVal >= target) {
-        daysReached++;
-      }
+    } else if (val >= target) {
+      // Bonus completion on a scheduled rest day counts positively without penalizing if missed
+      daysReached++;
+      daysScheduled++;
     }
   }
 
-  return { daysReached, daysScheduled };
+  const safeScheduled = Math.max(0, daysScheduled);
+  const rate = safeScheduled > 0 ? Math.round((daysReached / safeScheduled) * 100) : 100;
+  return { daysReached, daysScheduled: safeScheduled, rate };
 }
 
 function getHabitStep(habit) {
@@ -5615,23 +5746,23 @@ function renderHabitConsistencyGraph() {
   const todayEntry = days.find(d => d.isToday) || days[days.length - 1];
   updateHabitGraphInspection(todayEntry);
 
-  const containerWidth = container.clientWidth || 800;
-  const svgWidth = Math.max(containerWidth, 680);
-  const svgHeight = 280;
-  const padLeft = 52;
-  const padRight = 24;
-  const padTop = 22;
-  const padBottom = 38;
+  const measuredWidth = container.clientWidth || container.parentElement?.clientWidth || 860;
+  const svgWidth = Math.max(measuredWidth, 680);
+  const svgHeight = 310;
+  const padLeft = 66;
+  const padRight = 52;
+  const padTop = 30;
+  const padBottom = 48;
   const graphW = Math.max(10, svgWidth - padLeft - padRight);
   const graphH = Math.max(10, svgHeight - padTop - padBottom);
 
-  // Generate subtle horizontal grid lines & percentage labels
+  // Generate subtle horizontal grid lines & enlarged readable percentage labels
   let gridLinesSVG = '';
   [100, 75, 50, 25, 0].forEach(p => {
     const y = padTop + graphH * (1 - p / 100);
     gridLinesSVG += `
       <line x1="${padLeft}" y1="${y}" x2="${svgWidth - padRight}" y2="${y}" stroke="var(--border-chalk)" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" />
-      <text x="${padLeft - 10}" y="${y + 4.5}" font-family="'Inter', sans-serif" font-size="13.5" fill="var(--text-muted)" text-anchor="end" opacity="0.95">${p}%</text>
+      <text x="${padLeft - 12}" y="${y + 5}" font-family="'Inter', sans-serif" font-size="14.5" font-weight="500" fill="var(--text-muted)" text-anchor="end">${p}%</text>
     `;
   });
 
@@ -5640,7 +5771,7 @@ function renderHabitConsistencyGraph() {
   const points = [];
 
   days.forEach((d, idx) => {
-    const x = padLeft + (idx / (numDays - 1)) * graphW;
+    const x = numDays > 1 ? padLeft + (idx / (numDays - 1)) * graphW : padLeft + graphW / 2;
     const y = padTop + graphH * (1 - (d.stats.percentage || 0) / 100);
     d.x = x;
     d.y = y;
@@ -5671,38 +5802,36 @@ function renderHabitConsistencyGraph() {
     areaSVG = `<path d="${areaD}" fill="url(#habitMintGrad)" />`;
   }
 
-  // Generate X-axis labels
+  // Generate enlarged X-axis labels with generous bottom room so nothing clips
   let xLabelsSVG = '';
   days.forEach(d => {
     let showLabel = false;
     if (isWeekly) {
       showLabel = true;
     } else {
-      // Monthly view: D1, D5, D10, D15, D20, D25, D30, and Today
       showLabel = d.dayNum === 1 || d.dayNum % 5 === 0 || d.isToday || d.dayNum === numDays;
     }
 
     if (showLabel) {
       const labelFill = d.isToday ? 'var(--chalk-amber)' : (d.isFuture ? 'var(--text-muted)' : 'var(--text-primary)');
-      const labelWeight = d.isToday ? '700' : '500';
+      const labelWeight = d.isToday ? '700' : '600';
       xLabelsSVG += `
-        <text x="${d.x}" y="${padTop + graphH + 22}" font-family="'Inter', sans-serif" font-size="${isWeekly ? 14 : 12.5}" fill="${labelFill}" font-weight="${labelWeight}" text-anchor="middle" opacity="${d.isFuture ? 0.5 : 0.92}">${d.label}</text>
+        <text x="${d.x}" y="${padTop + graphH + 26}" font-family="'Inter', sans-serif" font-size="${isWeekly ? 14.5 : 13.5}" fill="${labelFill}" font-weight="${labelWeight}" text-anchor="middle" opacity="${d.isFuture ? 0.52 : 0.96}">${d.label}</text>
       `;
     } else {
-      // Small subtle tick mark
       xLabelsSVG += `
-        <line x1="${d.x}" y1="${padTop + graphH}" x2="${d.x}" y2="${padTop + graphH + 6}" stroke="var(--border-chalk)" stroke-width="1" opacity="0.3" />
+        <line x1="${d.x}" y1="${padTop + graphH}" x2="${d.x}" y2="${padTop + graphH + 6}" stroke="var(--border-chalk)" stroke-width="1" opacity="0.35" />
       `;
     }
   });
 
-  // Future line continuation for monthly view (subtle dotted line to end of month)
+  // Future line continuation for monthly view
   let futurePathSVG = '';
-  if (!isWeekly && points.length < days.length) {
+  if (!isWeekly && points.length < days.length && points.length > 0) {
     const todayPt = points[points.length - 1];
     const lastDayPt = days[days.length - 1];
     futurePathSVG = `
-      <line x1="${todayPt.x}" y1="${todayPt.y}" x2="${lastDayPt.x}" y2="${padTop + graphH}" stroke="var(--border-chalk)" stroke-width="1.3" stroke-dasharray="3,3" opacity="0.3" />
+      <line x1="${todayPt.x}" y1="${todayPt.y}" x2="${lastDayPt.x}" y2="${padTop + graphH}" stroke="var(--border-chalk)" stroke-width="1.3" stroke-dasharray="3,3" opacity="0.35" />
     `;
   }
 
@@ -5712,24 +5841,24 @@ function renderHabitConsistencyGraph() {
     const d = pt.day;
     const isToday = d.isToday;
     const halo = isToday ? `
-      <circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="none" stroke="var(--chalk-amber)" stroke-width="1.4" stroke-dasharray="3,2" opacity="0.8" />
+      <circle cx="${pt.x}" cy="${pt.y}" r="10" fill="none" stroke="var(--chalk-amber)" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.85" />
     ` : '';
 
     pointsSVG += `
       <g class="graph-point-group ${isToday ? 'is-today' : ''}" data-idx="${ptIdx}" style="cursor: pointer;" tabindex="0" role="button" aria-label="${d.fullDate}: ${d.stats.fullyMetCount || 0} of ${d.stats.totalScheduled || 0} daily goals met (${d.stats.percentage || 0}%)">
-        <circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent" class="graph-point-hitbox" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="18" fill="transparent" class="graph-point-hitbox" />
         ${halo}
-        <circle cx="${pt.x}" cy="${pt.y}" r="${isToday ? 5.8 : 4.8}"
+        <circle cx="${pt.x}" cy="${pt.y}" r="${isToday ? 6.5 : 5.4}"
                 class="graph-point-circle ${isToday ? 'is-today' : ''}"
                 fill="${isToday ? 'var(--chalk-amber)' : 'var(--bg-surface-elevated)'}"
                 stroke="${isToday ? 'var(--chalk-amber)' : 'var(--chalk-mint)'}"
-                stroke-width="2.2" />
+                stroke-width="2.4" />
       </g>
     `;
   });
 
   container.innerHTML = `
-    <svg class="habit-svg-canvas" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet">
+    <svg class="habit-svg-canvas" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet" style="width:100%; height:auto; display:block; overflow:visible;">
       <defs>
         <linearGradient id="habitMintGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--chalk-mint)" stop-opacity="0.25" />
@@ -5814,9 +5943,12 @@ function updateHabitGraphInspection(dayEntry) {
   }
   if (habitsEl) {
     if (!dayEntry.stats || dayEntry.stats.totalScheduled === 0) {
-      habitsEl.innerText = 'No habits scheduled';
+      habitsEl.innerText = dayEntry.stats?.isScheduledRestDay
+        ? `Scheduled rest day (${dayEntry.stats.totalRest} resting)`
+        : 'No habits scheduled';
     } else {
-      habitsEl.innerText = `${dayEntry.stats.fullyMetCount || 0} of ${dayEntry.stats.totalScheduled} daily goals met`;
+      const restNote = dayEntry.stats.totalRest > 0 ? ` · ${dayEntry.stats.totalRest} resting` : '';
+      habitsEl.innerText = `${dayEntry.stats.fullyMetCount || 0} of ${dayEntry.stats.totalScheduled} scheduled goals met${restNote}`;
     }
   }
   if (pctEl) {
@@ -5838,6 +5970,206 @@ function updateHabitGraphInspection(dayEntry) {
   }
 }
 
+function syncHabitFrequencyUI(prefix, frequency, scheduledDays, weeklyTarget) {
+  const freqSelect = document.getElementById(`${prefix}-habit-frequency`);
+  const wtGroup = document.getElementById(`${prefix}-habit-weekly-target-group`);
+  const wtInput = document.getElementById(`${prefix}-habit-weekly-target`);
+  const daysGroup = document.getElementById(`${prefix}-habit-days-group`);
+  const picker = document.getElementById(`${prefix}-habit-days-picker`);
+
+  const activeFreq = frequency || 'daily';
+  if (freqSelect) freqSelect.value = activeFreq;
+  if (wtGroup) wtGroup.style.display = activeFreq === 'weekly_target' ? 'block' : 'none';
+  if (wtInput && weeklyTarget !== undefined) wtInput.value = weeklyTarget;
+  if (daysGroup) daysGroup.style.display = activeFreq === 'custom' ? 'block' : 'none';
+  if (picker && Array.isArray(scheduledDays)) {
+    const allowedSet = new Set(scheduledDays.map(Number));
+    picker.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = allowedSet.has(parseInt(cb.value, 10));
+    });
+  }
+}
+
+function readHabitFrequencyFromModal(prefix) {
+  const frequency = document.getElementById(`${prefix}-habit-frequency`)?.value || 'daily';
+  const weeklyTarget = Math.max(1, Math.min(6, parseInt(document.getElementById(`${prefix}-habit-weekly-target`)?.value, 10) || 3));
+  let scheduledDays = [0, 1, 2, 3, 4, 5, 6];
+  if (frequency === 'weekdays') {
+    scheduledDays = [1, 2, 3, 4, 5];
+  } else if (frequency === 'custom') {
+    const picker = document.getElementById(`${prefix}-habit-days-picker`);
+    if (picker) {
+      scheduledDays = Array.from(picker.querySelectorAll('input[type="checkbox"]:checked')).map(cb => parseInt(cb.value, 10));
+      if (scheduledDays.length === 0) scheduledDays = [1, 2, 3, 4, 5];
+    }
+  }
+  return { frequency, scheduledDays, weeklyTarget };
+}
+
+function renderWeeklyHabitGrid() {
+  const panel = document.getElementById('habit-weekly-grid-panel');
+  const toggleBtn = document.getElementById('btn-toggle-weekly-grid');
+  if (!panel) return;
+
+  const isVisible = !!AppState.showWeeklyHabitGrid;
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('active', isVisible);
+    toggleBtn.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+  }
+  if (!isVisible) {
+    panel.style.display = 'none';
+    return;
+  }
+
+  panel.style.display = 'block';
+  const habits = AppState.habits || [];
+  if (habits.length === 0) {
+    panel.innerHTML = `<div class="weekly-grid-empty">Create a habit routine below to populate your weekly journal grid.</div>`;
+    return;
+  }
+
+  const weekDates = getWeekDatesForDate(TODAY_DATE);
+  const colHeaders = weekDates.map(dStr => {
+    const d = parseLocalDateStr(dStr);
+    const shortDay = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const dayNum = d.getDate();
+    const isToday = dStr === TODAY_DATE;
+    const isFuture = dStr > TODAY_DATE;
+    return `
+      <th class="weekly-grid-th ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future' : ''}">
+        <span class="wg-day-name">${shortDay}</span>
+        <span class="wg-day-num">${isToday ? 'Today' : dayNum}</span>
+      </th>
+    `;
+  }).join('');
+
+  const rowsHTML = habits.map(h => {
+    const target = h.target || (h.type === 'COUNTER' ? 4 : 1);
+    const unit = getHabitDisplayUnit(h);
+    const freqLabel = formatHabitScheduleLabel(h);
+    let weekMet = 0;
+
+    const cells = weekDates.map(dStr => {
+      const isToday = dStr === TODAY_DATE;
+      const isFuture = dStr > TODAY_DATE;
+      const sched = getHabitScheduleStatus(h, dStr);
+      const val = isFuture ? 0 : getHabitValueForDate(h, dStr);
+      if (!isFuture && val >= target) weekMet++;
+
+      let stateClass = 'cell-pending';
+      let symbol = '○';
+      let titleText = `${dStr}: Pending`;
+
+      if (isFuture) {
+        if (!sched.scheduled) {
+          stateClass = 'cell-rest is-future';
+          symbol = '—';
+          titleText = `${dStr}: Scheduled Rest Day`;
+        } else {
+          stateClass = 'cell-future';
+          symbol = '·';
+          titleText = `${dStr}: Upcoming scheduled day`;
+        }
+      } else if (!sched.scheduled && val === 0) {
+        stateClass = 'cell-rest';
+        symbol = '—';
+        titleText = `${dStr}: Scheduled Rest Day`;
+      } else if (val >= target) {
+        stateClass = 'cell-done';
+        symbol = h.type === 'COUNTER' ? `${formatHabitAmount(val)}${unit ? unit : ''}` : '✓';
+        titleText = `${dStr}: Completed (${formatHabitAmount(val)} / ${formatHabitAmount(target)}${unit ? ' ' + unit : ''})`;
+      } else if (val > 0) {
+        stateClass = 'cell-partial';
+        symbol = `${formatHabitAmount(val)}`;
+        titleText = `${dStr}: Partial (${formatHabitAmount(val)} / ${formatHabitAmount(target)}${unit ? ' ' + unit : ''})`;
+      }
+
+      const clickableAttr = isToday ? `data-habit-id="${h.id}" data-date="${dStr}" role="button" tabindex="0"` : '';
+      return `
+        <td class="weekly-grid-td ${isToday ? 'is-today-col' : ''}">
+          <span class="weekly-grid-cell ${stateClass} ${isToday ? 'is-interactive' : ''}" ${clickableAttr} title="${titleText}">${symbol}</span>
+        </td>
+      `;
+    }).join('');
+
+    const weeklyQuotaLabel = h.frequency === 'weekly_target'
+      ? `${weekMet}/${h.weeklyTarget || 3}`
+      : `${weekMet}/7d`;
+
+    return `
+      <tr class="weekly-grid-row">
+        <td class="weekly-grid-habit-cell">
+          <span class="wg-habit-icon">${h.icon || '🌱'}</span>
+          <div class="wg-habit-meta">
+            <span class="wg-habit-name">${h.name}</span>
+            <span class="wg-habit-freq">${freqLabel} · ${weeklyQuotaLabel}</span>
+          </div>
+        </td>
+        ${cells}
+      </tr>
+    `;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="weekly-grid-header">
+      <div>
+        <h5 class="chalk-font weekly-grid-title">This Week's Habit Matrix</h5>
+        <span class="weekly-grid-sub">Click today's cells to log directly • Hover any cell for details</span>
+      </div>
+      <div class="weekly-grid-key">
+        <span class="wg-key-item"><i class="wg-dot done"></i>Met</span>
+        <span class="wg-key-item"><i class="wg-dot partial"></i>Partial</span>
+        <span class="wg-key-item"><i class="wg-dot pending"></i>Pending</span>
+        <span class="wg-key-item"><i class="wg-dot rest"></i>Rest</span>
+      </div>
+    </div>
+    <div class="weekly-grid-scroll">
+      <table class="weekly-grid-table">
+        <thead>
+          <tr>
+            <th class="weekly-grid-habit-th">Habit Routine</th>
+            ${colHeaders}
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHTML}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Allow clicking Today's cells inside the weekly grid to log progress cleanly
+  panel.querySelectorAll('.weekly-grid-cell.is-interactive').forEach(cell => {
+    const triggerLog = () => {
+      const hId = cell.dataset.habitId;
+      const habit = (AppState.habits || []).find(item => item.id === hId);
+      if (!habit) return;
+      AudioEngine.playChalkScratch();
+      emitDustParticles(cell.getBoundingClientRect());
+      if (habit.type === 'COUNTER') {
+        const step = getHabitStep(habit);
+        const curr = habit.current || 0;
+        habit.current = Math.round((curr + step) * 100) / 100;
+      } else {
+        habit.current = (habit.current || 0) >= 1 ? 0 : 1;
+      }
+      if (!AppState.habitHistory) AppState.habitHistory = {};
+      if (!AppState.habitHistory[TODAY_DATE]) AppState.habitHistory[TODAY_DATE] = {};
+      AppState.habitHistory[TODAY_DATE][habit.id] = habit.current;
+      saveState();
+      renderHabitLedger();
+      renderDashboard();
+    };
+    cell.addEventListener('click', triggerLog);
+    cell.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerLog();
+      }
+    });
+  });
+}
+
 function initHabitLedger() {
   ensureHabitHistoryInitialized(AppState);
 
@@ -5855,6 +6187,16 @@ function initHabitLedger() {
 
   const btnWeekly = document.getElementById('btn-graph-weekly');
   const btnMonthly = document.getElementById('btn-graph-monthly');
+  const btnToggleGrid = document.getElementById('btn-toggle-weekly-grid');
+
+  if (btnToggleGrid) {
+    btnToggleGrid.addEventListener('click', () => {
+      AudioEngine.playChalkScratch();
+      AppState.showWeeklyHabitGrid = !AppState.showWeeklyHabitGrid;
+      saveState();
+      renderWeeklyHabitGrid();
+    });
+  }
 
   // Toggle Weekly / Monthly
   if (btnWeekly && btnMonthly) {
@@ -5875,7 +6217,7 @@ function initHabitLedger() {
     });
   }
 
-  // Type change toggles target & unit fields in add modal
+  // Type change toggles target & unit fields in add & edit modals
   const newTypeSelect = document.getElementById('new-habit-type');
   if (newTypeSelect) {
     newTypeSelect.addEventListener('change', () => {
@@ -5887,7 +6229,6 @@ function initHabitLedger() {
     });
   }
 
-  // Type change toggles target & unit fields in edit modal
   const editTypeSelect = document.getElementById('edit-habit-type');
   if (editTypeSelect) {
     editTypeSelect.addEventListener('change', () => {
@@ -5899,8 +6240,27 @@ function initHabitLedger() {
     });
   }
 
+  // Frequency change toggles weekly target & day picker in add & edit modals
+  const newFreqSelect = document.getElementById('new-habit-frequency');
+  if (newFreqSelect) {
+    newFreqSelect.addEventListener('change', () => {
+      syncHabitFrequencyUI('new', newFreqSelect.value);
+    });
+  }
+  const editFreqSelect = document.getElementById('edit-habit-frequency');
+  if (editFreqSelect) {
+    editFreqSelect.addEventListener('change', () => {
+      syncHabitFrequencyUI('edit', editFreqSelect.value);
+    });
+  }
+
   // Add Habit Modal Handlers
-  if (openAddModalBtn && addModal) openAddModalBtn.addEventListener('click', () => addModal.style.display = 'flex');
+  if (openAddModalBtn && addModal) {
+    openAddModalBtn.addEventListener('click', () => {
+      syncHabitFrequencyUI('new', 'daily', [1, 2, 3, 4, 5], 3);
+      addModal.style.display = 'flex';
+    });
+  }
   if (closeAddModalBtn && addModal) closeAddModalBtn.addEventListener('click', () => addModal.style.display = 'none');
   if (cancelAddModalBtn && addModal) cancelAddModalBtn.addEventListener('click', () => addModal.style.display = 'none');
 
@@ -5913,6 +6273,7 @@ function initHabitLedger() {
       const target = type === 'COUNTER' ? (parseFloat(document.getElementById('new-habit-target').value) || 4) : 1;
       const customUnit = (document.getElementById('new-habit-unit')?.value || '').trim();
       const icon = document.getElementById('new-habit-icon').value;
+      const { frequency, scheduledDays, weeklyTarget } = readHabitFrequencyFromModal('new');
 
       let unit = '';
       if (type === 'COUNTER') {
@@ -5935,6 +6296,9 @@ function initHabitLedger() {
         current: 0,
         target,
         unit,
+        frequency,
+        scheduledDays,
+        weeklyTarget,
         createdAt: TODAY_DATE,
         completions: 0
       };
@@ -5949,7 +6313,8 @@ function initHabitLedger() {
       renderDashboard();
       addModal.style.display = 'none';
       addForm.reset();
-      showToast('Planted new daily habit companion 🌱');
+      syncHabitFrequencyUI('new', 'daily', [1, 2, 3, 4, 5], 3);
+      showToast('Planted new habit routine 🌱');
     });
   }
 
@@ -5969,12 +6334,16 @@ function initHabitLedger() {
       const target = type === 'COUNTER' ? (parseFloat(document.getElementById('edit-habit-target').value) || 4) : 1;
       const unit = (document.getElementById('edit-habit-unit')?.value || '').trim();
       const icon = document.getElementById('edit-habit-icon').value;
+      const { frequency, scheduledDays, weeklyTarget } = readHabitFrequencyFromModal('edit');
 
       h.name = name;
       h.type = type;
       h.target = target;
       h.unit = type === 'COUNTER' ? unit : '';
       h.icon = icon;
+      h.frequency = frequency;
+      h.scheduledDays = scheduledDays;
+      h.weeklyTarget = weeklyTarget;
 
       saveState();
       renderHabitLedger();
@@ -6009,7 +6378,7 @@ function initHabitLedger() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         renderHabitConsistencyGraph();
-      }, 80);
+      }, 60);
     });
     ro.observe(graphContainer);
   } else {
@@ -6040,6 +6409,13 @@ function openEditHabitModal(habit) {
     unitGroup.style.display = isCounter ? 'block' : 'none';
   }
 
+  syncHabitFrequencyUI(
+    'edit',
+    habit.frequency || 'daily',
+    habit.scheduledDays || [1, 2, 3, 4, 5],
+    habit.weeklyTarget || 3
+  );
+
   modal.style.display = 'flex';
 }
 
@@ -6056,19 +6432,37 @@ function renderHabitLedger() {
     AppState.habitHistory[TODAY_DATE][h.id] = h.current !== undefined ? h.current : 0;
   });
 
-  // 1. Render the Habit Consistency Line Graph
+  // 1. Render the Habit Consistency Line Graph + Optional Weekly Habit Grid
   renderHabitConsistencyGraph();
+  if (document.getElementById('habit-graph-viewport')?.clientWidth === 0) {
+    requestAnimationFrame(() => renderHabitConsistencyGraph());
+  }
+  renderWeeklyHabitGrid();
 
   if (!container) return;
   container.innerHTML = '';
 
   const habits = AppState.habits || [];
+  const legendPending = document.getElementById('habit-legend-pending');
+  const legendCompleted = document.getElementById('habit-legend-completed');
+  const legendUnscheduled = document.getElementById('habit-legend-unscheduled');
+  const statTodayEl = document.getElementById('habit-stat-today');
+  const statStreakEl = document.getElementById('habit-stat-streak');
+  const statRestEl = document.getElementById('habit-stat-rest');
+
   if (habits.length === 0) {
+    if (legendPending) legendPending.innerText = 'Pending: 0';
+    if (legendCompleted) legendCompleted.innerText = 'Completed: 0';
+    if (legendUnscheduled) legendUnscheduled.innerText = 'Unscheduled: 0';
+    if (statTodayEl) statTodayEl.innerText = '0 / 0 today';
+    if (statStreakEl) statStreakEl.innerText = '0d streak';
+    if (statRestEl) statRestEl.style.display = 'none';
+
     container.innerHTML = `
       <div class="habit-list-empty-state">
         <span class="habit-empty-sprout">${uiIcon('sprout')}</span>
         <p class="chalk-font habit-empty-msg">Small routines begin with one step</p>
-        <span class="habit-empty-hint">Track daily hydration, reading, mindfulness or wellness routines.</span>
+        <span class="habit-empty-hint">Track daily hydration, reading, mindfulness or flexible weekly routines.</span>
         <button type="button" class="chalk-btn primary-btn btn-plant-first-habit" id="btn-plant-first-habit-list">
           ${uiIcon('plus')} Create Habit
         </button>
@@ -6078,7 +6472,10 @@ function renderHabitLedger() {
     if (plantBtn) {
       plantBtn.addEventListener('click', () => {
         const addModal = document.getElementById('add-habit-modal');
-        if (addModal) addModal.style.display = 'flex';
+        if (addModal) {
+          syncHabitFrequencyUI('new', 'daily', [1, 2, 3, 4, 5], 3);
+          addModal.style.display = 'flex';
+        }
       });
     }
     if (progressBar) progressBar.style.width = '0%';
@@ -6095,17 +6492,71 @@ function renderHabitLedger() {
     return;
   }
 
-  habits.forEach(h => {
-    const { daysReached, daysScheduled } = getHabitMonthlyStats(h);
+  // Classify habits cleanly: pending -> completed -> unscheduled (scheduled rest)
+  const classified = habits.map(h => {
+    const sched = getHabitScheduleStatus(h, TODAY_DATE);
+    const target = h.target || (h.type === 'COUNTER' ? 4 : 1);
+    const current = h.current !== undefined ? h.current : 0;
+    const isComplete = current >= target;
+    let statusBucket = 'pending';
+    if (!sched.scheduled && !isComplete) {
+      statusBucket = 'unscheduled';
+    } else if (isComplete) {
+      statusBucket = 'completed';
+    }
+    return { habit: h, sched, isComplete, statusBucket };
+  });
+
+  const pendingList = classified.filter(c => c.statusBucket === 'pending');
+  const completedList = classified.filter(c => c.statusBucket === 'completed');
+  const unscheduledList = classified.filter(c => c.statusBucket === 'unscheduled');
+
+  if (legendPending) legendPending.innerText = `Pending: ${pendingList.length}`;
+  if (legendCompleted) legendCompleted.innerText = `Completed: ${completedList.length}`;
+  if (legendUnscheduled) legendUnscheduled.innerText = `Unscheduled: ${unscheduledList.length}`;
+
+  const renderHabitCard = ({ habit: h, sched, isComplete, statusBucket }) => {
+    const { daysReached, daysScheduled, rate } = getHabitMonthlyStats(h);
     h.completions = daysReached;
 
     const card = document.createElement('div');
-    card.className = 'habit-card';
+    card.className = `habit-card is-${statusBucket}`;
     card.dataset.habitId = h.id;
 
     const isMeasurable = h.type === 'COUNTER';
     const displayUnit = getHabitDisplayUnit(h);
     const unitSuffix = displayUnit ? ` ${displayUnit}` : '';
+    const freqLabel = formatHabitScheduleLabel(h);
+
+    let weeklySegmentHTML = '';
+    if (h.frequency === 'weekly_target') {
+      const wp = getHabitWeeklyProgress(h, TODAY_DATE);
+      const dots = Array.from({ length: wp.weeklyTarget }, (_, idx) =>
+        `<span class="wg-target-dot ${idx < wp.doneCount ? 'filled' : ''}"></span>`
+      ).join('');
+      weeklySegmentHTML = `
+        <span class="habit-weekly-quota-pill ${wp.metWeeklyGoal ? 'is-met' : ''}" title="${wp.doneCount} of ${wp.weeklyTarget} days completed this week">
+          ${dots} <span>${wp.doneCount}/${wp.weeklyTarget} this wk</span>
+        </span>
+      `;
+    }
+
+    let statusPillHTML = '';
+    if (statusBucket === 'unscheduled') {
+      const nextDay = getNextScheduledDayLabel(h, TODAY_DATE);
+      statusPillHTML = `<span class="habit-state-pill is-unscheduled">Rest Day · Next: ${nextDay}</span>`;
+    } else if (statusBucket === 'completed') {
+      const target = h.target || 1;
+      const current = h.current || 0;
+      if (isMeasurable && current > target) {
+        const exceededBy = formatHabitAmount(Math.round((current - target) * 100) / 100);
+        statusPillHTML = `<span class="habit-state-pill is-exceeded">${uiIcon('star')} Exceeded (+${exceededBy}${unitSuffix})</span>`;
+      } else {
+        statusPillHTML = `<span class="habit-state-pill is-completed">${uiIcon('check')} Completed</span>`;
+      }
+    } else {
+      statusPillHTML = `<span class="habit-state-pill is-pending">Pending</span>`;
+    }
 
     let controlHTML = '';
     let progressBarHTML = '';
@@ -6114,55 +6565,58 @@ function renderHabitLedger() {
       const target = h.target || 4;
       const current = h.current !== undefined ? h.current : 0;
       const step = getHabitStep(h);
-      const isComplete = current >= target;
       const isExceeded = current > target;
       const pct = target > 0 ? Math.round((current / target) * 100) : 0;
       const progressPercent = Math.min(100, Math.max(0, pct));
+      const remaining = Math.max(0, Math.round((target - current) * 100) / 100);
 
-      let statusBadge = '';
-      if (isExceeded) {
-        const exceededBy = formatHabitAmount(Math.round((current - target) * 100) / 100);
-        statusBadge = `<span class="habit-badge-exceeded">${uiIcon('star')} Exceeded (+${exceededBy}${unitSuffix})</span>`;
+      let quantNote = '';
+      if (statusBucket === 'unscheduled' && current === 0) {
+        quantNote = 'Optional rest day';
+      } else if (isExceeded) {
+        quantNote = `${pct}% (+${formatHabitAmount(Math.round((current - target) * 100) / 100)}${unitSuffix} extra)`;
       } else if (isComplete) {
-        statusBadge = `<span class="habit-badge-exceeded is-goal-met">${uiIcon('check')} Goal Met</span>`;
+        quantNote = `100% · Target met`;
+      } else {
+        quantNote = `${pct}% · ${formatHabitAmount(remaining)}${unitSuffix} left`;
       }
 
       controlHTML = `
         <div class="habit-action-controls">
-          ${statusBadge}
-          <!-- Stepper Controls (Minus / Plus) with Clear Progress Display -->
-          <div class="habit-stepper-wrap">
+          <div class="habit-stepper-wrap ${statusBucket === 'unscheduled' ? 'is-muted' : ''}">
             <button type="button" class="habit-step-btn btn-habit-minus" data-habit-id="${h.id}" title="Decrease progress by ${formatHabitAmount(step)}${unitSuffix}" ${current <= 0 ? 'disabled' : ''}>
               ${uiIcon('minus')}
             </button>
             <div class="habit-amount-display">
               <span class="amount-val">${formatHabitAmount(current)}</span><span class="amount-target"> / ${formatHabitAmount(target)}${unitSuffix}</span>
             </div>
-            <button type="button" class="habit-step-btn btn-habit-plus" data-habit-id="${h.id}" title="Increase progress by ${formatHabitAmount(step)}${unitSuffix}">
+            <button type="button" class="habit-step-btn btn-habit-plus" data-habit-id="${h.id}" title="${statusBucket === 'unscheduled' ? 'Log optional rest-day progress' : 'Increase progress by ' + formatHabitAmount(step) + unitSuffix}">
               ${uiIcon('plus')}
             </button>
           </div>
         </div>
       `;
 
-      // Slim horizontal progress bar matching Chalkflow design language
       progressBarHTML = `
         <div class="habit-card-bar-wrap" title="${formatHabitAmount(current)} / ${formatHabitAmount(target)}${unitSuffix} (${pct}%)">
           <div class="habit-card-bar-track">
             <div class="habit-card-bar-fill ${isExceeded ? 'is-exceeded' : (isComplete ? 'is-complete' : '')}" style="width: ${progressPercent}%;"></div>
           </div>
+          <span class="habit-quant-readout">${quantNote}</span>
         </div>
       `;
     } else {
-      // Simple yes/no habit checkbox
       const isChecked = (h.current || 0) >= 1;
+      const checkLabel = isChecked
+        ? 'Completed'
+        : (statusBucket === 'unscheduled' ? 'Rest · Log Extra' : 'Mark Done');
       controlHTML = `
         <div class="habit-action-controls">
-          <button type="button" class="habit-chalk-checkbox ${isChecked ? 'is-checked' : ''}" data-habit-id="${h.id}" title="${isChecked ? 'Undo check-in (Mark incomplete)' : 'Mark complete for today'}">
+          <button type="button" class="habit-chalk-checkbox ${isChecked ? 'is-checked' : ''} ${statusBucket === 'unscheduled' ? 'is-rest-btn' : ''}" data-habit-id="${h.id}" title="${isChecked ? 'Undo check-in (Mark incomplete)' : 'Mark complete for today'}">
             <div class="chalk-check-box">
               ${isChecked ? uiIcon('check') : ''}
             </div>
-            <span class="chalk-check-label">${isChecked ? 'Completed' : 'Mark Done'}</span>
+            <span class="chalk-check-label">${checkLabel}</span>
           </button>
         </div>
       `;
@@ -6175,12 +6629,14 @@ function renderHabitLedger() {
           <div class="habit-text-wrap">
             <div class="habit-title-row">
               <span class="habit-name">${h.name}</span>
-              <button type="button" class="chalk-icon-btn btn-edit-habit" data-habit-id="${h.id}" title="Edit habit details" style="width:26px; height:26px; font-size:12px; opacity:0.78;">
+              ${statusPillHTML}
+              ${weeklySegmentHTML}
+              <button type="button" class="chalk-icon-btn btn-edit-habit" data-habit-id="${h.id}" title="Edit habit details &amp; schedule">
                 ${uiIcon('pen')}
               </button>
             </div>
             <div class="habit-tally">
-              ${daysReached}/${daysScheduled} days completed this month • ${isMeasurable ? `Goal: ${formatHabitAmount(h.target)}${unitSuffix}` : 'Daily Check-in'}
+              <span class="habit-tally-strong">${daysReached}/${daysScheduled}</span> scheduled days (${rate}%) • ${freqLabel}${isMeasurable ? ` • Goal: ${formatHabitAmount(h.target)}${unitSuffix}` : ''}
             </div>
           </div>
         </div>
@@ -6254,14 +6710,31 @@ function renderHabitLedger() {
         saveState();
         renderHabitLedger();
         renderDashboard();
-        showToast(h.current >= 1 ? `✓ Checked off "${h.name}" for today!` : `Marked "${h.name}" incomplete`);
+        showToast(h.current >= 1 ? `✓ Checked off "${h.name}" for today!` : `Marked "${h.name}" pending`);
       });
     }
 
-    container.appendChild(card);
+    return card;
+  };
+
+  const orderedGroups = [
+    { key: 'pending', label: `Pending Today (${pendingList.length})`, items: pendingList },
+    { key: 'completed', label: `Completed Today (${completedList.length})`, items: completedList },
+    { key: 'unscheduled', label: `Scheduled Rest / Unscheduled (${unscheduledList.length})`, items: unscheduledList }
+  ];
+
+  orderedGroups.forEach(group => {
+    if (group.items.length === 0) return;
+    const sectionHeader = document.createElement('div');
+    sectionHeader.className = `habit-group-label is-${group.key}`;
+    sectionHeader.innerText = group.label;
+    container.appendChild(sectionHeader);
+    group.items.forEach(entry => {
+      container.appendChild(renderHabitCard(entry));
+    });
   });
 
-  // Update top monthly habit summary meter
+  // Update top monthly habit summary meter & quantitative chips
   let sumMonthPercent = 0;
   let sumMonthMet = 0;
   let sumMonthScheduled = 0;
@@ -6275,9 +6748,46 @@ function renderHabitLedger() {
   }
   const avgMonthConsistency = Math.round(sumMonthPercent / elapsedDays);
 
+  // Active full-goal streak (counting consecutive days ending Today or Yesterday with >= 75% scheduled consistency)
+  let streakDays = 0;
+  for (let offset = 0; offset < 31; offset++) {
+    const d = parseLocalDateStr(TODAY_DATE);
+    d.setDate(d.getDate() - offset);
+    const dStr = formatLocalDateStr(d);
+    const s = getHabitCompletionForDate(dStr);
+    if (s.totalScheduled === 0 && s.isScheduledRestDay) {
+      // Scheduled rest day does not break a streak
+      continue;
+    }
+    if (s.percentage >= 75) {
+      streakDays++;
+    } else if (offset === 0) {
+      // Today still in progress doesn't erase streak earned through yesterday
+      continue;
+    } else {
+      break;
+    }
+  }
+
+  const todayStats = getHabitCompletionForDate(TODAY_DATE);
+  if (statTodayEl) {
+    statTodayEl.innerText = todayStats.totalScheduled > 0
+      ? `${todayStats.fullyMetCount} / ${todayStats.totalScheduled} met today (${todayStats.percentage}%)`
+      : 'Scheduled rest day today';
+  }
+  if (statStreakEl) statStreakEl.innerText = `${streakDays}d active streak`;
+  if (statRestEl) {
+    if (unscheduledList.length > 0) {
+      statRestEl.style.display = 'inline-flex';
+      statRestEl.innerText = `${unscheduledList.length} resting today`;
+    } else {
+      statRestEl.style.display = 'none';
+    }
+  }
+
   if (progressBar) progressBar.style.width = `${avgMonthConsistency}%`;
   if (progressText) {
-    progressText.innerText = `You've met ${sumMonthMet} of ${sumMonthScheduled} daily habit goals so far.`;
+    progressText.innerText = `You've met ${sumMonthMet} of ${sumMonthScheduled} scheduled habit goals this month.`;
   }
 
   const rhythmCircle = document.getElementById('ring-rhythm-circle');

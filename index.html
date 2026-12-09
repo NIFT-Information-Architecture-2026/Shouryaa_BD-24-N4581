@@ -915,7 +915,7 @@
               <div class="habit-rhythm-layout">
                 <div class="habit-rhythm-left">
                   <div class="rhythm-ring-wrapper">
-                    <svg class="rhythm-ring-svg" width="68" height="68" viewBox="0 0 68 68">
+                    <svg class="rhythm-ring-svg" width="80" height="80" viewBox="0 0 68 68">
                       <circle class="rhythm-ring-bg" cx="34" cy="34" r="28" />
                       <circle class="rhythm-ring-bar" id="ring-rhythm-circle" cx="34" cy="34" r="28" />
                     </svg>
@@ -926,7 +926,12 @@
 
                   <div class="habit-rhythm-info">
                     <h3 class="chalk-font rhythm-title">Your Monthly Rhythm</h3>
-                    <p class="rhythm-subtext">Average consistency • <span id="habit-progress-text">You've met 0 of 0 daily habit goals so far.</span></p>
+                    <p class="rhythm-subtext">Average scheduled consistency • <span id="habit-progress-text">You've met 0 of 0 scheduled habit goals so far.</span></p>
+                    <div class="habit-rhythm-stats-strip" id="habit-rhythm-stats-strip">
+                      <span class="habit-stat-chip" id="habit-stat-today">0 / 0 today</span>
+                      <span class="habit-stat-chip" id="habit-stat-streak">0d active streak</span>
+                      <span class="habit-stat-chip is-rest-chip" id="habit-stat-rest" style="display:none;">0 resting today</span>
+                    </div>
                   </div>
                 </div>
 
@@ -947,9 +952,14 @@
                   </h4>
                   <span class="habit-graph-subtext" id="habit-graph-subtext">Daily completion percentage of scheduled habits</span>
                 </div>
-                <div class="habit-graph-toggle-group" role="group" aria-label="Graph time range">
-                  <button type="button" class="graph-toggle-btn active" id="btn-graph-weekly" data-range="weekly">Weekly</button>
-                  <button type="button" class="graph-toggle-btn" id="btn-graph-monthly" data-range="monthly">Monthly</button>
+                <div class="habit-graph-actions-group">
+                  <button type="button" class="graph-grid-toggle-btn" id="btn-toggle-weekly-grid" aria-pressed="false" aria-controls="habit-weekly-grid-panel">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg> Weekly Grid
+                  </button>
+                  <div class="habit-graph-toggle-group" role="group" aria-label="Graph time range">
+                    <button type="button" class="graph-toggle-btn active" id="btn-graph-weekly" data-range="weekly">Weekly</button>
+                    <button type="button" class="graph-toggle-btn" id="btn-graph-monthly" data-range="monthly">Monthly</button>
+                  </div>
                 </div>
               </div>
 
@@ -969,20 +979,30 @@
                 </div>
                 <span class="inspection-hint">Hover or click any data point to inspect that day</span>
               </div>
+
+              <!-- Optional Weekly Habit Completion Matrix Grid -->
+              <div class="habit-weekly-grid-panel" id="habit-weekly-grid-panel" style="display: none;">
+                <!-- Populated dynamically with Mon–Sun habit completion matrix by JS -->
+              </div>
             </div>
 
-            <!-- BOTTOM: Daily Habits Checklist & Water Tracker -->
+            <!-- BOTTOM: Daily Habits Checklist & Journal -->
             <div class="habit-manager-card chalk-card">
               <div class="habit-header-row">
                 <div>
                   <h4 class="chalk-font">Active Habit Routines</h4>
-                  <p class="habit-subtext">Track your daily progress and check off completed habits.</p>
+                  <p class="habit-subtext">Track daily progress, flexible weekly targets, and scheduled rest days.</p>
+                </div>
+                <div class="habit-status-legend" id="habit-status-legend">
+                  <span class="legend-pill legend-pending" id="habit-legend-pending">Pending: 0</span>
+                  <span class="legend-pill legend-completed" id="habit-legend-completed">Completed: 0</span>
+                  <span class="legend-pill legend-unscheduled" id="habit-legend-unscheduled">Unscheduled: 0</span>
                 </div>
               </div>
 
               <!-- Habit List -->
               <div class="habit-items-container" id="habit-items-list">
-                <!-- Populated with Interactive Stepper Controls & Slim Horizontal Progress Bars -->
+                <!-- Populated with Interactive Stepper Controls & Quantitative Progress Bars -->
               </div>
             </div>
 
@@ -1449,6 +1469,31 @@
               <option value="🌙">🌙 Sleep / Rest</option>
             </select>
           </div>
+          <div class="form-group">
+            <label for="new-habit-frequency">Schedule &amp; Rest Days</label>
+            <select id="new-habit-frequency" class="chalk-select">
+              <option value="daily">Every Day (7 days / week)</option>
+              <option value="weekdays">Weekdays Only (Sat &amp; Sun Rest)</option>
+              <option value="weekly_target">Flexible Times per Week</option>
+              <option value="custom">Custom Days &amp; Rest Schedule</option>
+            </select>
+          </div>
+          <div class="form-group" id="new-habit-weekly-target-group" style="display:none;">
+            <label for="new-habit-weekly-target">Weekly Target (Days per Week)</label>
+            <input type="number" id="new-habit-weekly-target" class="chalk-input" value="3" min="1" max="6">
+          </div>
+          <div class="form-group" id="new-habit-days-group" style="display:none;">
+            <label>Active Days (Unchecked days are Scheduled Rest Days)</label>
+            <div class="habit-days-picker" id="new-habit-days-picker">
+              <label class="day-chip-toggle"><input type="checkbox" value="1" checked><span>Mon</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="2" checked><span>Tue</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="3" checked><span>Wed</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="4" checked><span>Thu</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="5" checked><span>Fri</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="6"><span>Sat</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="0"><span>Sun</span></label>
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-habit">Cancel</button>
@@ -1500,6 +1545,31 @@
               <option value="🥗">🥗 Healthy Eating</option>
               <option value="🌙">🌙 Sleep / Rest</option>
             </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-habit-frequency">Schedule &amp; Rest Days</label>
+            <select id="edit-habit-frequency" class="chalk-select">
+              <option value="daily">Every Day (7 days / week)</option>
+              <option value="weekdays">Weekdays Only (Sat &amp; Sun Rest)</option>
+              <option value="weekly_target">Flexible Times per Week</option>
+              <option value="custom">Custom Days &amp; Rest Schedule</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-habit-weekly-target-group" style="display:none;">
+            <label for="edit-habit-weekly-target">Weekly Target (Days per Week)</label>
+            <input type="number" id="edit-habit-weekly-target" class="chalk-input" value="3" min="1" max="6">
+          </div>
+          <div class="form-group" id="edit-habit-days-group" style="display:none;">
+            <label>Active Days (Unchecked days are Scheduled Rest Days)</label>
+            <div class="habit-days-picker" id="edit-habit-days-picker">
+              <label class="day-chip-toggle"><input type="checkbox" value="1" checked><span>Mon</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="2" checked><span>Tue</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="3" checked><span>Wed</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="4" checked><span>Thu</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="5" checked><span>Fri</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="6"><span>Sat</span></label>
+              <label class="day-chip-toggle"><input type="checkbox" value="0"><span>Sun</span></label>
+            </div>
           </div>
         </div>
         <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
