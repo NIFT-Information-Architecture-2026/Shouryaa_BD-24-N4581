@@ -3053,15 +3053,13 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: var(--herbarium-plate-bg);
-  border: 1px solid transparent;
-  transition: transform 0.22s ease, border-color 0.2s ease;
+  background: transparent;
+  border: none;
+  transition: transform 0.22s ease;
 }
 
 .calendar-day-tile:hover .tile-artwork-svg {
   transform: scale(1.07);
-  border-color: var(--herbarium-plate-border);
 }
 
 .tile-footer-meta {
@@ -6505,10 +6503,9 @@ body.theme-parchment-cream .focus-preferences-panel {
   margin: 4px auto 20px auto;
   width: 196px;
   height: 196px;
-  border-radius: 16px;
-  background: var(--herbarium-plate-bg);
-  border: 1px solid var(--herbarium-plate-border);
-  box-shadow: inset 0 0 0 5px var(--bg-surface-elevated);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .inspection-flower-preview svg {
@@ -7782,18 +7779,16 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 .dash-plant-svg-wrap {
   width: 100%;
   height: 104px;
-  background: var(--herbarium-plate-bg);
-  border: 1px solid var(--herbarium-plate-border);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.22s ease, border-color 0.2s ease;
+  transition: transform 0.22s ease;
 }
 
 .dash-plant-card:hover .dash-plant-svg-wrap {
-  transform: scale(1.03);
-  border-color: rgba(90, 196, 158, 0.4);
+  transform: scale(1.04);
 }
 
 .dash-plant-svg-wrap svg {
