@@ -310,13 +310,10 @@
             <div class="greeting-header-row">
               <div class="greeting-text-block">
                 <h2 class="greeting-title chalk-font">
-                  Your day, at your pace. <svg class="ui-icon greeting-leaf" aria-hidden="true"><use href="#icon-leaf"></use></svg>
-                  <span class="user-greeting-pill" title="Click to personalize name">
-                    <span class="editable-user-name" id="display-user-name">Shouryaa</span>
-                    <button type="button" class="btn-edit-user-name" id="btn-edit-user-name" title="Change your name" aria-label="Change user name">
-                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
-                    </button>
-                  </span>
+                  Your day, at your pace, <span class="editable-user-name" id="display-user-name" title="Click to personalize name">Shouryaa</span>
+                  <button type="button" class="btn-edit-user-name" id="btn-edit-user-name" title="Change your name" aria-label="Change user name">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
+                  </button>
                 </h2>
                 <div class="greeting-supportive-row">
                   <p class="greeting-supportive-msg" id="dash-supportive-quote">"One thing at a time. The rest can wait."</p>
@@ -326,19 +323,11 @@
                 </div>
               </div>
 
-              <!-- Compact Inline Breather Reset Strip -->
-              <div class="dash-breather-banner">
-                <div class="breather-banner-left">
-                  <div class="breather-wind-badge"><svg class="ui-icon" aria-hidden="true"><use href="#icon-wind"></use></svg></div>
-                  <div class="breather-banner-text">
-                    <h4 class="chalk-font">Feeling overwhelmed?</h4>
-                    <p>One-minute calm reset</p>
-                  </div>
-                </div>
-                <button type="button" class="dash-breather-pill-btn" id="btn-open-breather" title="Take a gentle 60-second breathing pause">
-                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Breathe
-                </button>
-              </div>
+              <!-- Subtle Accessible Breathing Reset Trigger -->
+              <button type="button" class="dash-breather-pill-btn" id="btn-open-breather" title="Take a calm 1-minute breathing pause">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-wind"></use></svg>
+                <span>1-min Breather</span>
+              </button>
             </div>
           </div>
 
@@ -401,7 +390,7 @@
                   <div class="metric-focus-header">
                     <span class="metric-micro-tag">DEEP FOCUS</span>
                     <span class="metric-bloom-badge" id="dash-focus-bloom-badge" title="45 minutes of Deep Focus required for flower Full Bloom">
-                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Bloom: 45m req
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> 45m Bloom
                     </span>
                   </div>
                   <h4 class="metric-title" id="dash-focus-ratio">0 / 60m</h4>
@@ -417,10 +406,10 @@
 
           </div>
 
-          <!-- MIDDLE ROW: The 2 Main Panels -->
+          <!-- MIDDLE ROW: Prominent Today's Tasks + Enlarged Botanical Spotlight -->
           <div class="dashboard-main-grid">
             
-            <!-- Big Box 1: Today's Tasks All Together -->
+            <!-- Big Box 1: Today's Tasks + Inline Quick Entry -->
             <div class="dash-big-box chalk-card" id="dash-tasks-box">
               <div class="dash-box-header">
                 <div class="dash-box-title-wrap">
@@ -432,17 +421,52 @@
                 </button>
               </div>
 
+              <!-- Quick Task Entry (uses existing Today's Slate task system) -->
+              <form id="dash-quick-add-form" class="dash-quick-add-form" autocomplete="off">
+                <div class="dash-quick-priority-pills" role="radiogroup" aria-label="Task Priority">
+                  <label class="priority-pill red-pill" title="High Priority">
+                    <input type="radio" name="dash-task-priority" value="HIGH" checked>
+                    <span class="priority-dot high" aria-hidden="true"></span>
+                  </label>
+                  <label class="priority-pill amber-pill" title="Medium Priority">
+                    <input type="radio" name="dash-task-priority" value="MEDIUM">
+                    <span class="priority-dot medium" aria-hidden="true"></span>
+                  </label>
+                  <label class="priority-pill mint-pill" title="Low Priority">
+                    <input type="radio" name="dash-task-priority" value="LOW">
+                    <span class="priority-dot low" aria-hidden="true"></span>
+                  </label>
+                </div>
+                <input type="text" id="dash-task-title-input" class="dash-quick-input" placeholder="Add a task for today..." required autocomplete="off">
+                <select id="dash-task-category-select" class="dash-quick-select" aria-label="Task Category">
+                  <option value="ACADEMIC">Academic</option>
+                  <option value="CREATIVE">Creative</option>
+                  <option value="WELLNESS">Wellness</option>
+                </select>
+                <select id="dash-task-est-time" class="dash-quick-select dash-quick-time" aria-label="Estimated Time">
+                  <option value="15">15m</option>
+                  <option value="25">25m</option>
+                  <option value="30" selected>30m</option>
+                  <option value="45">45m</option>
+                  <option value="60">60m</option>
+                  <option value="90">90m</option>
+                </select>
+                <button type="submit" class="chalk-btn primary-btn dash-quick-submit-btn">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Add
+                </button>
+              </form>
+
               <!-- Quick Interactive Tasks Stream -->
               <div class="dash-tasks-stream" id="dash-tasks-stream">
                 <!-- Dynamically rendered with priority dots & interactive checkboxes -->
               </div>
             </div>
 
-            <!-- Big Box 2: Daily Growth Progress -->
+            <!-- Big Box 2: Daily Botanical Progress (Enlarged Centered Presentation) -->
             <div class="dash-big-box chalk-card" id="dash-growth-box">
               <div class="dash-box-header">
                 <div class="dash-box-title-wrap">
-                  <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Today's Botanical Progress</h3>
+                  <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Today's Botanical</h3>
                   <span class="dash-box-stage-pill" id="dash-growth-stage-pill">Resting Seed</span>
                 </div>
                 <button class="chalk-btn secondary-btn dash-nav-link" data-goto="progress-garden">
@@ -466,20 +490,19 @@
                     <button type="button" id="btn-save-dash-flower-name" class="chalk-btn primary-btn" style="padding:0 14px; min-height:36px; height:36px; font-size:14px;">Save</button>
                     <button type="button" id="btn-cancel-dash-flower-name" class="chalk-btn secondary-btn" style="padding:0 12px; min-height:36px; height:36px; font-size:14px;">Cancel</button>
                   </div>
-                  <p class="dash-growth-quote" id="dash-growth-quote">"Steady momentum rooted in patience. Every sprout strengthens your daily rhythm."</p>
-                  
                   <div class="dash-bloom-hint-wrap" id="dash-bloom-hint-wrap">
                     <span class="dash-bloom-hint" id="dash-bloom-hint">2 tasks and 20 minutes of focus to bloom.</span>
                   </div>
-
-                  <div class="dash-stages-stepper" id="dash-stages-stepper">
-                    <div class="stepper-step" data-step="0"><span class="step-dot"></span><span>Seed</span></div>
-                    <div class="stepper-step" data-step="1"><span class="step-dot"></span><span>Sprout</span></div>
-                    <div class="stepper-step" data-step="2"><span class="step-dot"></span><span>Stem</span></div>
-                    <div class="stepper-step" data-step="3"><span class="step-dot"></span><span>Bud</span></div>
-                    <div class="stepper-step" data-step="4"><span class="step-dot"></span><span>Bloom</span></div>
-                  </div>
+                  <p class="dash-growth-quote" id="dash-growth-quote">"Steady momentum rooted in patience. Every sprout strengthens your daily rhythm."</p>
                 </div>
+              </div>
+
+              <div class="dash-stages-stepper" id="dash-stages-stepper">
+                <div class="stepper-step" data-step="0"><span class="step-dot"></span><span>Seed</span></div>
+                <div class="stepper-step" data-step="1"><span class="step-dot"></span><span>Sprout</span></div>
+                <div class="stepper-step" data-step="2"><span class="step-dot"></span><span>Stem</span></div>
+                <div class="stepper-step" data-step="3"><span class="step-dot"></span><span>Bud</span></div>
+                <div class="stepper-step" data-step="4"><span class="step-dot"></span><span>Bloom</span></div>
               </div>
             </div>
 
@@ -489,13 +512,13 @@
           <div class="dash-collection-box chalk-card" id="dash-collection-box">
             <div class="dash-box-header">
               <div class="dash-box-title-wrap">
-                <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-herbarium"></use></svg> Collected Botanicals (<span id="dash-collected-count-badge">0</span>)</h3>
+                <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-herbarium"></use></svg> Collected Botanicals</h3>
+                <span class="dash-box-badge" id="dash-collected-count-badge">0 harvested</span>
               </div>
               <button type="button" class="chalk-btn secondary-btn dash-nav-link" data-goto="progress-garden">
                 View Collection <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
               </button>
             </div>
-            <p class="dash-collection-desc">Full Bloom botanical specimens earned through mindful consistency this month.</p>
 
             <div class="dash-collected-plants-scroll-row" id="dash-collected-plants-grid">
               <!-- Dynamically populated with collected plant cards (visual + name) -->

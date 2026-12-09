@@ -47,8 +47,7 @@
   --logo-text-color: #FAF8F5;
   --logo-sub-color: #96ABA0;
 
-  --nav-width: clamp(244px, 18vw, 272px);
-  --content-max-width: 1120px;
+  --nav-width: 18vw;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -144,11 +143,6 @@ body.theme-parchment-cream {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
-}
-
-html {
-  height: 100%;
-  overflow: hidden;
 }
 
 body {
@@ -264,8 +258,8 @@ body {
 
 .side-nav {
   width: var(--nav-width);
-  min-width: 244px;
-  max-width: 272px;
+  min-width: 220px;
+  max-width: none;
   height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
@@ -275,7 +269,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 14px;
+  padding: 18px 14px;
   overflow: hidden;
   transition: width 0.3s ease;
   box-sizing: border-box;
@@ -455,8 +449,8 @@ body {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: 12px;
+  padding: 0 14px;
   min-height: 46px;
   height: 46px;
   box-sizing: border-box;
@@ -467,7 +461,6 @@ body {
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: left;
-  white-space: nowrap;
 }
 
 .nav-item:hover {
@@ -483,7 +476,7 @@ body {
 
 .nav-icon {
   font-size: 20px;
-  width: 22px;
+  width: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -495,9 +488,6 @@ body {
   font-size: 15.5px;
   font-weight: 500;
   flex-grow: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .nav-item.active .nav-label {
@@ -675,13 +665,13 @@ body {
    5. MAIN CONTENT & HEADER
    -------------------------------------------------------------------------- */
 .main-content {
-  flex: 1 1 0%;
+  flex-grow: 1;
   min-width: 0;
   width: calc(100% - var(--nav-width));
   height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 28px clamp(24px, 3vw, 48px);
+  padding: 24px;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -692,12 +682,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto 28px auto;
-  padding-bottom: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border-chalk);
-  box-sizing: border-box;
 }
 
 .current-screen-title {
@@ -751,9 +738,8 @@ body {
   display: none;
   animation: fadeIn 0.25s ease-out;
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
 }
 
 .surface-view.active {
@@ -761,20 +747,13 @@ body {
 }
 
 #view-dashboard,
+#view-today-slate,
 #view-upcoming-tasks,
 #view-progress-garden,
 #view-habit-ledger {
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-}
-
-#view-today-slate,
-body:has(#view-today-slate.active) #main-workspace-header {
-  width: 100%;
-  max-width: 920px;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 @keyframes fadeIn {
@@ -828,11 +807,6 @@ body:has(#view-today-slate.active) #main-workspace-header {
   outline: none;
 }
 
-.chalk-date-picker {
-  width: 175px;
-  flex-shrink: 0;
-}
-
 .chalk-btn {
   padding: 0 22px;
   min-height: 44px;
@@ -876,11 +850,11 @@ body:has(#view-today-slate.active) #main-workspace-header {
 #view-today-slate {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  padding-bottom: 32px;
+  gap: 20px;
+  padding-bottom: 24px;
   width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 #view-today-slate.active {
@@ -1076,8 +1050,8 @@ body:has(#view-today-slate.active) #main-workspace-header {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-md);
-  padding: 14px 20px;
-  min-height: 0;
+  padding: 16px 22px;
+  min-height: 68px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1489,11 +1463,11 @@ body:has(#view-today-slate.active) #main-workspace-header {
 #view-upcoming-tasks {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  padding-bottom: 32px;
+  gap: 20px;
+  padding-bottom: 24px;
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 #view-upcoming-tasks.active {
@@ -1519,14 +1493,13 @@ body:has(#view-today-slate.active) #main-workspace-header {
 .upcoming-buckets-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
   width: 100%;
   box-sizing: border-box;
-  align-items: start;
 }
 
 .bucket-column {
-  min-height: 0;
+  min-height: 150px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1610,11 +1583,11 @@ body:has(#view-today-slate.active) #main-workspace-header {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 18px 14px;
+  padding: 20px 14px;
   color: var(--text-muted);
   font-size: 14px;
-  min-height: 0;
-  flex: 0 0 auto;
+  min-height: 84px;
+  flex: 1;
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
@@ -1625,7 +1598,7 @@ body:has(#view-today-slate.active) #main-workspace-header {
 /* Compact Upcoming Task Card with proportional spacing */
 .upcoming-task-card {
   padding: 14px 14px;
-  min-height: 0;
+  min-height: 60px;
   gap: 10px;
   min-width: 0;
 }
@@ -1764,11 +1737,11 @@ body:has(#view-today-slate.active) #main-workspace-header {
 #view-progress-garden {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  padding-bottom: 32px;
+  gap: 20px;
+  padding-bottom: 24px;
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 #view-progress-garden.active {
@@ -2545,7 +2518,7 @@ svg.anim-unfurl-bloom .plant-stage-label {
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-sm);
   padding: 10px 8px;
-  min-height: 112px;
+  min-height: 126px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2708,11 +2681,11 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 #view-habit-ledger {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  padding-bottom: 32px;
+  gap: 20px;
+  padding-bottom: 24px;
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 #view-habit-ledger.active {
@@ -2722,7 +2695,7 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 .habit-ledger-layout {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -3054,16 +3027,9 @@ body.theme-parchment-cream .habit-graph-viewport-wrap {
 }
 
 .habit-items-container {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .habit-items-container {
-    grid-template-columns: 1fr;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Habit Card with Slim Horizontal Progress Bar & Stepper */
@@ -3071,13 +3037,12 @@ body.theme-parchment-cream .habit-graph-viewport-wrap {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-md);
-  padding: 16px 20px;
-  min-height: 0;
+  padding: 14px 20px;
+  min-height: 64px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   transition: all 0.2s ease;
-  min-width: 0;
 }
 
 .habit-card:hover {
@@ -3351,8 +3316,8 @@ body:has(#view-deep-focus.active) #main-workspace-header {
 
 body.surface-deep-focus-active .main-content,
 body:has(#view-deep-focus.active) .main-content {
-  padding: 24px clamp(24px, 3vw, 48px);
-  overflow-y: auto;
+  padding: 24px;
+  overflow-y: hidden;
 }
 
 #view-deep-focus.active {
@@ -3361,8 +3326,8 @@ body:has(#view-deep-focus.active) .main-content {
   height: 100%;
   max-height: calc(100dvh - 48px);
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 .deep-focus-fullscreen-container {
@@ -6280,24 +6245,37 @@ body.theme-parchment-cream .side-nav .nav-item.active .nav-badge {
 #view-dashboard {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  padding-bottom: 32px;
+  gap: 18px;
+  padding-bottom: 24px;
   width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
+}
+
+body:has(#view-dashboard.active) .top-growth-badge {
+  display: none;
+}
+
+body:has(#view-dashboard.active) .workspace-header {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
 }
 
 #view-dashboard.active {
   display: flex;
 }
 
+#view-dashboard > .chalk-card {
+  margin-bottom: 0;
+}
+
 /* Greeting Header */
 .dashboard-greeting-banner {
-  padding: 0 0 2px 0;
+  padding: 0;
 }
 
 .greeting-title {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 4px;
@@ -6305,7 +6283,7 @@ body.theme-parchment-cream .side-nav .nav-item.active .nav-badge {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
 }
 
 .editable-user-name {
@@ -6313,20 +6291,19 @@ body.theme-parchment-cream .side-nav .nav-item.active .nav-badge {
   cursor: pointer;
   position: relative;
   transition: all 0.2s;
-  border-bottom: 1.5px solid rgba(255, 209, 102, 0.45);
-  padding-bottom: 1px;
+  border-bottom: 1.5px solid transparent;
 }
 
 .editable-user-name:hover {
-  opacity: 0.85;
+  opacity: 0.88;
   border-bottom-color: var(--chalk-amber);
 }
 
 .btn-edit-user-name {
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-chalk);
-  color: var(--text-muted);
-  font-size: 11px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-faint);
+  font-size: 12px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -6334,15 +6311,15 @@ body.theme-parchment-cream .side-nav .nav-item.active .nav-badge {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.2s ease;
   vertical-align: middle;
+  margin-left: 2px;
 }
 
 .btn-edit-user-name:hover {
   color: var(--chalk-amber);
-  border-color: var(--chalk-amber);
-  transform: scale(1.1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-chalk);
 }
 
 .greeting-header-row {
@@ -6480,19 +6457,19 @@ body.theme-parchment-cream .btn-take-breather:hover {
 .dashboard-metrics-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
   width: 100%;
 }
 
 .metric-card {
-  background: var(--bg-surface-elevated);
+  background: var(--bg-surface);
   border: 1px solid var(--border-chalk);
-  border-radius: 16px;
-  padding: 18px 20px;
-  min-height: 0;
+  border-radius: 14px;
+  padding: 16px 20px;
+  min-height: 94px;
   min-width: 0;
   margin-bottom: 0;
-  box-shadow: var(--shadow-chalk);
+  box-shadow: none;
   transition: transform 0.15s ease, border-color 0.15s ease;
   width: 100%;
   box-sizing: border-box;
@@ -6516,8 +6493,8 @@ body.theme-parchment-cream .btn-take-breather:hover {
 
 .ring-progress-wrapper {
   position: relative;
-  width: 78px;
-  height: 78px;
+  width: 68px;
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6526,14 +6503,14 @@ body.theme-parchment-cream .btn-take-breather:hover {
 
 .progress-ring-svg {
   transform: rotate(-90deg);
-  width: 78px;
-  height: 78px;
+  width: 68px;
+  height: 68px;
 }
 
 .ring-bg {
   fill: none;
-  stroke: var(--bg-surface);
-  stroke-width: 6;
+  stroke: var(--bg-surface-elevated);
+  stroke-width: 5.5;
 }
 
 /* Subtle background stroke for high visibility across all 3 themes */
@@ -6577,7 +6554,7 @@ body.theme-vintage-green .ring-bg {
 }
 
 .ring-percentage {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -6586,7 +6563,7 @@ body.theme-vintage-green .ring-bg {
 .metric-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
@@ -6595,18 +6572,18 @@ body.theme-vintage-green .ring-bg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 2px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 1px;
 }
 
 .metric-focus-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  margin-top: 2px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 1px;
 }
 
 .metric-bloom-badge {
@@ -6616,19 +6593,19 @@ body.theme-vintage-green .ring-bg {
   border-radius: 6px;
   background: rgba(255, 209, 102, 0.12);
   color: var(--chalk-amber);
-  border: 1px solid rgba(255, 209, 102, 0.4);
+  border: 1px solid rgba(255, 209, 102, 0.35);
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
-  letter-spacing: 0.15px;
+  letter-spacing: 0.1px;
   transition: all 0.2s ease;
 }
 
 .metric-bloom-badge.met {
   background: rgba(6, 214, 160, 0.14);
   color: var(--chalk-mint);
-  border: 1px solid rgba(6, 214, 160, 0.5);
+  border: 1px solid rgba(6, 214, 160, 0.45);
 }
 
 .metric-micro-tag {
@@ -6641,10 +6618,11 @@ body.theme-vintage-green .ring-bg {
 }
 
 .metric-title {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
-  margin: 2px 0;
+  margin: 1px 0;
   white-space: nowrap;
 }
 
@@ -6656,11 +6634,11 @@ body.theme-vintage-green .ring-bg {
   text-overflow: ellipsis;
 }
 
-/* Row 2: 2 Main Sections Grid (58:42 Column Ratio) */
+/* Row 2: 2 Main Sections Grid (Prominent Tasks 62:38 Botanical) */
 .dashboard-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  gap: 20px;
   align-items: stretch;
   width: 100%;
 }
@@ -6672,12 +6650,95 @@ body.theme-vintage-green .ring-bg {
   padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-height: 0;
   min-width: 0;
+  margin-bottom: 0;
   box-shadow: var(--shadow-chalk);
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Dashboard Inline Quick Task Entry */
+.dash-quick-add-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-chalk);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-quick-add-form:focus-within {
+  border-color: var(--chalk-mint);
+  box-shadow: 0 0 0 2px rgba(82, 183, 149, 0.12);
+}
+
+.dash-quick-priority-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dash-quick-priority-pills .priority-pill {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.dash-quick-priority-pills .priority-pill:has(input:checked) {
+  background: var(--bg-surface-elevated);
+  border-color: var(--text-primary);
+  transform: scale(1.05);
+  box-shadow: none;
+}
+
+.dash-quick-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  padding: 0 4px;
+  outline: none;
+}
+
+.dash-quick-input::placeholder {
+  color: var(--text-faint);
+}
+
+.dash-quick-select {
+  height: 34px;
+  padding: 0 8px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-chalk);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  cursor: pointer;
+  outline: none;
+}
+
+.dash-quick-time {
+  min-width: 64px;
+}
+
+.dash-quick-submit-btn {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .dash-box-header {
@@ -6756,9 +6817,9 @@ body.theme-vintage-green .ring-bg {
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
-  max-height: 380px;
+  max-height: 440px;
   min-height: auto;
-  padding-right: 6px;
+  padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(247, 245, 235, 0.22) transparent;
 }
@@ -6875,13 +6936,39 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-task-pill {
-  font-size: 13.5px;
-  padding: 3px 10px;
+  font-size: 13px;
+  padding: 2px 9px;
   border-radius: 8px;
   background: var(--bg-surface-elevated);
   color: var(--text-muted);
   border: 1px solid var(--border-chalk);
   white-space: nowrap;
+}
+
+.dash-task-focus-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-chalk);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: all 0.15s ease;
+}
+
+.dash-task-item:hover .dash-task-focus-btn {
+  opacity: 1;
+}
+
+.dash-task-focus-btn:hover {
+  color: var(--chalk-mint);
+  border-color: var(--chalk-mint);
+  background: rgba(6, 214, 160, 0.12);
 }
 
 .dash-task-empty {
@@ -6890,10 +6977,10 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 28px 20px;
+  padding: 38px 20px;
   gap: 8px;
   flex: 1;
-  min-height: 0;
+  min-height: 180px;
 }
 
 .dash-empty-seed {
@@ -6918,51 +7005,57 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
   max-width: 360px;
 }
 
-/* Big Box 2: Growth Progress (Large Visually Appealing Daily Flower) */
+/* Big Box 2: Growth Progress (Enlarged Centered Botanical Showcase) */
 .dash-growth-spotlight {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
+  text-align: center;
+  gap: 10px;
   flex-grow: 1;
-  padding: 4px 0;
+  padding: 4px 0 0 0;
   min-width: 0;
 }
 
 .dash-flower-display {
-  width: 156px;
-  height: 156px;
-  border-radius: 18px;
-  background: var(--bg-surface);
+  width: 100%;
+  max-width: 240px;
+  height: 208px;
+  border-radius: 0;
+  background: radial-gradient(circle at center, rgba(82, 183, 149, 0.09) 0%, transparent 72%);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-chalk);
+  border: none;
   flex-shrink: 0;
   box-shadow: none;
-  transition: transform 0.2s ease;
+  transition: transform 0.25s ease;
 }
 
 .dash-flower-display:hover {
-  transform: scale(1.02);
+  transform: scale(1.03);
 }
 
 .dash-growth-details {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex-grow: 1;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  width: 100%;
   min-width: 0;
 }
 
 .dash-species-title-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 
 .dash-species-title {
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 700;
   color: var(--chalk-amber);
   margin: 0;
@@ -6970,17 +7063,19 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-growth-quote {
-  font-size: 15px;
+  font-size: 14px;
   font-style: italic;
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: 1.45;
   margin: 0;
+  max-width: 340px;
 }
 
 .dash-bloom-hint-wrap {
   display: flex;
   align-items: center;
-  margin-top: 6px;
+  justify-content: center;
+  margin-top: 0;
 }
 
 .dash-bloom-hint {
@@ -7004,20 +7099,22 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  margin-top: 8px;
-  padding: 12px 2px 0 2px;
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 4px 0 4px;
   background: transparent;
   border-radius: 0;
   border: none;
+  border-top: 1px solid var(--border-chalk);
   position: relative;
 }
 
 .dash-stages-stepper::before {
   content: '';
   position: absolute;
-  top: 18px;
-  left: 20px;
-  right: 20px;
+  top: 20px;
+  left: 24px;
+  right: 24px;
   height: 2px;
   background: var(--border-chalk-dashed);
   z-index: 0;
@@ -7069,14 +7166,15 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 
 /* Row 3: Big Box 3 - Collected Botanicals Showcase */
 .dash-collection-box {
-  background: var(--bg-surface-elevated);
+  background: var(--bg-surface);
   border: 1px solid var(--border-chalk);
   border-radius: 16px;
-  padding: 22px 24px;
+  padding: 18px 24px;
+  margin-bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  box-shadow: var(--shadow-chalk);
+  gap: 14px;
+  box-shadow: none;
   width: 100%;
   box-sizing: border-box;
 }
@@ -7090,10 +7188,10 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 .dash-collected-plants-grid,
 .dash-collected-plants-scroll-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 14px;
   width: 100%;
-  padding: 4px 0 12px 0;
+  padding: 2px 0;
   overflow-x: visible;
   overflow-y: visible;
   box-sizing: border-box;
@@ -7101,36 +7199,36 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 
 .dash-plant-card {
   width: 100%;
-  min-height: 0;
-  background: var(--bg-surface);
+  min-height: 152px;
+  background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: 14px;
-  padding: 18px 16px;
+  padding: 14px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 8px;
   transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
 }
 
 .dash-plant-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--chalk-mint);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
 }
 
 .dash-plant-svg-wrap {
-  width: 84px;
-  height: 84px;
+  width: 80px;
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .dash-plant-name {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
@@ -7140,7 +7238,7 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-plant-meta {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text-muted);
 }
 
@@ -7506,26 +7604,31 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 18px;
+  padding: 0 14px;
+  min-height: 36px;
+  height: 36px;
   border-radius: 20px;
-  background: var(--chalk-mint);
-  color: #1a1a24;
-  font-size: 12.5px;
-  font-weight: 700;
-  border: none;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  border: 1px solid var(--border-chalk);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(6, 214, 160, 0.25);
+  box-shadow: none;
   white-space: nowrap;
 }
 
 .dash-breather-pill-btn:hover {
+  color: var(--chalk-mint);
+  border-color: var(--chalk-mint);
+  background: rgba(6, 214, 160, 0.08);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(6, 214, 160, 0.4);
+  box-shadow: none;
 }
 
 body.theme-parchment-cream .dash-breather-pill-btn:hover {
-  color: #FFFFFF;
+  color: var(--chalk-mint);
 }
 
 .dash-box-footer {
@@ -7751,8 +7854,8 @@ body.theme-parchment-cream .carried-mini-indicator {
 .bucket-column {
   position: relative;
   overflow: hidden;
-  min-height: 0;
-  padding: 18px 16px;
+  min-height: 150px;
+  padding: 20px 22px;
 }
 
 /* --- 3. Habit Ledger: Clean Minimal Circular Progress Ring Summary Card --- */
@@ -7982,31 +8085,32 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 .dash-breather-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 18px;
-  min-height: 38px;
-  height: 38px;
-  background: rgba(6, 214, 160, 0.15);
-  color: var(--chalk-mint);
-  border: 1px solid var(--chalk-mint);
+  gap: 7px;
+  padding: 0 14px;
+  min-height: 36px;
+  height: 36px;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-chalk);
   border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
 .dash-breather-pill-btn:hover {
-  background: var(--chalk-mint);
-  color: var(--chalk-on-mint);
+  background: rgba(6, 214, 160, 0.08);
+  color: var(--chalk-mint);
+  border-color: var(--chalk-mint);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(6, 214, 160, 0.25);
+  box-shadow: none;
 }
 
-/* Metric Cards: Unified 20px 22px padding across all cards */
+/* Metric Cards: Subtle summary strip padding */
 .metric-card {
-  padding: 20px 22px;
+  padding: 16px 20px;
 }
 
 /* --- 6. Progress Garden: Completed Flower Visibility & Journal Readability --- */

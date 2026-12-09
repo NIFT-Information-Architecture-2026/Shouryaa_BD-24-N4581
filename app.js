@@ -2933,6 +2933,27 @@ function initDashboard() {
     });
   }
 
+  // Dashboard Quick Task Entry (uses existing Today's Slate task pipeline)
+  const dashQuickForm = document.getElementById('dash-quick-add-form');
+  if (dashQuickForm) {
+    dashQuickForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('dash-task-title-input');
+      const title = titleInput ? titleInput.value.trim() : '';
+      if (!title) return;
+
+      const priorityEl = dashQuickForm.querySelector('input[name="dash-task-priority"]:checked');
+      const priority = priorityEl ? priorityEl.value : 'HIGH';
+      const categoryEl = document.getElementById('dash-task-category-select');
+      const category = categoryEl ? categoryEl.value : 'ACADEMIC';
+      const estEl = document.getElementById('dash-task-est-time');
+      const estTime = estEl ? parseInt(estEl.value, 10) || 30 : 30;
+
+      createTodayTask({ title, priority, category, estTime });
+      dashQuickForm.reset();
+    });
+  }
+
   // Dashboard "Start Free Focus" action for unanchored mindful focus
   const freeFocusBtn = document.getElementById('btn-dash-free-focus');
   if (freeFocusBtn) {
@@ -2943,6 +2964,31 @@ function initDashboard() {
   }
 
   renderDashboard();
+}
+
+function createTodayTask({ title, priority = 'HIGH', category = 'ACADEMIC', estTime = 30 }) {
+  const newTask = {
+    id: `task-${Date.now()}`,
+    title,
+    priority,
+    category,
+    estTime,
+    targetDate: TODAY_DATE,
+    status: 'TODO',
+    isCarriedOver: false,
+    subtasks: [],
+    isExpanded: false
+  };
+
+  AppState.tasks.unshift(newTask);
+  saveState();
+  updateGlobalGrowthMetrics();
+  renderTodaySlate();
+  renderDashboard();
+  renderSidebarSummary();
+  AudioEngine.playChalkScratch();
+  showToast('Pinned task to Today\'s Slate');
+  return newTask;
 }
 
 function renderDashboard() {
@@ -2974,7 +3020,7 @@ function renderDashboard() {
   if (dashTasksRatio) dashTasksRatio.innerText = `${completedTasks} / ${totalTasks} Tasks`;
   if (dashTasksSub) {
     const remaining = totalTasks - completedTasks;
-    dashTasksSub.innerText = remaining === 0 && totalTasks > 0 ? 'All slate tasks completed! ✨' : `${remaining} task${remaining !== 1 ? 's' : ''} remaining today`;
+    dashTasksSub.innerText = remaining === 0 && totalTasks > 0 ? 'All slate tasks completed!' : `${remaining} task${remaining !== 1 ? 's' : ''} remaining today`;
   }
 
   // 2. TOP METRICS: HABITS PROGRESS RING
@@ -3018,7 +3064,7 @@ function renderDashboard() {
   if (dashFocusRatio) dashFocusRatio.innerText = `${currentFocus} / ${focusGoal}m`;
   if (dashFocusSub) {
     if (currentFocus >= focusGoal) {
-      dashFocusSub.innerText = 'Daily 60m focus target reached! ✨';
+      dashFocusSub.innerText = 'Daily 60m target reached!';
     } else {
       dashFocusSub.innerText = `${focusGoal - currentFocus}m left to 60m target`;
     }
@@ -3030,11 +3076,11 @@ function renderDashboard() {
   if (bloomBadge) {
     if (currentFocus >= bloomFocusRequirement) {
       bloomBadge.className = 'metric-bloom-badge met';
-      bloomBadge.innerHTML = `${uiIcon('check')} Bloom: 45m Met`;
+      bloomBadge.innerHTML = `${uiIcon('check')} Bloom Met`;
       bloomBadge.title = `Full Bloom 45-minute focus condition met (${currentFocus}m recorded)`;
     } else {
       bloomBadge.className = 'metric-bloom-badge';
-      bloomBadge.innerHTML = `${uiIcon('sprout')} Bloom: 45m req (${currentFocus}/${bloomFocusRequirement}m)`;
+      bloomBadge.innerHTML = `${uiIcon('sprout')} ${currentFocus}/${bloomFocusRequirement}m Bloom`;
       bloomBadge.title = `${bloomFocusRequirement - currentFocus}m more focus needed today for Full Bloom`;
     }
   }
@@ -3051,7 +3097,7 @@ function renderDashboard() {
         <div class="dash-task-empty">
           <div class="dash-empty-seed">${ChalkBotanicals.renderRestingSeed(44)}</div>
           <h4 class="chalk-font dash-empty-title">Your slate is clear today</h4>
-          <p class="dash-empty-sub">Plan a task from Upcoming or focus freely on what matters.</p>
+          <p class="dash-empty-sub">Use quick entry above or focus freely on what matters.</p>
         </div>
       `;
     } else {
@@ -3073,6 +3119,7 @@ function renderDashboard() {
         const subtasksDone = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
         const subtaskPill = subtaskCount > 0 ? `<span class="dash-task-pill">(${subtasksDone}/${subtaskCount})</span>` : '';
         const timePill = task.estTime ? `<span class="dash-task-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
+        const focusBtnHtml = !isDone ? `<button type="button" class="dash-task-focus-btn" title="Focus on this task" aria-label="Focus on ${task.title}">${uiIcon('play')}</button>` : '';
 
         item.innerHTML = `
           <div class="dash-task-check" title="Toggle completion">
@@ -3085,6 +3132,7 @@ function renderDashboard() {
             <span class="dash-task-text" title="${task.title}">${task.title}</span>
             ${subtaskPill}
             ${timePill}
+            ${focusBtnHtml}
           </div>
         `;
 
@@ -3105,6 +3153,14 @@ function renderDashboard() {
           renderDashboard();
           renderSidebarSummary();
         });
+
+        const focusBtn = item.querySelector('.dash-task-focus-btn');
+        if (focusBtn) {
+          focusBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openFocusSession(task.id);
+          });
+        }
 
         taskStream.appendChild(item);
       });
@@ -3132,7 +3188,7 @@ function renderDashboard() {
 
   const animClass = (activeStageEvolutionDay === TODAY_DAY_NUM && activeStageEvolutionClass) ? activeStageEvolutionClass : '';
   if (stagePill) stagePill.innerText = stageNames[currentStage];
-  if (flowerVisual) flowerVisual.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 120, TODAY_DAY_NUM, animClass, specimenName);
+  if (flowerVisual) flowerVisual.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 196, TODAY_DAY_NUM, animClass, specimenName);
   if (specimenTitle) specimenTitle.innerText = specimenName;
   if (quoteEl) quoteEl.innerText = stageQuotes[currentStage];
 
@@ -3200,7 +3256,7 @@ function renderDashboard() {
       };
     });
 
-    if (countBadge) countBadge.innerText = `${collectedSpecies.length} Species Harvested`;
+    if (countBadge) countBadge.innerText = `${collectedSpecies.length} harvested`;
 
     if (collectedSpecies.length === 0) {
       collectionGrid.innerHTML = `
@@ -3220,11 +3276,10 @@ function renderDashboard() {
         card.title = `Click to inspect or rename ${plant.name}`;
         card.innerHTML = `
           <div class="dash-plant-svg-wrap">
-            ${ChalkBotanicals.getBotanicalSVG(4, 70, plant.day, '', plant.name)}
+            ${ChalkBotanicals.getBotanicalSVG(4, 76, plant.day, '', plant.name)}
           </div>
           <div class="dash-plant-name">${plant.name}</div>
           <div class="dash-plant-meta">${plant.tasks} tasks • ${plant.focus}m focus</div>
-          <span class="dash-plant-badge">${uiIcon('sprout')} Bloomed</span>
         `;
         card.addEventListener('click', () => {
           const g = AppState.gardenData[plant.day] || { stage: 4, specimen: plant.name, tasks: plant.tasks, focus: plant.focus };
@@ -3261,33 +3316,13 @@ function initTodaySlate() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = document.getElementById('task-title-input').value.trim();
+      if (!title) return;
       const priority = document.querySelector('input[name="task-priority"]:checked').value;
       const category = document.getElementById('task-category-select').value;
       const estTime = parseInt(document.getElementById('task-est-time').value, 10);
 
-      const newTask = {
-        id: `task-${Date.now()}`,
-        title,
-        priority,
-        category,
-        estTime,
-        targetDate: TODAY_DATE,
-        status: 'TODO',
-        isCarriedOver: false,
-        subtasks: [],
-        isExpanded: false
-      };
-
-      AppState.tasks.unshift(newTask);
-      saveState();
-      updateGlobalGrowthMetrics();
-      renderTodaySlate();
-      renderDashboard();
-      renderSidebarSummary();
-      AudioEngine.playChalkScratch();
-
+      createTodayTask({ title, priority, category, estTime });
       form.reset();
-      showToast('Pinned task to Today\'s Slate');
     });
   }
 
