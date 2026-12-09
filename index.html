@@ -1240,12 +1240,48 @@
                           <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-volume-mute"></use></svg> <span class="s-name">Mute</span>
                         </button>
                       </div>
-                      <div class="pref-volume-row">
-                        <button class="sound-quick-mute-btn" id="btn-sound-quick-mute" type="button" title="Mute/Unmute sound">
-                          <svg class="ui-icon" id="sound-volume-icon" aria-hidden="true"><use href="#icon-volume-low"></use></svg>
-                        </button>
-                        <input type="range" id="sound-volume" min="0" max="1" step="0.05" value="0.5" class="chalk-slider" aria-label="Ambient volume">
-                        <svg class="ui-icon" style="color:var(--text-muted); font-size:14px;" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
+                      <div class="sound-mixer-stack">
+                        <div class="sound-mixer-channel">
+                          <div class="sound-mixer-label-row">
+                            <span class="sound-channel-name">Ambient Sound</span>
+                            <button type="button" class="sound-channel-state-btn" id="btn-ambient-state-pill" aria-pressed="true">On</button>
+                          </div>
+                          <div class="pref-volume-row">
+                            <button class="sound-quick-mute-btn" id="btn-sound-quick-mute" type="button" title="Mute or unmute ambient sound">
+                              <svg class="ui-icon" id="sound-volume-icon" aria-hidden="true"><use href="#icon-volume-low"></use></svg>
+                            </button>
+                            <input type="range" id="sound-volume" min="0" max="1" step="0.05" value="0.5" class="chalk-slider" aria-label="Ambient volume">
+                            <svg class="ui-icon" style="color:var(--text-muted); font-size:14px;" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
+                          </div>
+                        </div>
+
+                        <div class="sound-mixer-channel">
+                          <div class="sound-mixer-label-row">
+                            <span class="sound-channel-name">Focus &amp; Bloom Chimes</span>
+                            <button type="button" class="sound-channel-state-btn is-on" id="btn-chime-quick-mute" aria-pressed="true">On</button>
+                          </div>
+                          <div class="pref-volume-row">
+                            <button class="sound-quick-mute-btn" id="btn-chime-mute-icon" type="button" title="Mute or unmute completion chimes">
+                              <svg class="ui-icon" id="chime-volume-icon" aria-hidden="true"><use href="#icon-volume-low"></use></svg>
+                            </button>
+                            <input type="range" id="chime-volume" min="0" max="1" step="0.05" value="0.6" class="chalk-slider" aria-label="Focus completion chime volume">
+                            <svg class="ui-icon" style="color:var(--text-muted); font-size:14px;" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
+                          </div>
+                        </div>
+
+                        <div class="sound-mixer-channel">
+                          <div class="sound-mixer-label-row">
+                            <span class="sound-channel-name">Interface Sounds</span>
+                            <button type="button" class="sound-channel-state-btn" id="btn-ui-sound-toggle" aria-pressed="false">Off</button>
+                          </div>
+                          <div class="pref-volume-row">
+                            <button class="sound-quick-mute-btn" id="btn-ui-mute-icon" type="button" title="Toggle subtle interface sounds">
+                              <svg class="ui-icon" id="ui-volume-icon" aria-hidden="true"><use href="#icon-volume-mute"></use></svg>
+                            </button>
+                            <input type="range" id="ui-sound-volume" min="0" max="1" step="0.05" value="0.45" class="chalk-slider" aria-label="Interface sounds volume">
+                            <svg class="ui-icon" style="color:var(--text-muted); font-size:14px;" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1278,29 +1314,6 @@
                           <p class="pref-note-text">Gentle Rest gives a quick 5-minute break without counting toward daily garden bloom.</p>
                         </div>
                         
-                        <!-- Focus Atmosphere Background Selector -->
-                        <div class="settings-group">
-                          <label class="pref-section-label">Focus Background</label>
-                          <div class="focus-bg-grid" role="group" aria-label="Focus Atmosphere Background">
-                            <button type="button" class="focus-bg-option-btn active" data-focus-bg="classic-chalkboard" aria-pressed="true">
-                              <span class="focus-bg-swatch swatch-classic" aria-hidden="true"></span>
-                              <span class="focus-bg-label">Classic Chalkboard</span>
-                            </button>
-                            <button type="button" class="focus-bg-option-btn" data-focus-bg="forest-retreat" aria-pressed="false">
-                              <span class="focus-bg-swatch swatch-forest" aria-hidden="true"></span>
-                              <span class="focus-bg-label">Forest Retreat</span>
-                            </button>
-                            <button type="button" class="focus-bg-option-btn" data-focus-bg="rainy-window" aria-pressed="false">
-                              <span class="focus-bg-swatch swatch-rainy" aria-hidden="true"></span>
-                              <span class="focus-bg-label">Rainy Window</span>
-                            </button>
-                            <button type="button" class="focus-bg-option-btn" data-focus-bg="quiet-journal" aria-pressed="false">
-                              <span class="focus-bg-swatch swatch-journal" aria-hidden="true"></span>
-                              <span class="focus-bg-label">Quiet Journal</span>
-                            </button>
-                          </div>
-                        </div>
-
                         <!-- Reset Controls inside Settings -->
                         <div class="settings-group settings-reset-group">
                           <label class="pref-section-label">Session Controls</label>
@@ -1619,6 +1632,46 @@
           <div class="form-group">
             <label for="input-change-user-name">What should we call you?</label>
             <input type="text" id="input-change-user-name" class="chalk-input" maxlength="28" placeholder="Enter your name..." required>
+          </div>
+
+          <div class="sound-prefs-section">
+            <div class="sound-prefs-heading">
+              <span class="sound-prefs-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-volume-high"></use></svg> Sound Design Preferences</span>
+              <span class="sound-prefs-sub">Optional tactile feedback, ambient soundscapes &amp; chimes</span>
+            </div>
+
+            <div class="sound-pref-row">
+              <div class="sound-pref-info">
+                <label class="sound-pref-label" for="modal-interface-enabled">Interface Sounds</label>
+                <span class="sound-pref-desc">Soft taps, pencil ticks, chalk &amp; felt eraser</span>
+              </div>
+              <div class="sound-pref-controls">
+                <input type="range" id="modal-interface-volume" min="0" max="1" step="0.05" value="0.45" class="chalk-slider sound-pref-slider" aria-label="Interface sound volume">
+                <button type="button" class="sound-channel-state-btn" id="modal-interface-enabled" aria-pressed="false">Off</button>
+              </div>
+            </div>
+
+            <div class="sound-pref-row">
+              <div class="sound-pref-info">
+                <label class="sound-pref-label" for="modal-ambient-enabled">Ambient Soundscapes</label>
+                <span class="sound-pref-desc">Rain, forest wind, campfire &amp; quiet room</span>
+              </div>
+              <div class="sound-pref-controls">
+                <input type="range" id="modal-ambient-volume" min="0" max="1" step="0.05" value="0.5" class="chalk-slider sound-pref-slider" aria-label="Ambient soundscape volume">
+                <button type="button" class="sound-channel-state-btn is-on" id="modal-ambient-enabled" aria-pressed="true">On</button>
+              </div>
+            </div>
+
+            <div class="sound-pref-row">
+              <div class="sound-pref-info">
+                <label class="sound-pref-label" for="modal-chime-enabled">Focus &amp; Bloom Chimes</label>
+                <span class="sound-pref-desc">Gentle start, session completion &amp; full bloom</span>
+              </div>
+              <div class="sound-pref-controls">
+                <input type="range" id="modal-chime-volume" min="0" max="1" step="0.05" value="0.6" class="chalk-slider sound-pref-slider" aria-label="Completion chimes volume">
+                <button type="button" class="sound-channel-state-btn is-on" id="modal-chime-enabled" aria-pressed="true">On</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="modal-footer">

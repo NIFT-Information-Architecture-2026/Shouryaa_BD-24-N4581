@@ -2219,8 +2219,16 @@ const DEFAULT_STATE = {
   focusTimeLoggedToday: 0,
   completedFocusSessionsToday: 0,
   focusSessions: [],
-  focusBackground: 'classic-chalkboard',
   habitHistory: {},
+  soundPrefs: {
+    interfaceEnabled: false,
+    interfaceVolume: 0.45,
+    ambientMuted: false,
+    ambientVolume: 0.5,
+    ambientSound: 'rain',
+    chimeEnabled: true,
+    chimeVolume: 0.6
+  },
   gardenData: buildInitialGardenData(TODAY_DAY_NUM),
   monthlyGardens: {
     '2026-10': OCTOBER_2026_HISTORICAL_GARDEN,
@@ -2290,6 +2298,29 @@ function sanitizeFocusAndGrowthData(state) {
   }
 }
 
+function ensureSoundPrefs(state) {
+  if (!state) return;
+  const defaults = {
+    interfaceEnabled: false,
+    interfaceVolume: 0.45,
+    ambientMuted: false,
+    ambientVolume: 0.5,
+    ambientSound: 'rain',
+    chimeEnabled: true,
+    chimeVolume: 0.6
+  };
+  const sp = state.soundPrefs || {};
+  state.soundPrefs = {
+    interfaceEnabled: typeof sp.interfaceEnabled === 'boolean' ? sp.interfaceEnabled : defaults.interfaceEnabled,
+    interfaceVolume: Number.isFinite(Number(sp.interfaceVolume)) ? Math.min(1, Math.max(0, Number(sp.interfaceVolume))) : defaults.interfaceVolume,
+    ambientMuted: typeof sp.ambientMuted === 'boolean' ? sp.ambientMuted : defaults.ambientMuted,
+    ambientVolume: Number.isFinite(Number(sp.ambientVolume)) ? Math.min(1, Math.max(0, Number(sp.ambientVolume))) : defaults.ambientVolume,
+    ambientSound: typeof sp.ambientSound === 'string' ? sp.ambientSound : defaults.ambientSound,
+    chimeEnabled: typeof sp.chimeEnabled === 'boolean' ? sp.chimeEnabled : defaults.chimeEnabled,
+    chimeVolume: Number.isFinite(Number(sp.chimeVolume)) ? Math.min(1, Math.max(0, Number(sp.chimeVolume))) : defaults.chimeVolume
+  };
+}
+
 let AppState = loadState();
 
 function loadState() {
@@ -2353,6 +2384,7 @@ function loadState() {
         parsed.gardenData[TODAY_DAY_NUM].planned = todaySched.length + (parsed.gardenData[TODAY_DAY_NUM].erasedTasksCount || 0);
       }
       sanitizeFocusAndGrowthData(parsed);
+      ensureSoundPrefs(parsed);
       return parsed;
     }
     const oldSaved = localStorage.getItem('chalkflow_state_v7') || localStorage.getItem('chalkflow_state_v6');
@@ -2396,6 +2428,7 @@ function loadState() {
       checkAndPerformDailyHabitReset(migrated);
       ensureHabitHistoryInitialized(migrated);
       sanitizeFocusAndGrowthData(migrated);
+      ensureSoundPrefs(migrated);
       return migrated;
     }
     return DEFAULT_STATE;
@@ -2417,31 +2450,81 @@ function saveState() {
 }
 
 // ==========================================================================
-// 3. WEB AUDIO API SYNTHESIZER (SOUNDSCAPES & CHALK ACOUSTICS)
+// 3. WEB AUDIO API SYNTHESIZER (ORGANIC AUDIO & CHALK ACOUSTICS)
 // ==========================================================================
 class SoundscapeEngine {
   constructor() {
     this.ctx = null;
+    this.masterLimiter = null;
     this.activeNodes = [];
     this.currentSound = 'none';
+    this.ambientGain = null;
+    this.interfaceEnabled = false; // Optional and disabled by default
+    this.interfaceVolume = 0.45;
+    this.ambientMuted = false;
     this.volume = 0.5;
+    this.chimeEnabled = true;
+    this.chimeVolume = 0.6;
+    this.lastPlayedAt = {};
   }
 
   initContext() {
     if (!this.ctx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return null;
       this.ctx = new AudioContext();
+      this.masterLimiter = this.ctx.createDynamicsCompressor();
+      this.masterLimiter.threshold.setValueAtTime(-16, this.ctx.currentTime);
+      this.masterLimiter.knee.setValueAtTime(18, this.ctx.currentTime);
+      this.masterLimiter.ratio.setValueAtTime(6, this.ctx.currentTime);
+      this.masterLimiter.attack.setValueAtTime(0.005, this.ctx.currentTime);
+      this.masterLimiter.release.setValueAtTime(0.15, this.ctx.currentTime);
+      this.masterLimiter.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  getDestination() {
+    return this.masterLimiter || (this.ctx ? this.ctx.destination : null);
+  }
+
+  applyPrefs(prefs = {}) {
+    if (typeof prefs.interfaceEnabled === 'boolean') this.interfaceEnabled = prefs.interfaceEnabled;
+    if (Number.isFinite(Number(prefs.interfaceVolume))) this.interfaceVolume = Number(prefs.interfaceVolume);
+    if (typeof prefs.ambientMuted === 'boolean') this.ambientMuted = prefs.ambientMuted;
+    if (Number.isFinite(Number(prefs.ambientVolume))) this.volume = Number(prefs.ambientVolume);
+    if (typeof prefs.chimeEnabled === 'boolean') this.chimeEnabled = prefs.chimeEnabled;
+    if (Number.isFinite(Number(prefs.chimeVolume))) this.chimeVolume = Number(prefs.chimeVolume);
+    this._syncAmbientGain();
+  }
+
+  _canPlay(key, cooldownMs = 110, channel = 'ui') {
+    const now = performance.now();
+    if (now - (this.lastPlayedAt[key] || 0) < cooldownMs) return false;
+    if (channel === 'ui' && now - (this.lastPlayedAt['_anyUi'] || 0) < 60) return false;
+    this.lastPlayedAt[key] = now;
+    if (channel === 'ui') this.lastPlayedAt['_anyUi'] = now;
+    return true;
+  }
+
+  _syncAmbientGain() {
+    if (this.ambientGain && this.ctx) {
+      const target = this.ambientMuted ? 0 : Math.max(0, Math.min(1, this.volume));
+      this.ambientGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
     }
   }
 
   setVolume(val) {
-    this.volume = parseFloat(val);
-    if (this.gainNode && this.ctx) {
-      this.gainNode.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-    }
+    this.volume = Math.max(0, Math.min(1, parseFloat(val) || 0));
+    this._syncAmbientGain();
+  }
+
+  setAmbientMuted(muted) {
+    this.ambientMuted = Boolean(muted);
+    this._syncAmbientGain();
   }
 
   stopAll() {
@@ -2453,70 +2536,209 @@ class SoundscapeEngine {
     this.currentSound = 'none';
   }
 
-  playChalkScratch() {
-    this.initContext();
-    const bufferSize = this.ctx.sampleRate * 0.08;
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
-    }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 2400;
-    filter.Q.value = 3.0;
+  // Soft wooden tap for general buttons, navigation tabs & view controls
+  playButtonTap() {
+    if (!this.interfaceEnabled || this.interfaceVolume <= 0) return;
+    if (!this._canPlay('tap', 95, 'ui')) return;
+    try {
+      const ctx = this.initContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
 
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.16, this.ctx.currentTime);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
 
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-    noise.start();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(750, now);
+
+      const level = Math.max(0.001, 0.11 * this.interfaceVolume);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.getDestination());
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch (e) {}
   }
 
+  // Crisp graphite pencil tick for checking off tasks & habits
+  playPencilTick() {
+    if (!this.interfaceEnabled || this.interfaceVolume <= 0) return;
+    if (!this._canPlay('pencil', 110, 'ui')) return;
+    try {
+      const ctx = this.initContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.045);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2800, now);
+      filter.Q.setValueAtTime(3.2, now);
+
+      const gain = ctx.createGain();
+      const level = Math.max(0.001, 0.14 * this.interfaceVolume);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.getDestination());
+      noise.start(now);
+    } catch (e) {}
+  }
+
+  // Soft chalk stroke for pinning/adding new tasks, habits & notes
+  playChalkScratch() {
+    if (!this.interfaceEnabled || this.interfaceVolume <= 0) return;
+    if (!this._canPlay('chalk', 130, 'ui')) return;
+    try {
+      const ctx = this.initContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.085);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.42));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2150, now);
+      filter.Q.setValueAtTime(2.6, now);
+
+      const gain = ctx.createGain();
+      const level = Math.max(0.001, 0.13 * this.interfaceVolume);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.getDestination());
+      noise.start(now);
+    } catch (e) {}
+  }
+
+  // Soft felt eraser sweep for deleting tasks or clearing completed items
   playFeltEraserSweep() {
-    this.initContext();
-    const bufferSize = this.ctx.sampleRate * 0.35;
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
-    }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 650;
+    if (!this.interfaceEnabled || this.interfaceVolume <= 0) return;
+    if (!this._canPlay('eraser', 180, 'ui')) return;
+    try {
+      const ctx = this.initContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.24);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(560, now);
 
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+      const gain = ctx.createGain();
+      const level = Math.max(0.001, 0.18 * this.interfaceVolume);
+      gain.gain.setValueAtTime(level, now);
 
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-    noise.start();
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.getDestination());
+      noise.start(now);
+    } catch (e) {}
+  }
+
+  // Shared warm chime synthesizer for botanical bloom & focus cues
+  _playHarmonicChime(freqs, staggerSec, sustainSec, peakGain) {
+    if (!this.chimeEnabled || this.chimeVolume <= 0) return;
+    try {
+      const ctx = this.initContext();
+      if (!ctx) return;
+      const baseTime = ctx.currentTime;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, baseTime);
+      filter.connect(this.getDestination());
+
+      freqs.forEach((freq, idx) => {
+        const start = baseTime + idx * staggerSec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+
+        const vol = Math.max(0.001, peakGain * this.chimeVolume);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + sustainSec);
+
+        osc.connect(gain);
+        gain.connect(filter);
+        osc.start(start);
+        osc.stop(start + sustainSec + 0.04);
+      });
+    } catch (e) {}
+  }
+
+  // Delicate chime when today's flower reaches Full Bloom
+  playBloomChime() {
+    if (!this._canPlay('bloom', 700, 'chime')) return;
+    this._playHarmonicChime([523.25, 659.25, 783.99], 0.085, 0.85, 0.11);
+  }
+
+  // Calming grounding chime when Deep Focus begins
+  playFocusStartSound() {
+    if (!this._canPlay('focus_start', 600, 'chime')) return;
+    this._playHarmonicChime([261.63, 392.0], 0.04, 0.95, 0.1);
+  }
+
+  // Warm gentle chime when Deep Focus timer finishes
+  playFocusCompleteChime() {
+    if (!this._canPlay('focus_complete', 900, 'chime')) return;
+    this._playHarmonicChime([392.0, 493.88, 587.33, 783.99], 0.1, 1.15, 0.12);
   }
 
   playSoundscape(type) {
-    this.initContext();
+    const ctx = this.initContext();
     this.stopAll();
 
-    if (type === 'none') {
+    if (!type || type === 'none' || !ctx) {
       this.currentSound = 'none';
       return;
     }
 
     this.currentSound = type;
-    this.gainNode = this.ctx.createGain();
-    this.gainNode.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-    this.gainNode.connect(this.ctx.destination);
+    this.ambientGain = ctx.createGain();
+    const targetGain = this.ambientMuted ? 0 : Math.max(0, Math.min(1, this.volume));
+    this.ambientGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    this.ambientGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.08);
+    this.ambientGain.connect(this.getDestination());
 
     if (type === 'brown-noise') {
-      const bufferSize = 2 * this.ctx.sampleRate;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = buffer.getChannelData(0);
       let lastOut = 0.0;
       for (let i = 0; i < bufferSize; i++) {
@@ -2525,16 +2747,16 @@ class SoundscapeEngine {
         lastOut = output[i];
         output[i] *= 3.5;
       }
-      const brownNode = this.ctx.createBufferSource();
+      const brownNode = ctx.createBufferSource();
       brownNode.buffer = buffer;
       brownNode.loop = true;
-      brownNode.connect(this.gainNode);
+      brownNode.connect(this.ambientGain);
       brownNode.start();
       this.activeNodes.push(brownNode);
 
     } else if (type === 'rain') {
-      const bufferSize = 2 * this.ctx.sampleRate;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = buffer.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < bufferSize; i++) {
@@ -2549,37 +2771,37 @@ class SoundscapeEngine {
         output[i] *= 0.11;
         b6 = white * 0.115926;
       }
-      const rainNode = this.ctx.createBufferSource();
+      const rainNode = ctx.createBufferSource();
       rainNode.buffer = buffer;
       rainNode.loop = true;
 
-      const filter = this.ctx.createBiquadFilter();
+      const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 1200;
 
       rainNode.connect(filter);
-      filter.connect(this.gainNode);
+      filter.connect(this.ambientGain);
       rainNode.start();
       this.activeNodes.push(rainNode);
 
     } else if (type === 'campfire' || type === 'forest' || type === 'library') {
-      const bufferSize = 2 * this.ctx.sampleRate;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
         output[i] = (Math.random() * 2 - 1) * 0.15;
       }
-      const source = this.ctx.createBufferSource();
+      const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
 
-      const filter = this.ctx.createBiquadFilter();
+      const filter = ctx.createBiquadFilter();
       filter.type = type === 'campfire' ? 'bandpass' : (type === 'forest' ? 'lowpass' : 'peaking');
       filter.frequency.value = type === 'campfire' ? 450 : (type === 'forest' ? 350 : 800);
       filter.Q.value = 1.8;
 
       source.connect(filter);
-      filter.connect(this.gainNode);
+      filter.connect(this.ambientGain);
       source.start();
       this.activeNodes.push(source);
     }
@@ -2594,6 +2816,7 @@ const AudioEngine = new SoundscapeEngine();
 document.addEventListener('DOMContentLoaded', () => {
   syncDateDisplays();
   initTheme();
+  initSoundDesignSystem();
   initBrandIdentity();
   initUserProfile();
   initNavigation();
@@ -2716,6 +2939,194 @@ function initDailyRollover() {
   });
 }
 
+function syncSoundControlsUI() {
+  ensureSoundPrefs(AppState);
+  const sp = AppState.soundPrefs;
+  AudioEngine.applyPrefs(sp);
+
+  // Sync Ambient controls (Modal + Deep Focus Popover)
+  const ambEnabled = !sp.ambientMuted;
+  const setToggleState = (id, isOn, onText = 'On', offText = 'Off') => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('is-on', isOn);
+    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    if (btn.classList.contains('sound-channel-state-btn')) {
+      btn.innerText = isOn ? onText : offText;
+    }
+  };
+
+  setToggleState('btn-ambient-state-pill', ambEnabled);
+  setToggleState('modal-ambient-enabled', ambEnabled);
+  setToggleState('btn-chime-quick-mute', sp.chimeEnabled);
+  setToggleState('modal-chime-enabled', sp.chimeEnabled);
+  setToggleState('btn-ui-sound-toggle', sp.interfaceEnabled);
+  setToggleState('modal-interface-enabled', sp.interfaceEnabled);
+
+  const ambVolEl = document.getElementById('sound-volume');
+  const modalAmbVolEl = document.getElementById('modal-ambient-volume');
+  if (ambVolEl) ambVolEl.value = sp.ambientVolume;
+  if (modalAmbVolEl) modalAmbVolEl.value = sp.ambientVolume;
+
+  const chimeVolEl = document.getElementById('chime-volume');
+  const modalChimeVolEl = document.getElementById('modal-chime-volume');
+  if (chimeVolEl) chimeVolEl.value = sp.chimeVolume;
+  if (modalChimeVolEl) modalChimeVolEl.value = sp.chimeVolume;
+
+  const uiVolEl = document.getElementById('ui-sound-volume');
+  const modalUiVolEl = document.getElementById('modal-interface-volume');
+  if (uiVolEl) uiVolEl.value = sp.interfaceVolume;
+  if (modalUiVolEl) modalUiVolEl.value = sp.interfaceVolume;
+
+  const ambVolIcon = document.getElementById('sound-volume-icon');
+  if (ambVolIcon) {
+    setUiIcon(ambVolIcon, (!ambEnabled || sp.ambientVolume === 0 || AudioEngine.currentSound === 'none') ? 'volume-mute' : (sp.ambientVolume < 0.5 ? 'volume-low' : 'volume-high'));
+  }
+  const chimeVolIcon = document.getElementById('chime-volume-icon');
+  if (chimeVolIcon) {
+    setUiIcon(chimeVolIcon, (!sp.chimeEnabled || sp.chimeVolume === 0) ? 'volume-mute' : (sp.chimeVolume < 0.5 ? 'volume-low' : 'volume-high'));
+  }
+  const uiVolIcon = document.getElementById('ui-volume-icon');
+  if (uiVolIcon) {
+    setUiIcon(uiVolIcon, (!sp.interfaceEnabled || sp.interfaceVolume === 0) ? 'volume-mute' : (sp.interfaceVolume < 0.5 ? 'volume-low' : 'volume-high'));
+  }
+
+  const labelSound = document.getElementById('label-current-sound');
+  const currentSoundName = document.getElementById('current-sound-name');
+  const tabSoundIcon = document.getElementById('tab-sound-icon');
+  const soundNames = {
+    rain: 'Steady Rain',
+    campfire: 'Campfire',
+    forest: 'Forest Wind',
+    library: 'Quiet Room',
+    'brown-noise': 'Brown Noise',
+    none: 'Mute'
+  };
+  if (sp.ambientMuted) {
+    if (labelSound) labelSound.innerText = 'Muted';
+    if (currentSoundName) currentSoundName.innerText = 'Muted';
+    if (tabSoundIcon) setUiIcon(tabSoundIcon, 'volume-mute');
+  } else {
+    const activeType = AudioEngine.currentSound !== 'none' ? AudioEngine.currentSound : (sp.ambientSound || 'none');
+    const displayName = activeType === 'none' ? 'Mute' : (soundNames[activeType] || 'Steady Rain');
+    if (labelSound) labelSound.innerText = displayName;
+    if (currentSoundName) currentSoundName.innerText = displayName;
+    if (tabSoundIcon) setUiIcon(tabSoundIcon, activeType === 'none' ? 'volume-mute' : 'volume-high');
+  }
+}
+
+function updateSoundPref(patch) {
+  ensureSoundPrefs(AppState);
+  AppState.soundPrefs = { ...AppState.soundPrefs, ...patch };
+  saveState();
+  syncSoundControlsUI();
+}
+
+function initSoundDesignSystem() {
+  ensureSoundPrefs(AppState);
+  syncSoundControlsUI();
+
+  // Interface sound toggles & sliders (Modal + Popover)
+  ['btn-ui-sound-toggle', 'btn-ui-mute-icon', 'modal-interface-enabled'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !AppState.soundPrefs.interfaceEnabled;
+      updateSoundPref({ interfaceEnabled: next });
+      if (next) AudioEngine.playButtonTap();
+    });
+  });
+
+  ['ui-sound-volume', 'modal-interface-volume'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      updateSoundPref({
+        interfaceVolume: val,
+        interfaceEnabled: val > 0 ? AppState.soundPrefs.interfaceEnabled : false
+      });
+    });
+  });
+
+  // Focus & Bloom chime toggles & sliders (Modal + Popover)
+  ['btn-chime-quick-mute', 'btn-chime-mute-icon', 'modal-chime-enabled'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !AppState.soundPrefs.chimeEnabled;
+      updateSoundPref({ chimeEnabled: next });
+      if (next) AudioEngine.playBloomChime();
+    });
+  });
+
+  ['chime-volume', 'modal-chime-volume'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      updateSoundPref({
+        chimeVolume: val,
+        chimeEnabled: val > 0 ? true : false
+      });
+    });
+  });
+
+  // Ambient sound toggle & volume sync (Modal + Popover)
+  const modalAmbToggle = document.getElementById('modal-ambient-enabled');
+  if (modalAmbToggle) {
+    modalAmbToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextMuted = !AppState.soundPrefs.ambientMuted;
+      updateSoundPref({ ambientMuted: nextMuted });
+      if (!nextMuted && AudioEngine.currentSound === 'none' && AppState.soundPrefs.ambientSound && AppState.soundPrefs.ambientSound !== 'none') {
+        AudioEngine.playSoundscape(AppState.soundPrefs.ambientSound);
+      }
+      syncSoundControlsUI();
+    });
+  }
+
+  const ambStatePill = document.getElementById('btn-ambient-state-pill');
+  if (ambStatePill) {
+    ambStatePill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const muteBtn = document.getElementById('btn-sound-quick-mute');
+      if (muteBtn) muteBtn.click();
+    });
+  }
+
+  const modalAmbSlider = document.getElementById('modal-ambient-volume');
+  if (modalAmbSlider) {
+    modalAmbSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      updateSoundPref({ ambientVolume: val, ambientMuted: val === 0 });
+    });
+  }
+
+  // Delegated soft wooden tap for general interactive buttons & navigation (skipped for specific semantic sounds)
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('button, .nav-item, .calendar-day-tile, .dash-plant-card');
+    if (!target) return;
+    if (
+      target.closest('#user-name-modal .sound-prefs-section') ||
+      target.closest('#popover-sound') ||
+      target.closest('.task-checkbox-wrap') ||
+      target.closest('.dash-task-check') ||
+      target.closest('.habit-chalk-checkbox') ||
+      target.closest('.btn-habit-plus') ||
+      target.closest('.btn-habit-minus') ||
+      target.closest('.weekly-grid-cell') ||
+      target.matches('[data-delete-id], [data-action="delete-subtask"], #btn-erase-completed, #btn-delete-habit, #btn-timer-toggle') ||
+      target.matches('#today-add-form button[type="submit"], #upcoming-add-form button[type="submit"], #dash-quick-add-form button[type="submit"], #new-habit-form button[type="submit"]')
+    ) {
+      return;
+    }
+    AudioEngine.playButtonTap();
+  });
+}
+
 function updateUserGreeting() {
   const name = AppState.userName || 'Shouryaa';
   const displayEl = document.getElementById('display-user-name');
@@ -2744,8 +3155,9 @@ function initUserProfile() {
     if (input) {
       input.value = AppState.userName || 'Shouryaa';
     }
+    syncSoundControlsUI();
     modal.style.display = 'flex';
-    AudioEngine.playChalkScratch();
+    AudioEngine.playButtonTap();
     setTimeout(() => {
       if (input) {
         input.focus();
@@ -2794,8 +3206,9 @@ function initUserProfile() {
       AppState.userName = newName;
       saveState();
       updateUserGreeting();
+      syncSoundControlsUI();
       closeModal();
-      AudioEngine.playChalkScratch();
+      AudioEngine.playButtonTap();
       emitDustParticles(form.getBoundingClientRect());
       showToast(`Welcome, ${newName}! Preferences saved ✨`);
     });
@@ -2834,6 +3247,9 @@ function initTheme() {
 // B. SIDEBAR & NAVIGATION
 // --------------------------------------------------------------------------
 function navigateToSurface(surfaceId, linkedTaskId = null) {
+  if (surfaceId !== 'deep-focus') {
+    dismissDeepFocusCelebration();
+  }
   AppState.activeSurface = surfaceId;
   const navItems = document.querySelectorAll('.nav-item');
   const views = document.querySelectorAll('.surface-view');
@@ -3358,11 +3774,11 @@ function renderDashboard() {
         checkBtn.addEventListener('click', () => {
           task.status = task.status === 'COMPLETED' ? 'TODO' : 'COMPLETED';
           if (task.status === 'COMPLETED') {
-            AudioEngine.playChalkScratch();
+            AudioEngine.playPencilTick();
             emitDustParticles(checkBtn.getBoundingClientRect());
             showToast('Marked task complete! 🌱');
           } else {
-            AudioEngine.playChalkScratch();
+            AudioEngine.playButtonTap();
             showToast('Reopened task to slate');
           }
           saveState();
@@ -3569,7 +3985,7 @@ function deleteTaskWithUndo(taskId) {
   };
 
   AppState.tasks.splice(index, 1);
-  AudioEngine.playChalkScratch();
+  AudioEngine.playFeltEraserSweep();
   saveState();
   updateGlobalGrowthMetrics();
   renderTodaySlate();
@@ -3989,14 +4405,14 @@ function createTaskCardElement(task) {
       if (task.subtasks) {
         task.subtasks.forEach(s => s.completed = true);
       }
-      AudioEngine.playChalkScratch();
+      AudioEngine.playPencilTick();
       emitDustParticles(checkWrap.getBoundingClientRect());
       showToast('Marked task complete! 🌱');
     } else {
       if (task.subtasks) {
         task.subtasks.forEach(s => s.completed = false);
       }
-      AudioEngine.playChalkScratch();
+      AudioEngine.playButtonTap();
       showToast('Reopened task to slate');
     }
     saveState();
@@ -4043,11 +4459,14 @@ function createTaskCardElement(task) {
         const allDone = task.subtasks.length > 0 && task.subtasks.every(s => s.completed);
         if (allDone) {
           task.status = 'COMPLETED';
+          AudioEngine.playPencilTick();
           emitDustParticles(subEl.getBoundingClientRect());
         } else if (task.status === 'COMPLETED' && !targetSub.completed) {
           task.status = 'TODO';
+          AudioEngine.playButtonTap();
+        } else {
+          AudioEngine[targetSub.completed ? 'playPencilTick' : 'playButtonTap']();
         }
-        AudioEngine.playChalkScratch();
         saveState();
         updateGlobalGrowthMetrics();
         renderTodaySlate();
@@ -4061,6 +4480,7 @@ function createTaskCardElement(task) {
   card.querySelectorAll('[data-action="delete-subtask"]').forEach(delBtn => {
     delBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      AudioEngine.playFeltEraserSweep();
       const subId = delBtn.dataset.subId;
       task.subtasks = (task.subtasks || []).filter(s => s.id !== subId);
       if (task.subtasks.length > 0 && task.subtasks.every(s => s.completed)) {
@@ -6145,7 +6565,7 @@ function renderWeeklyHabitGrid() {
       const hId = cell.dataset.habitId;
       const habit = (AppState.habits || []).find(item => item.id === hId);
       if (!habit) return;
-      AudioEngine.playChalkScratch();
+      AudioEngine[habit.type === 'COUNTER' || habit.current === 0 ? 'playPencilTick' : 'playButtonTap']();
       emitDustParticles(cell.getBoundingClientRect());
       if (habit.type === 'COUNTER') {
         const step = getHabitStep(habit);
@@ -6192,7 +6612,7 @@ function initHabitLedger() {
 
   if (btnToggleGrid) {
     btnToggleGrid.addEventListener('click', () => {
-      AudioEngine.playChalkScratch();
+      AudioEngine.playButtonTap();
       AppState.showWeeklyHabitGrid = !AppState.showWeeklyHabitGrid;
       saveState();
       renderWeeklyHabitGrid();
@@ -6202,7 +6622,7 @@ function initHabitLedger() {
   // Toggle Weekly / Monthly
   if (btnWeekly && btnMonthly) {
     btnWeekly.addEventListener('click', () => {
-      AudioEngine.playChalkScratch();
+      AudioEngine.playButtonTap();
       currentHabitGraphRange = 'weekly';
       btnWeekly.classList.add('active');
       btnMonthly.classList.remove('active');
@@ -6210,7 +6630,7 @@ function initHabitLedger() {
     });
 
     btnMonthly.addEventListener('click', () => {
-      AudioEngine.playChalkScratch();
+      AudioEngine.playButtonTap();
       currentHabitGraphRange = 'monthly';
       btnMonthly.classList.add('active');
       btnWeekly.classList.remove('active');
@@ -6361,6 +6781,7 @@ function initHabitLedger() {
       if (!h) return;
 
       if (confirm(`Are you sure you want to delete the habit "${h.name}"?`)) {
+        AudioEngine.playFeltEraserSweep();
         AppState.habits = AppState.habits.filter(item => item.id !== habitId);
         saveState();
         renderHabitLedger();
@@ -6660,7 +7081,7 @@ function renderHabitLedger() {
     if (minusBtn) {
       minusBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        AudioEngine.playChalkScratch();
+        AudioEngine.playButtonTap();
         emitDustParticles(minusBtn.getBoundingClientRect());
         const step = getHabitStep(h);
         const curr = h.current !== undefined ? h.current : 0;
@@ -6680,7 +7101,7 @@ function renderHabitLedger() {
     if (plusBtn) {
       plusBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        AudioEngine.playChalkScratch();
+        AudioEngine.playPencilTick();
         emitDustParticles(plusBtn.getBoundingClientRect());
         const step = getHabitStep(h);
         const curr = h.current !== undefined ? h.current : 0;
@@ -6704,9 +7125,9 @@ function renderHabitLedger() {
     if (checkboxBtn) {
       checkboxBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        AudioEngine.playChalkScratch();
         emitDustParticles(checkboxBtn.getBoundingClientRect());
         h.current = (h.current >= 1) ? 0 : 1;
+        AudioEngine[h.current >= 1 ? 'playPencilTick' : 'playButtonTap']();
         AppState.habitHistory[TODAY_DATE][h.id] = h.current;
         saveState();
         renderHabitLedger();
@@ -7002,11 +7423,6 @@ function triggerDeepFocusCompletionCelebration() {
   if (celebrationDismissTimer) {
     clearTimeout(celebrationDismissTimer);
     celebrationDismissTimer = null;
-  }
-
-  // Play subtle chalk scratch sound
-  if (typeof AudioEngine !== 'undefined' && AudioEngine.playChalkScratch) {
-    AudioEngine.playChalkScratch();
   }
 
   // Hide standard time readout
@@ -7398,32 +7814,6 @@ function initDeepFocus() {
     });
   }
 
-  // Optional Static Focus Background Selector (classic-chalkboard, forest-retreat, rainy-window, quiet-journal)
-  const VALID_FOCUS_BACKGROUNDS = ['classic-chalkboard', 'forest-retreat', 'rainy-window', 'quiet-journal'];
-  const focusPanelEl = document.getElementById('deep-focus-panel');
-  const focusBgButtons = document.querySelectorAll('.focus-bg-option-btn');
-
-  function applyFocusBackground(bgKey) {
-    const safeBg = VALID_FOCUS_BACKGROUNDS.includes(bgKey) ? bgKey : 'classic-chalkboard';
-    AppState.focusBackground = safeBg;
-    if (focusPanelEl) focusPanelEl.setAttribute('data-focus-bg', safeBg);
-    document.body.setAttribute('data-focus-bg', safeBg);
-    focusBgButtons.forEach(btn => {
-      const isSelected = btn.dataset.focusBg === safeBg;
-      btn.classList.toggle('active', isSelected);
-      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    });
-  }
-
-  applyFocusBackground(AppState.focusBackground);
-
-  focusBgButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyFocusBackground(btn.dataset.focusBg);
-      saveState();
-    });
-  });
-
   // Popover close buttons (x)
   document.querySelectorAll('.popover-close-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -7758,7 +8148,7 @@ function initDeepFocus() {
           FocusTimer.elapsedSeconds = 0;
           FocusTimer.creditedMinutes = 0;
         }
-        AudioEngine.initContext();
+        AudioEngine.playFocusStartSound();
         FocusTimer.isRunning = true;
         FocusTimer.lastTickTimestamp = Date.now();
         toggleBtn.classList.add('running');
@@ -7805,8 +8195,21 @@ function initDeepFocus() {
               document.body.classList.remove('focus-session-active');
               syncCalmingFocusMessage(true);
 
+              // Play focus completion chime if enabled (regardless of active page)
+              AudioEngine.playFocusCompleteChime();
+
+              const isOnDeepFocus = (AppState.activeSurface === 'deep-focus') &&
+                Boolean(document.getElementById('view-deep-focus')?.classList.contains('active'));
+
               if (FocusTimer.mode === 'FOCUS') {
-                // One completed focus session contributes the same growth value as one completed task
+                // Save completed focus time & update botanical growth regardless of active page
+                const totalEarnedMins = Math.floor(FocusTimer.elapsedSeconds / 60);
+                const uncreditedMins = totalEarnedMins - FocusTimer.creditedMinutes;
+                if (uncreditedMins > 0) {
+                  FocusTimer.creditedMinutes += uncreditedMins;
+                  creditFocusMinutes(uncreditedMins, FocusTimer.currentTaskId, FocusTimer.currentTaskTitle);
+                }
+
                 AppState.completedFocusSessionsToday = (AppState.completedFocusSessionsToday || 0) + 1;
                 if (!AppState.gardenData[TODAY_DAY_NUM]) {
                   AppState.gardenData[TODAY_DAY_NUM] = {
@@ -7820,13 +8223,30 @@ function initDeepFocus() {
                 AppState.gardenData[TODAY_DAY_NUM].completedSessions = AppState.completedFocusSessionsToday;
                 saveState();
                 updateGlobalGrowthMetrics();
+                if (typeof renderSidebarSummary === 'function') renderSidebarSummary();
 
-                // Trigger subtle celebratory animation directly on Deep Focus screen
-                triggerDeepFocusCompletionCelebration();
-
-                showToast(`🌸 Focus complete! ${FocusTimer.creditedMinutes}m credited to today's garden flower.`);
+                if (isOnDeepFocus) {
+                  triggerDeepFocusCompletionCelebration();
+                  showToast(`🌸 Focus complete! ${FocusTimer.creditedMinutes}m credited to today's garden flower.`);
+                } else {
+                  // Do not redirect or queue missed completion animation; reset timer cleanly & show subtle toast
+                  FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
+                  FocusTimer.elapsedSeconds = 0;
+                  const savedMins = FocusTimer.creditedMinutes;
+                  FocusTimer.creditedMinutes = 0;
+                  updateDisplay();
+                  showToast(`🌸 Deep Focus finished (${savedMins}m saved to your garden).`, { duration: 4200 });
+                }
               } else {
-                showToast('🌱 Gentle rest complete. Mind refreshed & centered!');
+                if (isOnDeepFocus) {
+                  showToast('🌱 Gentle rest complete. Mind refreshed & centered!');
+                } else {
+                  FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
+                  FocusTimer.elapsedSeconds = 0;
+                  FocusTimer.creditedMinutes = 0;
+                  updateDisplay();
+                  showToast('🌱 Gentle rest finished.', { duration: 3500 });
+                }
               }
             }
           }
@@ -7871,15 +8291,17 @@ function initDeepFocus() {
     });
   }
 
-  let prevSoundType = 'rain';
+  let prevSoundType = (AppState.soundPrefs?.ambientSound && AppState.soundPrefs.ambientSound !== 'none') ? AppState.soundPrefs.ambientSound : 'rain';
   let prevSoundName = 'Steady Rain';
 
-  const updateSoundTabDisplay = (sName, sType) => {
-    if (labelSound) labelSound.innerText = sName;
-    setUiIcon(tabSoundIcon, sType === 'none' ? 'volume-mute' : 'volume-high');
-  };
-
   soundPills.forEach(pill => {
+    const isInitialActive = pill.dataset.sound === (AppState.soundPrefs?.ambientMuted ? 'none' : (AppState.soundPrefs?.ambientSound || 'rain'));
+    pill.classList.toggle('active', isInitialActive);
+    if (pill.dataset.sound === prevSoundType) {
+      const sNameEl = pill.querySelector('.s-name');
+      if (sNameEl) prevSoundName = sNameEl.innerText;
+    }
+
     pill.addEventListener('click', () => {
       soundPills.forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
@@ -7887,38 +8309,29 @@ function initDeepFocus() {
       const sNameEl = pill.querySelector('.s-name');
       const soundName = sNameEl ? sNameEl.innerText : soundType;
 
-      if (currentSoundName) currentSoundName.innerText = soundName;
-      updateSoundTabDisplay(soundName, soundType);
       if (soundType !== 'none') {
         prevSoundType = soundType;
         prevSoundName = soundName;
-        setUiIcon(volumeIcon, 'volume-low');
+        updateSoundPref({ ambientSound: soundType, ambientMuted: false });
+        AudioEngine.playSoundscape(soundType);
       } else {
-        setUiIcon(volumeIcon, 'volume-mute');
+        updateSoundPref({ ambientMuted: true });
+        AudioEngine.playSoundscape('none');
       }
-
-      AudioEngine.playSoundscape(soundType);
       showToast(`Acoustic environment: ${soundName}`);
     });
   });
 
   if (quickMuteBtn) {
     quickMuteBtn.addEventListener('click', () => {
-      if (AudioEngine.currentSound !== 'none') {
-        // Mute
-        AudioEngine.playSoundscape('none');
+      if (!AppState.soundPrefs?.ambientMuted && AudioEngine.currentSound !== 'none') {
+        updateSoundPref({ ambientMuted: true });
         soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === 'none'));
-        if (currentSoundName) currentSoundName.innerText = 'Mute';
-        updateSoundTabDisplay('Mute', 'none');
-        setUiIcon(volumeIcon, 'volume-mute');
         showToast('Ambient sound muted');
       } else {
-        // Unmute: restore previous sound
+        updateSoundPref({ ambientMuted: false, ambientSound: prevSoundType });
         AudioEngine.playSoundscape(prevSoundType);
         soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === prevSoundType));
-        if (currentSoundName) currentSoundName.innerText = prevSoundName;
-        updateSoundTabDisplay(prevSoundName, prevSoundType);
-        setUiIcon(volumeIcon, 'volume-low');
         showToast(`Restored sound: ${prevSoundName}`);
       }
     });
@@ -7927,16 +8340,7 @@ function initDeepFocus() {
   if (volumeSlider) {
     volumeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      AudioEngine.setVolume(val);
-      if (volumeIcon) {
-        if (val === 0) {
-          setUiIcon(volumeIcon, 'volume-mute');
-        } else if (val < 0.5) {
-          setUiIcon(volumeIcon, 'volume-low');
-        } else {
-          setUiIcon(volumeIcon, 'volume-high');
-        }
-      }
+      updateSoundPref({ ambientVolume: val, ambientMuted: val === 0 });
     });
   }
 
@@ -8070,7 +8474,11 @@ function updateGlobalGrowthMetrics() {
 }
 
 function triggerBotanicalGrowthAnimation(newStage) {
-  AudioEngine.playChalkScratch();
+  if (newStage === 4) {
+    AudioEngine.playBloomChime();
+  } else {
+    AudioEngine.playChalkScratch();
+  }
 
   const dashVisual = document.getElementById('dash-today-flower-visual');
   if (dashVisual) {

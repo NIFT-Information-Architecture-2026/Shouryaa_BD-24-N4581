@@ -57,10 +57,6 @@
   --herbarium-plate-bg: rgba(15, 20, 18, 0.6);
   --herbarium-plate-border: rgba(242, 246, 244, 0.14);
 
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(164, 184, 174, 0.24);
-  --scrollbar-thumb-hover: rgba(90, 196, 158, 0.48);
-
   --nav-width: 18vw;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -116,10 +112,6 @@ body.theme-vintage-green {
   --botanical-leaf-fill: rgba(116, 190, 152, 0.25);
   --herbarium-plate-bg: rgba(15, 24, 19, 0.58);
   --herbarium-plate-border: rgba(244, 247, 243, 0.14);
-
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(166, 192, 176, 0.26);
-  --scrollbar-thumb-hover: rgba(110, 203, 158, 0.5);
 }
 
 /* Theme 3: Studio White Board (Warm Botanical Parchment & Crisp Ivory Cards) */
@@ -171,10 +163,6 @@ body.theme-parchment-cream {
   --botanical-leaf-fill: rgba(35, 122, 87, 0.22);
   --herbarium-plate-bg: #F3EEE3;
   --herbarium-plate-border: #D9D0BE;
-
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(65, 80, 72, 0.22);
-  --scrollbar-thumb-hover: rgba(35, 122, 87, 0.45);
 }
 
 /* --------------------------------------------------------------------------
@@ -185,30 +173,6 @@ body.theme-parchment-cream {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-  border: 2px solid transparent;
-  background-clip: padding-box;
 }
 
 body {
@@ -2475,7 +2439,7 @@ body.theme-vintage-green .meadow-scenery-container::after {
   overflow-y: hidden;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-color: var(--border-chalk) transparent;
   -webkit-overflow-scrolling: touch;
   cursor: grab;
 }
@@ -2490,16 +2454,16 @@ body.theme-vintage-green .meadow-scenery-container::after {
 }
 
 .meadow-panorama-viewport::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .meadow-panorama-viewport::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
+  background: var(--border-chalk);
+  border-radius: 4px;
 }
 
 .meadow-panorama-viewport::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  background: var(--chalk-amber);
 }
 
 .meadow-panorama-svg {
@@ -4368,142 +4332,23 @@ body:has(#view-deep-focus.active) .main-content {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  transition: color 0.25s ease;
+  transition: all 0.3s ease;
 }
 
-body.theme-parchment-cream .deep-focus-fullscreen-container,
-body.theme-vintage-green .deep-focus-fullscreen-container,
+body.theme-parchment-cream .deep-focus-fullscreen-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-vintage-green .deep-focus-fullscreen-container {
+  background: transparent;
+  border: none;
+}
+
 body.theme-dark-slate .deep-focus-fullscreen-container {
   background: transparent;
   border: none;
-  box-shadow: none;
-}
-
-/* Keep Deep Focus interactive chrome above static atmosphere & bottom corner outlines */
-.deep-focus-fullscreen-container > .focus-top-bar {
-  position: relative;
-  z-index: 3;
-}
-
-.deep-focus-fullscreen-container > .focus-body-layout {
-  position: relative;
-  z-index: 4;
-}
-
-/* Static Atmospheric Layers: Focus Background + Extremely Faint Chalk Grain */
-.focus-atmosphere-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.focus-scene-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transition: background 0.35s ease;
-}
-
-.focus-chalk-grain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0.042;
-  mix-blend-mode: overlay;
-}
-
-body.theme-parchment-cream .focus-chalk-grain {
-  opacity: 0.028;
-  mix-blend-mode: multiply;
-}
-
-/* 1) Classic Chalkboard — understated matte board depth */
-body.theme-dark-slate #deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-scene-layer {
-  background:
-    radial-gradient(ellipse 85% 75% at 50% 48%, rgba(30, 40, 36, 0.28) 0%, rgba(16, 21, 19, 0.42) 100%);
-}
-
-body.theme-vintage-green #deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-scene-layer {
-  background:
-    radial-gradient(ellipse 85% 75% at 50% 48%, rgba(34, 54, 42, 0.32) 0%, rgba(16, 27, 21, 0.46) 100%);
-}
-
-body.theme-parchment-cream #deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-scene-layer {
-  background:
-    radial-gradient(ellipse 88% 76% at 50% 48%, rgba(255, 253, 248, 0.45) 0%, rgba(235, 229, 216, 0.48) 100%);
-}
-
-/* 2) Forest Retreat — serene misty woodland washes & feathered light shafts */
-body.theme-dark-slate #deep-focus-panel[data-focus-bg="forest-retreat"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 40px, rgba(90, 196, 158, 0.02) 85px, rgba(90, 196, 158, 0.02) 115px, transparent 160px 260px),
-    radial-gradient(ellipse 95% 55% at 50% 100%, rgba(36, 70, 52, 0.34) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(16, 26, 22, 0.72) 0%, rgba(22, 37, 29, 0.65) 55%, rgba(17, 30, 23, 0.85) 100%);
-}
-
-body.theme-vintage-green #deep-focus-panel[data-focus-bg="forest-retreat"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 40px, rgba(145, 214, 178, 0.024) 85px, rgba(145, 214, 178, 0.024) 115px, transparent 160px 264px),
-    radial-gradient(ellipse 95% 58% at 50% 100%, rgba(45, 86, 61, 0.38) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(18, 33, 24, 0.68) 0%, rgba(26, 48, 35, 0.6) 55%, rgba(18, 34, 24, 0.86) 100%);
-}
-
-body.theme-parchment-cream #deep-focus-panel[data-focus-bg="forest-retreat"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 40px, rgba(35, 122, 87, 0.024) 85px, rgba(35, 122, 87, 0.024) 115px, transparent 160px 260px),
-    radial-gradient(ellipse 95% 56% at 50% 100%, rgba(196, 216, 200, 0.45) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(243, 245, 238, 0.88) 0%, rgba(232, 239, 230, 0.82) 55%, rgba(222, 232, 220, 0.9) 100%);
-}
-
-/* 3) Rainy Window — muted overcast mist with faint static diagonal droplets */
-body.theme-dark-slate #deep-focus-panel[data-focus-bg="rainy-window"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(112deg, transparent 0 42px, rgba(195, 216, 226, 0.022) 42px 43px, transparent 43px 84px),
-    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(72, 96, 108, 0.16) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(19, 25, 29, 0.78) 0%, rgba(22, 31, 36, 0.72) 52%, rgba(16, 22, 26, 0.88) 100%);
-}
-
-body.theme-vintage-green #deep-focus-panel[data-focus-bg="rainy-window"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(112deg, transparent 0 42px, rgba(198, 224, 220, 0.024) 42px 43px, transparent 43px 84px),
-    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(62, 98, 92, 0.2) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(19, 32, 30, 0.74) 0%, rgba(24, 41, 38, 0.68) 52%, rgba(17, 29, 27, 0.86) 100%);
-}
-
-body.theme-parchment-cream #deep-focus-panel[data-focus-bg="rainy-window"] .focus-scene-layer {
-  background:
-    repeating-linear-gradient(112deg, transparent 0 42px, rgba(72, 94, 106, 0.032) 42px 43px, transparent 43px 84px),
-    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(255, 255, 255, 0.55) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(234, 239, 241, 0.86) 0%, rgba(227, 234, 236, 0.84) 52%, rgba(219, 227, 230, 0.9) 100%);
-}
-
-/* 4) Quiet Journal — warm archival paper wash with micro-dot stationery grid */
-body.theme-dark-slate #deep-focus-panel[data-focus-bg="quiet-journal"] .focus-scene-layer {
-  background-color: rgba(25, 23, 20, 0.58);
-  background-image:
-    radial-gradient(circle, rgba(235, 220, 192, 0.045) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 72% at 50% 48%, rgba(56, 48, 38, 0.22) 0%, rgba(20, 18, 16, 0.62) 100%);
-  background-size: 28px 28px, 100% 100%;
-}
-
-body.theme-vintage-green #deep-focus-panel[data-focus-bg="quiet-journal"] .focus-scene-layer {
-  background-color: rgba(24, 34, 27, 0.55);
-  background-image:
-    radial-gradient(circle, rgba(238, 228, 198, 0.048) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 72% at 50% 48%, rgba(54, 66, 44, 0.22) 0%, rgba(19, 27, 21, 0.58) 100%);
-  background-size: 28px 28px, 100% 100%;
-}
-
-body.theme-parchment-cream #deep-focus-panel[data-focus-bg="quiet-journal"] .focus-scene-layer {
-  background-color: rgba(246, 240, 226, 0.72);
-  background-image:
-    radial-gradient(circle, rgba(108, 92, 68, 0.065) 1px, transparent 1px),
-    radial-gradient(ellipse 82% 72% at 50% 48%, rgba(255, 252, 244, 0.6) 0%, rgba(236, 227, 208, 0.68) 100%);
-  background-size: 28px 28px, 100% 100%;
 }
 
 /* 1. Top Bar: Heading, Summary & Fullscreen Actions */
@@ -4682,24 +4527,24 @@ body.theme-parchment-cream .focus-task-icon {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 138%;
-  height: 138%;
+  width: 125%;
+  height: 125%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(90, 196, 158, 0.14) 0%, rgba(36, 68, 52, 0.07) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.12) 0%, rgba(30, 56, 44, 0.05) 50%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
 
 body.theme-dark-slate .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(90, 196, 158, 0.14) 0%, rgba(34, 62, 48, 0.08) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.12) 0%, rgba(24, 38, 30, 0.05) 50%, transparent 72%);
 }
 
 body.theme-vintage-green .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(110, 203, 158, 0.16) 0%, rgba(44, 82, 58, 0.09) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(82, 183, 149, 0.14) 0%, rgba(35, 65, 48, 0.06) 50%, transparent 72%);
 }
 
 body.theme-parchment-cream .clock-display-wrapper::before {
-  background: radial-gradient(circle, rgba(35, 122, 87, 0.11) 0%, rgba(188, 172, 140, 0.08) 46%, transparent 74%);
+  background: radial-gradient(circle, rgba(46, 139, 102, 0.09) 0%, rgba(46, 139, 102, 0.03) 50%, transparent 72%);
 }
 
 .clock-ring-svg-container {
@@ -4867,7 +4712,7 @@ body.focus-session-active .end-btn {
   margin-top: clamp(22px, 2.8vh, 30px);
   margin-bottom: 0;
   position: relative;
-  z-index: 45;
+  z-index: 25;
 }
 
 .focus-control-tab-item {
@@ -4987,7 +4832,7 @@ body.theme-parchment-cream .focus-popover-panel::after {
 }
 
 #popover-settings {
-  width: min(92vw, 356px);
+  width: min(90vw, 320px);
 }
 
 .popover-header {
@@ -5131,96 +4976,6 @@ body.theme-parchment-cream #popover-sound .sound-pill.active {
   gap: 6px;
 }
 
-/* Focus Background Option Grid inside Settings Popover */
-.focus-bg-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.focus-bg-option-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border-chalk);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.focus-bg-option-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-primary);
-}
-
-.focus-bg-option-btn.active {
-  background: var(--chalk-mint-soft);
-  border-color: var(--chalk-mint);
-  color: var(--chalk-mint);
-  font-weight: 600;
-}
-
-.focus-bg-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  flex-shrink: 0;
-  border: 1px solid var(--border-chalk-strong);
-}
-
-.focus-bg-swatch.swatch-classic {
-  background: linear-gradient(135deg, #252E2A 0%, #151B19 100%);
-}
-
-.focus-bg-swatch.swatch-forest {
-  background: linear-gradient(135deg, #2B4B39 0%, #16281D 100%);
-}
-
-.focus-bg-swatch.swatch-rainy {
-  background: linear-gradient(135deg, #32444E 0%, #1A2328 100%);
-}
-
-.focus-bg-swatch.swatch-journal {
-  background: linear-gradient(135deg, #4A4032 0%, #241F19 100%);
-}
-
-body.theme-parchment-cream .focus-bg-option-btn {
-  background: rgba(45, 55, 72, 0.03);
-}
-
-body.theme-parchment-cream .focus-bg-option-btn:hover {
-  background: rgba(45, 55, 72, 0.07);
-}
-
-body.theme-parchment-cream .focus-bg-swatch.swatch-classic {
-  background: linear-gradient(135deg, #F6F3EC 0%, #E7E0D2 100%);
-}
-
-body.theme-parchment-cream .focus-bg-swatch.swatch-forest {
-  background: linear-gradient(135deg, #DDE9DF 0%, #C6DAC9 100%);
-}
-
-body.theme-parchment-cream .focus-bg-swatch.swatch-rainy {
-  background: linear-gradient(135deg, #E4EBEF 0%, #CFD9DF 100%);
-}
-
-body.theme-parchment-cream .focus-bg-swatch.swatch-journal {
-  background: linear-gradient(135deg, #F5EFE2 0%, #E4D8BE 100%);
-}
-
-.focus-bg-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .settings-reset-group .reset-action-btn {
   width: 100%;
   padding: 8px 12px;
@@ -5325,7 +5080,7 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
   border-color: rgba(45, 55, 72, 0.12) !important;
 }
 
-/* Delicate Outlined Botanical Sprigs (Bottom Corner Accents Only) */
+/* Botanical Fern Silhouettes (Corner Accents) */
 .focus-fern-corner {
   display: block;
   position: absolute;
@@ -5334,24 +5089,28 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
   transition: opacity 0.3s ease, color 0.3s ease;
 }
 
-.focus-fern-bottom-left {
-  bottom: -4px;
-  left: -4px;
-  width: clamp(180px, 18vw, 250px);
-  height: clamp(165px, 16.5vw, 230px);
+.focus-fern-top-left {
+  top: 0;
+  left: 0;
+  width: clamp(220px, 24vw, 360px);
+  height: clamp(200px, 22vw, 330px);
 }
 
 .focus-fern-bottom-right {
-  bottom: -4px;
-  right: -4px;
-  width: clamp(180px, 18vw, 250px);
-  height: clamp(165px, 16.5vw, 230px);
+  bottom: 0;
+  right: 0;
+  width: clamp(240px, 26vw, 380px);
+  height: clamp(220px, 24vw, 350px);
 }
 
-body.focus-maximized .focus-fern-bottom-left,
+body.focus-maximized .focus-fern-top-left {
+  width: clamp(250px, 27vw, 400px);
+  height: clamp(220px, 24vw, 360px);
+}
+
 body.focus-maximized .focus-fern-bottom-right {
-  width: clamp(205px, 20vw, 290px);
-  height: clamp(190px, 18.5vw, 265px);
+  width: clamp(270px, 29vw, 440px);
+  height: clamp(240px, 26vw, 390px);
 }
 
 .botanical-fern-svg {
@@ -5360,20 +5119,33 @@ body.focus-maximized .focus-fern-bottom-right {
   display: block;
 }
 
-/* Corner Botanical Outline Palettes Across Themes */
+/* Corner Fern Palettes Across Themes */
 body.theme-vintage-green .focus-fern-corner {
-  color: #82CFA8;
-  opacity: 0.18;
-}
-
-body.theme-dark-slate .focus-fern-corner {
-  color: #7AC4A1;
+  color: #52B795;
   opacity: 0.16;
 }
 
-body.theme-parchment-cream .focus-fern-corner {
-  color: #2D6B51;
+body.theme-dark-slate .focus-fern-corner {
+  color: #52B795;
   opacity: 0.14;
+}
+
+body.theme-parchment-cream .focus-fern-corner {
+  color: #2E8B66;
+  opacity: 0.13;
+}
+
+/* Frond layer depths for organic silhouette effect */
+.fern-frond.frond-bg {
+  opacity: 0.55;
+}
+
+.fern-frond.frond-secondary {
+  opacity: 0.78;
+}
+
+.fern-frond.frond-primary {
+  opacity: 0.95;
 }
 
 /* 3. Chrome Elimination */
@@ -5597,7 +5369,7 @@ body.focus-maximized .focus-body-layout {
   align-items: center;
   justify-content: center;
   margin: 0 auto;
-  z-index: auto;
+  z-index: 5;
   transition: padding-right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -5619,7 +5391,7 @@ body.focus-maximized .focus-main-cluster {
   justify-content: center !important;
   gap: 0 !important;
   flex-shrink: 0 !important;
-  z-index: auto;
+  z-index: 5;
 }
 
 /* Task Header & Task Selector Pill */
@@ -6110,22 +5882,14 @@ body.theme-dark-slate .focus-sidebar-toggle-tab {
   height: 100%;
   overflow-y: auto;
   padding: 4px 6px 8px 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .sidebar-cards-scroll::-webkit-scrollbar {
   width: 6px;
 }
-.sidebar-cards-scroll::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
 .sidebar-cards-scroll::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
-}
-.sidebar-cards-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
 }
 
 .sidebar-focus-card {
@@ -6862,8 +6626,8 @@ body.theme-parchment-cream .focus-preferences-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 6px;
-  padding: 8px 12px;
+  margin-top: 4px;
+  padding: 7px 11px;
   background: var(--bg-surface);
   border: 1px solid var(--border-chalk);
   border-radius: 10px;
@@ -6871,6 +6635,133 @@ body.theme-parchment-cream .focus-preferences-panel {
 
 .pref-volume-row .chalk-slider {
   flex: 1;
+}
+
+.sound-mixer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sound-mixer-channel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sound-mixer-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.sound-channel-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sound-channel-state-btn {
+  min-width: 44px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid var(--border-chalk);
+  background: var(--bg-surface-elevated);
+  color: var(--text-faint);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sound-channel-state-btn:hover {
+  border-color: var(--chalk-mint);
+  color: var(--text-primary);
+}
+
+.sound-channel-state-btn.is-on {
+  background: rgba(90, 196, 158, 0.16);
+  border-color: var(--chalk-mint);
+  color: var(--chalk-mint);
+}
+
+/* Personalization Modal Sound Design Controls */
+.sound-prefs-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-chalk);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sound-prefs-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+.sound-prefs-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sound-prefs-title .ui-icon {
+  color: var(--chalk-mint);
+}
+
+.sound-prefs-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sound-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-chalk);
+  border-radius: 10px;
+}
+
+.sound-pref-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sound-pref-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.sound-pref-desc {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.sound-pref-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sound-pref-slider {
+  width: 92px;
 }
 
 /* Stepper buttons for custom duration */
@@ -8067,7 +7958,7 @@ body.theme-vintage-green .ring-bg {
   min-height: auto;
   padding-right: 4px;
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-color: rgba(247, 245, 235, 0.22) transparent;
 }
 
 .dash-tasks-stream::-webkit-scrollbar {
@@ -8075,16 +7966,28 @@ body.theme-vintage-green .ring-bg {
 }
 
 .dash-tasks-stream::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+  background: transparent;
 }
 
 .dash-tasks-stream::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
+  background: rgba(247, 245, 235, 0.22);
+  border-radius: 4px;
 }
 
 .dash-tasks-stream::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  background: rgba(247, 245, 235, 0.4);
+}
+
+body.theme-vintage-green .dash-tasks-stream {
+  scrollbar-color: rgba(247, 245, 235, 0.22) transparent;
+}
+
+body.theme-parchment-cream .dash-tasks-stream {
+  scrollbar-color: rgba(46, 52, 64, 0.22) transparent;
+}
+
+body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
+  background: rgba(46, 52, 64, 0.22);
 }
 
 /* Clean task card: No colored borders or colored outlines, neutral card background */
