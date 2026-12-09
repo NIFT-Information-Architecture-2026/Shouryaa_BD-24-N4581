@@ -47,7 +47,8 @@
   --logo-text-color: #FAF8F5;
   --logo-sub-color: #96ABA0;
 
-  --nav-width: 18vw;
+  --nav-width: clamp(244px, 18vw, 272px);
+  --content-max-width: 1120px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -143,6 +144,11 @@ body.theme-parchment-cream {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -258,8 +264,8 @@ body {
 
 .side-nav {
   width: var(--nav-width);
-  min-width: 220px;
-  max-width: none;
+  min-width: 244px;
+  max-width: 272px;
   height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
@@ -269,7 +275,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px 14px;
+  padding: 20px 14px;
   overflow: hidden;
   transition: width 0.3s ease;
   box-sizing: border-box;
@@ -449,8 +455,8 @@ body {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 14px;
+  gap: 10px;
+  padding: 0 12px;
   min-height: 46px;
   height: 46px;
   box-sizing: border-box;
@@ -461,6 +467,7 @@ body {
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: left;
+  white-space: nowrap;
 }
 
 .nav-item:hover {
@@ -476,7 +483,7 @@ body {
 
 .nav-icon {
   font-size: 20px;
-  width: 24px;
+  width: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -488,6 +495,9 @@ body {
   font-size: 15.5px;
   font-weight: 500;
   flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item.active .nav-label {
@@ -665,13 +675,13 @@ body {
    5. MAIN CONTENT & HEADER
    -------------------------------------------------------------------------- */
 .main-content {
-  flex-grow: 1;
+  flex: 1 1 0%;
   min-width: 0;
   width: calc(100% - var(--nav-width));
   height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 24px;
+  padding: 28px clamp(24px, 3vw, 48px);
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -682,9 +692,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto 28px auto;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--border-chalk);
+  box-sizing: border-box;
 }
 
 .current-screen-title {
@@ -738,8 +751,9 @@ body {
   display: none;
   animation: fadeIn 0.25s ease-out;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .surface-view.active {
@@ -747,13 +761,20 @@ body {
 }
 
 #view-dashboard,
-#view-today-slate,
 #view-upcoming-tasks,
 #view-progress-garden,
 #view-habit-ledger {
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+#view-today-slate,
+body:has(#view-today-slate.active) #main-workspace-header {
+  width: 100%;
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @keyframes fadeIn {
@@ -807,6 +828,11 @@ body {
   outline: none;
 }
 
+.chalk-date-picker {
+  width: 175px;
+  flex-shrink: 0;
+}
+
 .chalk-btn {
   padding: 0 22px;
   min-height: 44px;
@@ -850,11 +876,11 @@ body {
 #view-today-slate {
   display: none;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 26px;
+  padding-bottom: 32px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: 920px;
+  margin: 0 auto;
 }
 
 #view-today-slate.active {
@@ -1050,8 +1076,8 @@ body {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-md);
-  padding: 16px 22px;
-  min-height: 68px;
+  padding: 14px 20px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1463,11 +1489,11 @@ body {
 #view-upcoming-tasks {
   display: none;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 26px;
+  padding-bottom: 32px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
 #view-upcoming-tasks.active {
@@ -1493,13 +1519,14 @@ body {
 .upcoming-buckets-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
   width: 100%;
   box-sizing: border-box;
+  align-items: start;
 }
 
 .bucket-column {
-  min-height: 150px;
+  min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1583,11 +1610,11 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 14px;
+  padding: 18px 14px;
   color: var(--text-muted);
   font-size: 14px;
-  min-height: 84px;
-  flex: 1;
+  min-height: 0;
+  flex: 0 0 auto;
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
@@ -1598,7 +1625,7 @@ body {
 /* Compact Upcoming Task Card with proportional spacing */
 .upcoming-task-card {
   padding: 14px 14px;
-  min-height: 60px;
+  min-height: 0;
   gap: 10px;
   min-width: 0;
 }
@@ -1737,11 +1764,11 @@ body {
 #view-progress-garden {
   display: none;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 26px;
+  padding-bottom: 32px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
 #view-progress-garden.active {
@@ -2518,7 +2545,7 @@ svg.anim-unfurl-bloom .plant-stage-label {
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-sm);
   padding: 10px 8px;
-  min-height: 126px;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2681,11 +2708,11 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 #view-habit-ledger {
   display: none;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 26px;
+  padding-bottom: 32px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
 #view-habit-ledger.active {
@@ -2695,7 +2722,7 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 .habit-ledger-layout {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 26px;
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -3027,9 +3054,16 @@ body.theme-parchment-cream .habit-graph-viewport-wrap {
 }
 
 .habit-items-container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .habit-items-container {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Habit Card with Slim Horizontal Progress Bar & Stepper */
@@ -3037,12 +3071,13 @@ body.theme-parchment-cream .habit-graph-viewport-wrap {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: var(--radius-md);
-  padding: 14px 20px;
-  min-height: 64px;
+  padding: 16px 20px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   transition: all 0.2s ease;
+  min-width: 0;
 }
 
 .habit-card:hover {
@@ -3316,8 +3351,8 @@ body:has(#view-deep-focus.active) #main-workspace-header {
 
 body.surface-deep-focus-active .main-content,
 body:has(#view-deep-focus.active) .main-content {
-  padding: 24px;
-  overflow-y: hidden;
+  padding: 24px clamp(24px, 3vw, 48px);
+  overflow-y: auto;
 }
 
 #view-deep-focus.active {
@@ -3326,8 +3361,8 @@ body:has(#view-deep-focus.active) .main-content {
   height: 100%;
   max-height: calc(100dvh - 48px);
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
 .deep-focus-fullscreen-container {
@@ -6245,11 +6280,11 @@ body.theme-parchment-cream .side-nav .nav-item.active .nav-badge {
 #view-dashboard {
   display: none;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 26px;
+  padding-bottom: 32px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
 #view-dashboard.active {
@@ -6445,7 +6480,7 @@ body.theme-parchment-cream .btn-take-breather:hover {
 .dashboard-metrics-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
   width: 100%;
 }
 
@@ -6454,7 +6489,7 @@ body.theme-parchment-cream .btn-take-breather:hover {
   border: 1px solid var(--border-chalk);
   border-radius: 16px;
   padding: 18px 20px;
-  min-height: 112px;
+  min-height: 0;
   min-width: 0;
   margin-bottom: 0;
   box-shadow: var(--shadow-chalk);
@@ -6625,7 +6660,7 @@ body.theme-vintage-green .ring-bg {
 .dashboard-main-grid {
   display: grid;
   grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  gap: 20px;
+  gap: 24px;
   align-items: stretch;
   width: 100%;
 }
@@ -6638,7 +6673,7 @@ body.theme-vintage-green .ring-bg {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 320px;
+  min-height: 0;
   min-width: 0;
   box-shadow: var(--shadow-chalk);
   width: 100%;
@@ -6855,10 +6890,10 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 38px 20px;
+  padding: 28px 20px;
   gap: 8px;
   flex: 1;
-  min-height: 180px;
+  min-height: 0;
 }
 
 .dash-empty-seed {
@@ -7066,7 +7101,7 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 
 .dash-plant-card {
   width: 100%;
-  min-height: 190px;
+  min-height: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-chalk);
   border-radius: 14px;
@@ -7716,8 +7751,8 @@ body.theme-parchment-cream .carried-mini-indicator {
 .bucket-column {
   position: relative;
   overflow: hidden;
-  min-height: 150px;
-  padding: 20px 22px;
+  min-height: 0;
+  padding: 18px 16px;
 }
 
 /* --- 3. Habit Ledger: Clean Minimal Circular Progress Ring Summary Card --- */
