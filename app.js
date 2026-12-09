@@ -5,6 +5,22 @@
  * Technical Architect: Antigravity
  */
 
+function uiIcon(name, extraClass = '', id = '') {
+  const cls = extraClass ? `ui-icon ${extraClass}` : 'ui-icon';
+  const idAttr = id ? ` id="${id}"` : '';
+  return `<svg class="${cls}"${idAttr} aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+}
+
+function setUiIcon(el, name) {
+  if (!el) return;
+  const use = el.querySelector('use');
+  if (use) {
+    use.setAttribute('href', `#icon-${name}`);
+  } else {
+    el.innerHTML = `<use href="#icon-${name}"></use>`;
+  }
+}
+
 // ==========================================================================
 // ==========================================================================
 // 1. CHALK BOTANICAL SPECIES LIBRARY & SVG ARTWORK ENGINE
@@ -2646,10 +2662,10 @@ function navigateToSurface(surfaceId, linkedTaskId = null) {
       const titleDisplay = document.getElementById('focus-task-title-display');
       const badgeDisplay = document.getElementById('focus-task-badge');
       if (FocusTimer.currentTaskId && FocusTimer.currentTaskTitle) {
-        if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-bullseye"></i> Focusing on';
+        if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('target')} Focusing on`;
         if (titleDisplay) titleDisplay.innerText = FocusTimer.currentTaskTitle;
       } else {
-        if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-brain"></i> Mindful Session';
+        if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('focus')} Mindful Session`;
         if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
       }
     }
@@ -2758,7 +2774,7 @@ const BreatherController = {
     }
     if (prompt) prompt.innerText = 'Breathe in gently...';
     if (timerDisplay) timerDisplay.innerText = '60s';
-    if (pauseBtn) pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+    if (pauseBtn) pauseBtn.innerHTML = `${uiIcon('pause')} Pause`;
 
     this.startTimers();
   },
@@ -2778,10 +2794,10 @@ const BreatherController = {
     const prompt = document.getElementById('breather-prompt');
 
     if (this.isPaused) {
-      if (pauseBtn) pauseBtn.innerHTML = '<i class="fa-solid fa-play"></i> Resume';
+      if (pauseBtn) pauseBtn.innerHTML = `${uiIcon('play')} Resume`;
       if (prompt) prompt.innerText = 'Paused. Take your time...';
     } else {
-      if (pauseBtn) pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+      if (pauseBtn) pauseBtn.innerHTML = `${uiIcon('pause')} Pause`;
       if (prompt) prompt.innerText = this.phase === 'inhale' ? 'Breathe in gently...' : 'Breathe out gently...';
     }
   },
@@ -3014,11 +3030,11 @@ function renderDashboard() {
   if (bloomBadge) {
     if (currentFocus >= bloomFocusRequirement) {
       bloomBadge.className = 'metric-bloom-badge met';
-      bloomBadge.innerHTML = `<i class="fa-solid fa-check"></i> Bloom: 45m Met`;
+      bloomBadge.innerHTML = `${uiIcon('check')} Bloom: 45m Met`;
       bloomBadge.title = `Full Bloom 45-minute focus condition met (${currentFocus}m recorded)`;
     } else {
       bloomBadge.className = 'metric-bloom-badge';
-      bloomBadge.innerHTML = `<i class="fa-solid fa-seedling"></i> Bloom: 45m req (${currentFocus}/${bloomFocusRequirement}m)`;
+      bloomBadge.innerHTML = `${uiIcon('sprout')} Bloom: 45m req (${currentFocus}/${bloomFocusRequirement}m)`;
       bloomBadge.title = `${bloomFocusRequirement - currentFocus}m more focus needed today for Full Bloom`;
     }
   }
@@ -3049,23 +3065,23 @@ function renderDashboard() {
         const item = document.createElement('div');
         const isDone = task.status === 'COMPLETED';
         const priorityClass = task.priority === 'HIGH' ? 'priority-high' : (task.priority === 'MEDIUM' ? 'priority-medium' : 'priority-low');
-        const priorityDot = task.priority === 'HIGH' ? '🔴' : (task.priority === 'MEDIUM' ? '🟡' : '🟢');
+        const priorityDotClass = task.priority === 'HIGH' ? 'high' : (task.priority === 'MEDIUM' ? 'medium' : 'low');
 
         item.className = `dash-task-item ${priorityClass} ${isDone ? 'is-completed' : ''}`;
 
         const subtaskCount = task.subtasks ? task.subtasks.length : 0;
         const subtasksDone = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
-        const subtaskPill = subtaskCount > 0 ? `<span class="dash-task-pill chalk-font">(${subtasksDone}/${subtaskCount})</span>` : '';
-        const timePill = task.estTime ? `<span class="dash-task-pill"><i class="fa-regular fa-clock"></i> ${task.estTime}m</span>` : '';
+        const subtaskPill = subtaskCount > 0 ? `<span class="dash-task-pill">(${subtasksDone}/${subtaskCount})</span>` : '';
+        const timePill = task.estTime ? `<span class="dash-task-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
 
         item.innerHTML = `
           <div class="dash-task-check" title="Toggle completion">
             <span class="custom-chalk-checkbox ${isDone ? 'checked' : ''}">
-              ${isDone ? '<i class="fa-solid fa-check"></i>' : ''}
+              ${isDone ? uiIcon('check') : ''}
             </span>
           </div>
           <div class="dash-task-body">
-            <span class="dash-priority-dot">${priorityDot}</span>
+            <span class="dash-priority-dot"><span class="priority-dot ${priorityDotClass}" aria-hidden="true"></span></span>
             <span class="dash-task-text" title="${task.title}">${task.title}</span>
             ${subtaskPill}
             ${timePill}
@@ -3117,13 +3133,13 @@ function renderDashboard() {
   const animClass = (activeStageEvolutionDay === TODAY_DAY_NUM && activeStageEvolutionClass) ? activeStageEvolutionClass : '';
   if (stagePill) stagePill.innerText = stageNames[currentStage];
   if (flowerVisual) flowerVisual.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 120, TODAY_DAY_NUM, animClass, specimenName);
-  if (specimenTitle) specimenTitle.innerText = `🌸 ${specimenName}`;
+  if (specimenTitle) specimenTitle.innerText = specimenName;
   if (quoteEl) quoteEl.innerText = stageQuotes[currentStage];
 
   const bloomHintEl = document.getElementById('dash-bloom-hint');
   if (bloomHintEl) {
     if (currentStage === 4) {
-      bloomHintEl.innerHTML = `<span class="chalk-font" style="color:var(--chalk-amber); font-weight:700;">🌸 Your flower is in full bloom!</span>`;
+      bloomHintEl.innerHTML = `<span style="color:var(--chalk-amber); font-weight:600; display:inline-flex; align-items:center; gap:6px;">${uiIcon('sparkles')} Your flower is in full bloom!</span>`;
     } else {
       const tasksNeeded = Math.max(0, totalTasks - completedTasks);
       const focusNeeded = Math.max(0, 45 - currentFocus);
@@ -3189,7 +3205,7 @@ function renderDashboard() {
     if (collectedSpecies.length === 0) {
       collectionGrid.innerHTML = `
         <div class="dash-plants-empty-banner">
-          <div class="empty-banner-icon"><i class="fa-solid fa-seedling"></i></div>
+          <div class="empty-banner-icon">${uiIcon('sprout')}</div>
           <div class="empty-banner-content">
             <h5 class="empty-banner-title chalk-font">Your Herbarium Awaits</h5>
             <p class="empty-banner-sub">Complete all daily slate tasks and at least 45 minutes of Deep Focus today to bloom and harvest your first botanical specimen.</p>
@@ -3206,9 +3222,9 @@ function renderDashboard() {
           <div class="dash-plant-svg-wrap">
             ${ChalkBotanicals.getBotanicalSVG(4, 70, plant.day, '', plant.name)}
           </div>
-          <div class="dash-plant-name chalk-font">${plant.name}</div>
+          <div class="dash-plant-name">${plant.name}</div>
           <div class="dash-plant-meta">${plant.tasks} tasks • ${plant.focus}m focus</div>
-          <span class="dash-plant-badge chalk-font"><i class="fa-solid fa-seedling"></i> Bloomed</span>
+          <span class="dash-plant-badge">${uiIcon('sprout')} Bloomed</span>
         `;
         card.addEventListener('click', () => {
           const g = AppState.gardenData[plant.day] || { stage: 4, specimen: plant.name, tasks: plant.tasks, focus: plant.focus };
@@ -3393,13 +3409,13 @@ function renderSlateNextSuggestion(todayTasks) {
     titleEl.innerText = task.title;
     titleEl.title = task.title;
 
-    if (metaTimeEl) metaTimeEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${task.estTime || 30} min`;
+    if (metaTimeEl) metaTimeEl.innerHTML = `${uiIcon('clock')} ${task.estTime || 30} min`;
     const stepCount = task.subtasks && task.subtasks.length > 0 ? task.subtasks.length : 1;
     if (metaStepsEl) metaStepsEl.innerText = `${stepCount} step${stepCount !== 1 ? 's' : ''}`;
     if (metaPriorityEl) metaPriorityEl.innerText = `${task.priority.charAt(0) + task.priority.slice(1).toLowerCase()} priority`;
 
     if (focusBtn) {
-      focusBtn.innerHTML = `<i class="fa-solid fa-play"></i> Start Focusing`;
+      focusBtn.innerHTML = `${uiIcon('play')} Start Focusing`;
       focusBtn.onclick = () => openFocusSession(task.id);
     }
 
@@ -3412,23 +3428,23 @@ function renderSlateNextSuggestion(todayTasks) {
     }
   } else if (todayTasks.length > 0) {
     suggestionCard.style.display = 'flex';
-    titleEl.innerText = 'All planned tasks are complete today! 🌸';
-    if (metaTimeEl) metaTimeEl.innerHTML = `<i class="fa-solid fa-sparkles"></i> Full bloom rhythm`;
+    titleEl.innerText = 'All planned tasks are complete today!';
+    if (metaTimeEl) metaTimeEl.innerHTML = `${uiIcon('sparkles')} Full bloom rhythm`;
     if (metaStepsEl) metaStepsEl.innerText = `${todayTasks.length} tasks finished`;
     if (metaPriorityEl) metaPriorityEl.innerText = 'Peace of mind';
     if (focusBtn) {
-      focusBtn.innerHTML = `<i class="fa-solid fa-play"></i> Free Focus Session`;
+      focusBtn.innerHTML = `${uiIcon('play')} Free Focus Session`;
       focusBtn.onclick = () => openFocusSession(null);
     }
     if (cycleBtn) cycleBtn.style.display = 'none';
   } else {
     suggestionCard.style.display = 'flex';
     titleEl.innerText = 'Your slate is quiet and clear';
-    if (metaTimeEl) metaTimeEl.innerHTML = `<i class="fa-solid fa-seedling"></i> Ready for today`;
+    if (metaTimeEl) metaTimeEl.innerHTML = `${uiIcon('sprout')} Ready for today`;
     if (metaStepsEl) metaStepsEl.innerText = `0 tasks`;
     if (metaPriorityEl) metaPriorityEl.innerText = `Gentle pace`;
     if (focusBtn) {
-      focusBtn.innerHTML = `<i class="fa-solid fa-play"></i> Start Free Focus`;
+      focusBtn.innerHTML = `${uiIcon('play')} Start Free Focus`;
       focusBtn.onclick = () => openFocusSession(null);
     }
     if (cycleBtn) cycleBtn.style.display = 'none';
@@ -3493,10 +3509,10 @@ function createTaskCardElement(task) {
   card.className = `task-card ${isDone ? 'completed' : ''}`;
   card.id = `card-${task.id}`;
 
-  const priorityDot = task.priority === 'HIGH' ? '🔴' : (task.priority === 'MEDIUM' ? '🟡' : '🟢');
-  const carriedBadge = task.isCarriedOver ? `<span class="carried-mini-indicator chalk-font" title="Carried over from yesterday">↪ Carried</span>` : '';
-  const estPill = task.estTime ? `<span class="meta-pill"><i class="fa-regular fa-clock"></i> ${task.estTime}m</span>` : '';
-  const catPill = `<span class="meta-pill"><i class="fa-solid fa-tag"></i> ${task.category.toLowerCase()}</span>`;
+  const priorityDotClass = task.priority === 'HIGH' ? 'high' : (task.priority === 'MEDIUM' ? 'medium' : 'low');
+  const carriedBadge = task.isCarriedOver ? `<span class="carried-mini-indicator" title="Carried over from yesterday">↪ Carried</span>` : '';
+  const estPill = task.estTime ? `<span class="meta-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
+  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${task.category.toLowerCase()}</span>`;
   
   const subtasksCount = task.subtasks ? task.subtasks.length : 0;
   const subtasksCompleted = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
@@ -3506,10 +3522,10 @@ function createTaskCardElement(task) {
   if (task.isExpanded) {
     const itemsHTML = (task.subtasks || []).map(sub => `
       <div class="nested-subtask-item ${sub.completed ? 'completed' : ''}" data-task-id="${task.id}" data-sub-id="${sub.id}">
-        <span class="custom-chalk-checkbox nested-checkbox">${sub.completed ? '✓' : ''}</span>
+        <span class="custom-chalk-checkbox nested-checkbox">${sub.completed ? uiIcon('check') : ''}</span>
         <span class="subtask-text">${sub.title}</span>
         <button type="button" class="subtask-delete-btn" title="Delete micro-step" data-action="delete-subtask" data-task-id="${task.id}" data-sub-id="${sub.id}">
-          <i class="fa-solid fa-xmark"></i>
+          ${uiIcon('close')}
         </button>
       </div>
     `).join('');
@@ -3517,11 +3533,11 @@ function createTaskCardElement(task) {
     subtasksDrawerHTML = `
       <div class="subtasks-drawer-inline">
         <div class="subtasks-list-container">
-          ${itemsHTML || '<div class="subtasks-empty chalk-font">No micro-steps yet. Add one below:</div>'}
+          ${itemsHTML || '<div class="subtasks-empty">No micro-steps yet. Add one below:</div>'}
         </div>
         <div class="inline-subtask-add-row">
           <input type="text" class="chalk-input subtask-mini-input" placeholder="+ Add a micro-step..." data-task-id="${task.id}">
-          <button type="button" class="chalk-btn secondary-btn chalk-font subtask-add-btn" data-action="add-subtask" data-task-id="${task.id}">Add</button>
+          <button type="button" class="chalk-btn secondary-btn subtask-add-btn" data-action="add-subtask" data-task-id="${task.id}">Add</button>
         </div>
       </div>
     `;
@@ -3531,13 +3547,13 @@ function createTaskCardElement(task) {
     <div class="task-main-row">
       <!-- Checkbox -->
       <div class="task-checkbox-wrap" data-task-id="${task.id}" title="${isDone ? 'Mark uncompleted' : 'Mark completed'}">
-        <div class="custom-chalk-checkbox">${isDone ? '✓' : ''}</div>
+        <div class="custom-chalk-checkbox">${isDone ? uiIcon('check') : ''}</div>
       </div>
       
       <!-- Interactive Task Body -->
       <div class="task-body-interactive">
         <div class="task-title-line">
-          <span class="task-priority-dot" title="${task.priority} Priority">${priorityDot}</span>
+          <span class="task-priority-dot" title="${task.priority} Priority"><span class="priority-dot ${priorityDotClass}" aria-hidden="true"></span></span>
           <span class="task-title">${task.title}</span>
           ${carriedBadge}
         </div>
@@ -3551,23 +3567,23 @@ function createTaskCardElement(task) {
       <div class="task-actions">
         <span class="task-priority-badge priority-${(task.priority || 'medium').toLowerCase()}">${(task.priority || 'medium').charAt(0) + (task.priority || 'medium').slice(1).toLowerCase()}</span>
         <!-- Dedicated Steps Button (Collapsed by default, toggles drawer) -->
-        <button class="subtasks-toggle-btn chalk-font ${task.isExpanded ? 'expanded' : ''}" title="View & add micro-steps" data-subtasks-toggle="${task.id}">
-          <i class="fa-solid fa-list-check"></i> Steps ${subtasksCount > 0 ? `<span class="steps-count">(${subtasksCompleted}/${subtasksCount})</span>` : ''}
+        <button class="subtasks-toggle-btn ${task.isExpanded ? 'expanded' : ''}" title="View & add micro-steps" data-subtasks-toggle="${task.id}">
+          ${uiIcon('list-check')} Steps ${subtasksCount > 0 ? `<span class="steps-count">(${subtasksCompleted}/${subtasksCount})</span>` : ''}
         </button>
 
         <!-- Edit Button -->
         <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-task="${task.id}">
-          <i class="fa-solid fa-pen"></i>
+          ${uiIcon('pen')}
         </button>
 
         <!-- Focus Button -->
-        <button class="focus-task-btn chalk-font" title="Start Deep Focus with this task" data-focus-task="${task.id}">
-          <i class="fa-solid fa-brain"></i> Focus
+        <button class="focus-task-btn" title="Start Deep Focus with this task" data-focus-task="${task.id}">
+          ${uiIcon('focus')} Focus
         </button>
 
         <!-- Erase/Delete Button -->
         <button class="icon-action-btn delete-btn" title="Erase task from slate" data-task-id="${task.id}">
-          <i class="fa-solid fa-xmark"></i>
+          ${uiIcon('close')}
         </button>
       </div>
     </div>
@@ -3760,14 +3776,14 @@ function createUpcomingTaskCardElement(task) {
   card.className = `task-card upcoming-task-card ${isDone ? 'completed' : ''}`;
   card.id = `card-${task.id}`;
 
-  const priorityDot = task.priority === 'HIGH' ? '🔴' : (task.priority === 'MEDIUM' ? '🟡' : '🟢');
-  const estPill = task.estTime ? `<span class="meta-pill"><i class="fa-regular fa-clock"></i> ${task.estTime}m</span>` : '';
-  const catPill = `<span class="meta-pill"><i class="fa-solid fa-tag"></i> ${(task.category || 'academic').toLowerCase()}</span>`;
+  const priorityDotClass = task.priority === 'HIGH' ? 'high' : (task.priority === 'MEDIUM' ? 'medium' : 'low');
+  const estPill = task.estTime ? `<span class="meta-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
+  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${(task.category || 'academic').toLowerCase()}</span>`;
   
   const subtasksCount = task.subtasks ? task.subtasks.length : 0;
   const subtasksCompleted = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
   const subtasksPill = subtasksCount > 0
-    ? `<span class="meta-pill" title="${subtasksCompleted}/${subtasksCount} steps completed"><i class="fa-solid fa-list-check"></i> ${subtasksCompleted}/${subtasksCount} steps</span>`
+    ? `<span class="meta-pill" title="${subtasksCompleted}/${subtasksCount} steps completed">${uiIcon('list-check')} ${subtasksCompleted}/${subtasksCount} steps</span>`
     : '';
 
   const displayDateStr = formatShortDate(task.targetDate);
@@ -3777,13 +3793,13 @@ function createUpcomingTaskCardElement(task) {
       <!-- Interactive Task Body -->
       <div class="task-body-interactive">
         <div class="task-title-line">
-          <span class="task-priority-dot" title="${task.priority} Priority">${priorityDot}</span>
+          <span class="task-priority-dot" title="${task.priority} Priority"><span class="priority-dot ${priorityDotClass}" aria-hidden="true"></span></span>
           <span class="task-title">${task.title}</span>
         </div>
         <div class="task-meta-row">
           <!-- Quick Date Reschedule Pill (Opens native calendar on click) -->
           <label class="meta-pill date-picker-pill" title="Click to reschedule date">
-            <i class="fa-regular fa-calendar"></i>
+            ${uiIcon('calendar')}
             <span class="date-picker-label">${displayDateStr}</span>
             <input type="date" class="task-date-inline-input" value="${task.targetDate}" min="${TODAY_DATE}" data-task-id="${task.id}">
           </label>
@@ -3798,15 +3814,15 @@ function createUpcomingTaskCardElement(task) {
         <span class="task-priority-badge priority-${(task.priority || 'medium').toLowerCase()}">${(task.priority || 'medium').charAt(0) + (task.priority || 'medium').slice(1).toLowerCase()}</span>
         <!-- Edit Button -->
         <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-id="${task.id}">
-          <i class="fa-solid fa-pen"></i>
+          ${uiIcon('pen')}
         </button>
         <!-- Move to Today Button -->
-        <button type="button" class="chalk-btn secondary-btn chalk-font move-today-btn" title="Move to Today's Slate" data-move-id="${task.id}">
-          <i class="fa-solid fa-arrow-down-long"></i> Today
+        <button type="button" class="chalk-btn secondary-btn move-today-btn" title="Move to Today's Slate" data-move-id="${task.id}">
+          ${uiIcon('arrow-down')} Today
         </button>
         <!-- Delete Button -->
         <button type="button" class="icon-action-btn delete-btn" title="Erase from planning shelf" data-delete-id="${task.id}">
-          <i class="fa-solid fa-xmark"></i>
+          ${uiIcon('close')}
         </button>
       </div>
     </div>
@@ -4094,7 +4110,7 @@ function renderUpcomingTasks() {
   // Peaceful chalkboard empty states and compact collapse
   if (countTomorrow === 0) {
     if (colTomorrow) colTomorrow.classList.add('is-empty');
-    listTomorrow.innerHTML = '<div class="bucket-empty-state chalk-font">No tasks scheduled</div>';
+    listTomorrow.innerHTML = '<div class="bucket-empty-state">No tasks scheduled</div>';
   } else {
     if (colTomorrow) colTomorrow.classList.remove('is-empty');
   }
@@ -4102,7 +4118,7 @@ function renderUpcomingTasks() {
   if (hasRemainingThisWeekDays && colThisWeek) {
     if (countThisWeek === 0) {
       colThisWeek.classList.add('is-empty');
-      if (listThisWeek) listThisWeek.innerHTML = '<div class="bucket-empty-state chalk-font">No tasks scheduled</div>';
+      if (listThisWeek) listThisWeek.innerHTML = '<div class="bucket-empty-state">No tasks scheduled</div>';
     } else {
       colThisWeek.classList.remove('is-empty');
     }
@@ -4111,7 +4127,7 @@ function renderUpcomingTasks() {
   if (colNextWeek) {
     if (countNextWeek === 0) {
       colNextWeek.classList.add('is-empty');
-      if (listNextWeek) listNextWeek.innerHTML = '<div class="bucket-empty-state chalk-font">No tasks scheduled</div>';
+      if (listNextWeek) listNextWeek.innerHTML = '<div class="bucket-empty-state">No tasks scheduled</div>';
     } else {
       colNextWeek.classList.remove('is-empty');
     }
@@ -4119,7 +4135,7 @@ function renderUpcomingTasks() {
 
   if (countLater === 0) {
     if (colLater) colLater.classList.add('is-empty');
-    listLater.innerHTML = '<div class="bucket-empty-state chalk-font">No tasks scheduled</div>';
+    listLater.innerHTML = '<div class="bucket-empty-state">No tasks scheduled</div>';
   } else {
     if (colLater) colLater.classList.remove('is-empty');
   }
@@ -4383,10 +4399,10 @@ function renderProgressGarden() {
 
   if (statusPillEl) {
     if (GardenView.isCurrentMonth) {
-      statusPillEl.className = 'month-status-pill active-pill chalk-font';
+      statusPillEl.className = 'month-status-pill active-pill';
       statusPillEl.innerText = 'Active Month';
     } else {
-      statusPillEl.className = 'month-status-pill archived-pill chalk-font';
+      statusPillEl.className = 'month-status-pill archived-pill';
       statusPillEl.innerText = 'Archived Garden';
     }
   }
@@ -4467,7 +4483,7 @@ function renderProgressGarden() {
       const stageNamesShort = ['Seed', 'Sprout', 'Stem', 'Bud', 'Bloom'];
       const currentStage = dayData ? (dayData.stage ?? 0) : 0;
       const isBloom = currentStage === 4;
-      const stageTagText = isBloom ? '🌸 Bloom' : (isToday ? '★ Today' : (isFuture ? 'Seed' : (stageNamesShort[currentStage] || 'Seed')));
+      const stageTagText = isBloom ? 'Bloom' : (isToday ? 'Today' : (isFuture ? 'Seed' : (stageNamesShort[currentStage] || 'Seed')));
 
       const tile = document.createElement('div');
       tile.className = `calendar-day-tile ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future-tile' : ''} ${isBloom ? 'is-bloom' : ''}`;
@@ -4479,7 +4495,7 @@ function renderProgressGarden() {
           <span class="stage-tag stage-${currentStage} ${isToday ? 'today-tag' : ''} ${isFuture ? 'future-tag' : ''}">${stageTagText}</span>
         </div>
         <div class="tile-artwork-svg">${ChalkBotanicals.getBotanicalSVG(currentStage, 44, day, '', dayData.specimen)}</div>
-        <div class="tile-bottom chalk-font" title="${dayData.specimen}">${dayData.specimen}</div>
+        <div class="tile-bottom" title="${dayData.specimen}">${dayData.specimen}</div>
       `;
 
       tile.addEventListener('click', () => {
@@ -4533,7 +4549,7 @@ function openGardenDayModal(day, dayData, stageName = null) {
   const focusTimeEl = document.getElementById('modal-focus-time');
   const quoteEl = document.getElementById('modal-encouragement-quote');
 
-  if (speciesNameEl) speciesNameEl.innerText = `🌸 ${specimenName}`;
+  if (speciesNameEl) speciesNameEl.innerHTML = `${uiIcon('sprout')} ${specimenName}`;
   if (dateTitleEl) dateTitleEl.innerText = `${GardenView.monthName} ${day}, ${GardenView.year}`;
   if (flowerVisualEl) flowerVisualEl.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 150, day, '', specimenName);
   if (growthStageEl) growthStageEl.innerText = currentStageName;
@@ -4863,8 +4879,8 @@ function renderHabitConsistencyGraph() {
       <div class="habit-graph-empty-state">
         <h4 class="chalk-font habit-empty-title">Habit Consistency</h4>
         <p class="habit-empty-subtext">Small routines begin with one step. Create a habit below to chart your consistency.</p>
-        <button type="button" class="chalk-btn primary-btn chalk-font btn-plant-first-habit" id="btn-plant-first-habit-graph" style="margin-top: 6px; padding: 6px 14px; font-size: 13px;">
-          <i class="fa-solid fa-plus"></i> Create Habit
+        <button type="button" class="chalk-btn primary-btn btn-plant-first-habit" id="btn-plant-first-habit-graph" style="margin-top: 6px; padding: 0 18px; min-height: 40px; height: 40px; font-size: 14px;">
+          ${uiIcon('plus')} Create Habit
         </button>
       </div>
     `;
@@ -4948,7 +4964,7 @@ function renderHabitConsistencyGraph() {
     const y = padTop + graphH * (1 - p / 100);
     gridLinesSVG += `
       <line x1="${padLeft}" y1="${y}" x2="${svgWidth - padRight}" y2="${y}" stroke="var(--border-chalk)" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" />
-      <text x="${padLeft - 10}" y="${y + 4.5}" font-family="'Inter', sans-serif" font-size="12.5" fill="var(--text-muted)" text-anchor="end" opacity="0.95">${p}%</text>
+      <text x="${padLeft - 10}" y="${y + 4.5}" font-family="'Inter', sans-serif" font-size="13.5" fill="var(--text-muted)" text-anchor="end" opacity="0.95">${p}%</text>
     `;
   });
 
@@ -5003,7 +5019,7 @@ function renderHabitConsistencyGraph() {
       const labelFill = d.isToday ? 'var(--chalk-amber)' : (d.isFuture ? 'var(--text-muted)' : 'var(--text-primary)');
       const labelWeight = d.isToday ? '700' : '500';
       xLabelsSVG += `
-        <text x="${d.x}" y="${padTop + graphH + 22}" font-family="'Inter', sans-serif" font-size="${isWeekly ? 13 : 11.5}" fill="${labelFill}" font-weight="${labelWeight}" text-anchor="middle" opacity="${d.isFuture ? 0.45 : 0.9}">${d.label}</text>
+        <text x="${d.x}" y="${padTop + graphH + 22}" font-family="'Inter', sans-serif" font-size="${isWeekly ? 14 : 12.5}" fill="${labelFill}" font-weight="${labelWeight}" text-anchor="middle" opacity="${d.isFuture ? 0.5 : 0.92}">${d.label}</text>
       `;
     } else {
       // Small subtle tick mark
@@ -5383,11 +5399,11 @@ function renderHabitLedger() {
   if (habits.length === 0) {
     container.innerHTML = `
       <div class="habit-list-empty-state">
-        <span class="habit-empty-sprout">🌱</span>
+        <span class="habit-empty-sprout">${uiIcon('sprout')}</span>
         <p class="chalk-font habit-empty-msg">Small routines begin with one step</p>
         <span class="habit-empty-hint">Track daily hydration, reading, mindfulness or wellness routines.</span>
-        <button type="button" class="chalk-btn primary-btn chalk-font btn-plant-first-habit" id="btn-plant-first-habit-list">
-          <i class="fa-solid fa-plus"></i> Create Habit
+        <button type="button" class="chalk-btn primary-btn btn-plant-first-habit" id="btn-plant-first-habit-list">
+          ${uiIcon('plus')} Create Habit
         </button>
       </div>
     `;
@@ -5439,9 +5455,9 @@ function renderHabitLedger() {
       let statusBadge = '';
       if (isExceeded) {
         const exceededBy = formatHabitAmount(Math.round((current - target) * 100) / 100);
-        statusBadge = `<span class="habit-badge-exceeded chalk-font"><i class="fa-solid fa-star"></i> Exceeded (+${exceededBy}${unitSuffix})</span>`;
+        statusBadge = `<span class="habit-badge-exceeded">${uiIcon('star')} Exceeded (+${exceededBy}${unitSuffix})</span>`;
       } else if (isComplete) {
-        statusBadge = `<span class="habit-badge-exceeded chalk-font is-goal-met"><i class="fa-solid fa-check"></i> Goal Met</span>`;
+        statusBadge = `<span class="habit-badge-exceeded is-goal-met">${uiIcon('check')} Goal Met</span>`;
       }
 
       controlHTML = `
@@ -5450,13 +5466,13 @@ function renderHabitLedger() {
           <!-- Stepper Controls (Minus / Plus) with Clear Progress Display -->
           <div class="habit-stepper-wrap">
             <button type="button" class="habit-step-btn btn-habit-minus" data-habit-id="${h.id}" title="Decrease progress by ${formatHabitAmount(step)}${unitSuffix}" ${current <= 0 ? 'disabled' : ''}>
-              <i class="fa-solid fa-minus"></i>
+              ${uiIcon('minus')}
             </button>
-            <div class="habit-amount-display chalk-font">
+            <div class="habit-amount-display">
               <span class="amount-val">${formatHabitAmount(current)}</span><span class="amount-target"> / ${formatHabitAmount(target)}${unitSuffix}</span>
             </div>
             <button type="button" class="habit-step-btn btn-habit-plus" data-habit-id="${h.id}" title="Increase progress by ${formatHabitAmount(step)}${unitSuffix}">
-              <i class="fa-solid fa-plus"></i>
+              ${uiIcon('plus')}
             </button>
           </div>
         </div>
@@ -5477,9 +5493,9 @@ function renderHabitLedger() {
         <div class="habit-action-controls">
           <button type="button" class="habit-chalk-checkbox ${isChecked ? 'is-checked' : ''}" data-habit-id="${h.id}" title="${isChecked ? 'Undo check-in (Mark incomplete)' : 'Mark complete for today'}">
             <div class="chalk-check-box">
-              ${isChecked ? '<i class="fa-solid fa-check"></i>' : ''}
+              ${isChecked ? uiIcon('check') : ''}
             </div>
-            <span class="chalk-check-label chalk-font">${isChecked ? 'Completed' : 'Mark Done'}</span>
+            <span class="chalk-check-label">${isChecked ? 'Completed' : 'Mark Done'}</span>
           </button>
         </div>
       `;
@@ -5492,8 +5508,8 @@ function renderHabitLedger() {
           <div class="habit-text-wrap">
             <div class="habit-title-row">
               <span class="habit-name">${h.name}</span>
-              <button type="button" class="chalk-icon-btn btn-edit-habit" data-habit-id="${h.id}" title="Edit habit details" style="width:22px; height:22px; font-size:10px; opacity:0.75;">
-                <i class="fa-solid fa-pen"></i>
+              <button type="button" class="chalk-icon-btn btn-edit-habit" data-habit-id="${h.id}" title="Edit habit details" style="width:26px; height:26px; font-size:12px; opacity:0.78;">
+                ${uiIcon('pen')}
               </button>
             </div>
             <div class="habit-tally">
@@ -5692,14 +5708,14 @@ function openFocusSession(taskId = null) {
     const task = AppState.tasks.find(t => t.id === taskId);
     FocusTimer.currentTaskTitle = task ? task.title : 'Selected Task';
     FocusTimer.returnTaskId = taskId;
-    if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-bullseye"></i> Focusing on';
+    if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('target')} Focusing on`;
     if (titleDisplay) titleDisplay.innerText = FocusTimer.currentTaskTitle;
     if (returnBtnLabel) returnBtnLabel.innerText = 'Return to Slate';
     if (selectEl) selectEl.value = taskId;
   } else {
     FocusTimer.currentTaskTitle = 'Free Mindful Focus';
     FocusTimer.returnTaskId = null;
-    if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-brain"></i> Mindful Session';
+    if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('focus')} Mindful Session`;
     if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
     if (returnBtnLabel) returnBtnLabel.innerText = FocusTimer.returnSurface === 'dashboard' ? 'Return to Dashboard' : 'Return to Slate';
     if (selectEl) selectEl.value = '';
@@ -5735,7 +5751,7 @@ function endFocusSession() {
     const liveDot = document.getElementById('focus-live-indicator');
     if (toggleBtn) toggleBtn.classList.remove('running');
     if (actionText) actionText.innerText = 'Begin Session';
-    if (iconState) iconState.className = 'fa-solid fa-play';
+    setUiIcon(iconState, 'play');
     if (liveDot) liveDot.style.display = 'none';
   }
 
@@ -5761,8 +5777,8 @@ function endFocusSession() {
     document.body.classList.remove('focus-maximized');
     const maximizeIcon = document.getElementById('maximize-icon');
     const maximizeLabel = document.getElementById('maximize-label');
-    if (maximizeIcon) maximizeIcon.className = 'fa-solid fa-expand';
-    if (maximizeLabel) maximizeLabel.innerText = 'Maximize';
+    setUiIcon(maximizeIcon, 'expand');
+    if (maximizeLabel) maximizeLabel.innerText = 'Fullscreen';
   }
   document.body.classList.remove('focus-session-active');
 
@@ -5934,10 +5950,10 @@ function renderSidebarSummary() {
         return `
           <div class="sidebar-task-item ${isDone ? 'completed' : ''} ${isAnchored ? 'active-anchor' : ''}" data-task-id="${t.id}">
             <button class="sidebar-task-check" title="${isDone ? 'Mark active' : 'Complete task'}" type="button">
-              <i class="fa-${isDone ? 'solid fa-circle-check' : 'regular fa-circle'}"></i>
+              ${uiIcon(isDone ? 'circle-check' : 'circle')}
             </button>
             <button class="sidebar-task-play" title="Anchor focus to this task" type="button">
-              <i class="fa-solid fa-play"></i>
+              ${uiIcon('play')}
             </button>
             <span class="sidebar-task-name" title="${safeTitle}">${safeTitle}</span>
           </div>
@@ -6247,12 +6263,12 @@ function initDeepFocus() {
     maximizeBtn.addEventListener('click', () => {
       const isMax = document.body.classList.toggle('focus-maximized');
       if (isMax) {
-        if (maximizeIcon) maximizeIcon.className = 'fa-solid fa-compress';
+        setUiIcon(maximizeIcon, 'compress');
         if (maximizeLabel) maximizeLabel.innerText = 'Exit Focus';
-        showToast('Entering Distraction-Free Fullscreen Focus 🌿');
+        showToast('Entering Distraction-Free Fullscreen Focus');
       } else {
-        if (maximizeIcon) maximizeIcon.className = 'fa-solid fa-expand';
-        if (maximizeLabel) maximizeLabel.innerText = 'Maximize';
+        setUiIcon(maximizeIcon, 'expand');
+        if (maximizeLabel) maximizeLabel.innerText = 'Fullscreen';
         showToast('Exited Fullscreen Focus');
       }
     });
@@ -6289,14 +6305,14 @@ function initDeepFocus() {
         FocusTimer.currentTaskId = selectedId;
         FocusTimer.currentTaskTitle = task ? task.title : 'Selected Task';
         FocusTimer.returnTaskId = selectedId;
-        if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-bullseye"></i> Focusing on';
+        if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('target')} Focusing on`;
         if (titleDisplay) titleDisplay.innerText = FocusTimer.currentTaskTitle;
         showToast(`Anchored focus to "${FocusTimer.currentTaskTitle}"`);
       } else {
         FocusTimer.currentTaskId = null;
         FocusTimer.currentTaskTitle = 'Free Mindful Focus';
         FocusTimer.returnTaskId = null;
-        if (badgeDisplay) badgeDisplay.innerHTML = '<i class="fa-solid fa-brain"></i> Mindful Session';
+        if (badgeDisplay) badgeDisplay.innerHTML = `${uiIcon('focus')} Mindful Session`;
         if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
         showToast('Switched to Free Mindful Focus');
       }
@@ -6315,7 +6331,7 @@ function initDeepFocus() {
       FocusTimer.isRunning = false;
       if (toggleBtn) toggleBtn.classList.remove('running');
       if (actionText) actionText.innerText = 'Begin Session';
-      if (iconState) iconState.className = 'fa-solid fa-play';
+      setUiIcon(iconState, 'play');
       if (liveDot) liveDot.style.display = 'none';
     }
 
@@ -6495,9 +6511,7 @@ function initDeepFocus() {
   function setSidebarCollapsed(collapsed) {
     if (!sidebar) return;
     sidebar.classList.toggle('collapsed', collapsed);
-    if (sidebarChevron) {
-      sidebarChevron.className = collapsed ? 'fa-solid fa-chevron-left' : 'fa-solid fa-chevron-right';
-    }
+    setUiIcon(sidebarChevron, collapsed ? 'chevron-left' : 'chevron-right');
     if (headerSidebarBtn) {
       headerSidebarBtn.classList.toggle('active', !collapsed);
     }
@@ -6528,7 +6542,7 @@ function initDeepFocus() {
         FocusTimer.isRunning = false;
         toggleBtn.classList.remove('running');
         actionText.innerText = 'Resume';
-        iconState.className = 'fa-solid fa-play';
+        setUiIcon(iconState, 'play');
         if (liveDot) liveDot.style.display = 'none';
         if (statusLabel) statusLabel.innerText = 'Session paused';
         updateSessionActiveState();
@@ -6545,7 +6559,7 @@ function initDeepFocus() {
         FocusTimer.lastTickTimestamp = Date.now();
         toggleBtn.classList.add('running');
         actionText.innerText = 'Pause';
-        iconState.className = 'fa-solid fa-pause';
+        setUiIcon(iconState, 'pause');
         if (liveDot) liveDot.style.display = 'inline-block';
         if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Resting & recharging...' : 'Focus in progress';
         closeAllFocusPopovers();
@@ -6581,7 +6595,7 @@ function initDeepFocus() {
               FocusTimer.isRunning = false;
               toggleBtn.classList.remove('running');
               actionText.innerText = 'Begin Session';
-              iconState.className = 'fa-solid fa-play';
+              setUiIcon(iconState, 'play');
               if (liveDot) liveDot.style.display = 'none';
               if (statusLabel) statusLabel.innerText = 'Session complete!';
               document.body.classList.remove('focus-session-active');
@@ -6627,7 +6641,7 @@ function initDeepFocus() {
       FocusTimer.creditedMinutes = 0;
       if (toggleBtn) toggleBtn.classList.remove('running');
       if (actionText) actionText.innerText = 'Begin Session';
-      if (iconState) iconState.className = 'fa-solid fa-play';
+      setUiIcon(iconState, 'play');
       if (liveDot) liveDot.style.display = 'none';
       if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
       document.body.classList.remove('focus-session-active');
@@ -6658,9 +6672,7 @@ function initDeepFocus() {
 
   const updateSoundTabDisplay = (sName, sType) => {
     if (labelSound) labelSound.innerText = sName;
-    if (tabSoundIcon) {
-      tabSoundIcon.className = (sType === 'none') ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
-    }
+    setUiIcon(tabSoundIcon, sType === 'none' ? 'volume-mute' : 'volume-high');
   };
 
   soundPills.forEach(pill => {
@@ -6676,9 +6688,9 @@ function initDeepFocus() {
       if (soundType !== 'none') {
         prevSoundType = soundType;
         prevSoundName = soundName;
-        if (volumeIcon) volumeIcon.className = 'fa-solid fa-volume-low';
+        setUiIcon(volumeIcon, 'volume-low');
       } else {
-        if (volumeIcon) volumeIcon.className = 'fa-solid fa-volume-xmark';
+        setUiIcon(volumeIcon, 'volume-mute');
       }
 
       AudioEngine.playSoundscape(soundType);
@@ -6694,7 +6706,7 @@ function initDeepFocus() {
         soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === 'none'));
         if (currentSoundName) currentSoundName.innerText = 'Mute';
         updateSoundTabDisplay('Mute', 'none');
-        if (volumeIcon) volumeIcon.className = 'fa-solid fa-volume-xmark';
+        setUiIcon(volumeIcon, 'volume-mute');
         showToast('Ambient sound muted');
       } else {
         // Unmute: restore previous sound
@@ -6702,7 +6714,7 @@ function initDeepFocus() {
         soundPills.forEach(p => p.classList.toggle('active', p.dataset.sound === prevSoundType));
         if (currentSoundName) currentSoundName.innerText = prevSoundName;
         updateSoundTabDisplay(prevSoundName, prevSoundType);
-        if (volumeIcon) volumeIcon.className = 'fa-solid fa-volume-low';
+        setUiIcon(volumeIcon, 'volume-low');
         showToast(`Restored sound: ${prevSoundName}`);
       }
     });
@@ -6714,11 +6726,11 @@ function initDeepFocus() {
       AudioEngine.setVolume(val);
       if (volumeIcon) {
         if (val === 0) {
-          volumeIcon.className = 'fa-solid fa-volume-xmark';
+          setUiIcon(volumeIcon, 'volume-mute');
         } else if (val < 0.5) {
-          volumeIcon.className = 'fa-solid fa-volume-low';
+          setUiIcon(volumeIcon, 'volume-low');
         } else {
-          volumeIcon.className = 'fa-solid fa-volume-high';
+          setUiIcon(volumeIcon, 'volume-high');
         }
       }
     });

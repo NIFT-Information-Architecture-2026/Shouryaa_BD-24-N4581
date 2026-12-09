@@ -10,13 +10,179 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
   
-  <!-- FontAwesome for UI Glyphs -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
   <link rel="icon" type="image/svg+xml" href="assets/chalkflow_sprout_icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="theme-parchment-cream">
+
+  <!-- Unified Outlined Botanical & Study SVG Icon Sprite (1.75px stroke) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="icon-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+    <symbol id="icon-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+    </symbol>
+    <symbol id="icon-calendar-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-calendar-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4M8 2v4M3 10h18M19 16v6M16 19h6"/>
+    </symbol>
+    <symbol id="icon-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 20h10"/><path d="M10 20c5.5-2.5 8-6.4 8-13-4.5 0-8 2.5-8 7"/><path d="M10 20c-4.5-2-6-5-6-10 3.5 0 6 2 6 6"/>
+    </symbol>
+    <symbol id="icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 22h14M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+    </symbol>
+    <symbol id="icon-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>
+    </symbol>
+    <symbol id="icon-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="6 3 20 12 6 21 6 3"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
+    </symbol>
+    <symbol id="icon-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="icon-rotate-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+    </symbol>
+    <symbol id="icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+    </symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m15 18-6-6 6-6"/>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="icon-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="icon-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+    </symbol>
+    <symbol id="icon-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+    </symbol>
+    <symbol id="icon-herbarium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M12 7v5"/><path d="M9.5 9.5c1.5 0 2.5 1 2.5 2.5"/><path d="M14.5 8.5c-1.5 0-2.5 1-2.5 2.5"/>
+    </symbol>
+    <symbol id="icon-chart-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+    </symbol>
+    <symbol id="icon-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>
+    </symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>
+    </symbol>
+    <symbol id="icon-volume-high" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </symbol>
+    <symbol id="icon-volume-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+    </symbol>
+    <symbol id="icon-volume-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
+    </symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+    </symbol>
+    <symbol id="icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>
+    </symbol>
+    <symbol id="icon-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="icon-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+    </symbol>
+    <symbol id="icon-mug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>
+    </symbol>
+    <symbol id="icon-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>
+    </symbol>
+    <symbol id="icon-list-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/>
+    </symbol>
+    <symbol id="icon-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+    </symbol>
+    <symbol id="icon-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </symbol>
+    <symbol id="icon-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/>
+    </symbol>
+    <symbol id="icon-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+    </symbol>
+    <symbol id="icon-trees" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m10 10-3.5 6h7Z"/><path d="m10 6-3 5h6Z"/><path d="M10 16v4"/><path d="m17 12-3 5h6Z"/><path d="M17 17v3"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+    </symbol>
+    <symbol id="icon-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+    </symbol>
+  </svg>
 
   <!-- Outer Wooden Blackboard Frame Container -->
   <div class="blackboard-frame-wrapper" id="app-frame-wrapper">
@@ -40,35 +206,35 @@
 
         <nav class="nav-menu">
           <button class="nav-item active" data-surface="dashboard" title="Dashboard">
-            <span class="nav-icon"><i class="fa-solid fa-shapes"></i></span>
-            <span class="nav-label chalk-font">Dashboard</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg></span>
+            <span class="nav-label">Dashboard</span>
           </button>
 
           <button class="nav-item" data-surface="today-slate" title="Today's Tasks">
-            <span class="nav-icon"><i class="fa-solid fa-clipboard-check"></i></span>
-            <span class="nav-label chalk-font">Today's Tasks</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-tasks"></use></svg></span>
+            <span class="nav-label">Today's Tasks</span>
             <span class="nav-badge" id="today-pending-badge">0</span>
           </button>
 
           <button class="nav-item" data-surface="upcoming-tasks" title="Upcoming Tasks">
-            <span class="nav-icon"><i class="fa-regular fa-calendar-days"></i></span>
-            <span class="nav-label chalk-font">Upcoming</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg></span>
+            <span class="nav-label">Upcoming</span>
             <span class="nav-badge" id="upcoming-badge">0</span>
           </button>
 
           <button class="nav-item" data-surface="progress-garden" title="Progress Garden">
-            <span class="nav-icon"><i class="fa-solid fa-seedling"></i></span>
-            <span class="nav-label chalk-font">Progress Garden</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg></span>
+            <span class="nav-label">Progress Garden</span>
           </button>
 
           <button class="nav-item" data-surface="habit-ledger" title="Habit Ledger">
-            <span class="nav-icon"><i class="fa-solid fa-calendar-check"></i></span>
-            <span class="nav-label chalk-font">Habit Ledger</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg></span>
+            <span class="nav-label">Habit Ledger</span>
           </button>
 
           <button class="nav-item" data-surface="deep-focus" title="Deep Focus">
-            <span class="nav-icon"><i class="fa-solid fa-hourglass-half"></i></span>
-            <span class="nav-label chalk-font">Deep Focus</span>
+            <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-hourglass"></use></svg></span>
+            <span class="nav-label">Deep Focus</span>
             <span class="nav-indicator-live" id="focus-live-indicator" style="display:none;"></span>
           </button>
         </nav>
@@ -77,19 +243,19 @@
         <div class="side-nav-footer">
           <!-- User Profile Strip (Click to change name) -->
           <div class="user-profile-strip" id="user-profile-strip" title="Click to customize your name">
-            <div class="user-avatar-circle chalk-font" id="user-avatar-initial">S</div>
+            <div class="user-avatar-circle" id="user-avatar-initial">S</div>
             <div class="user-profile-info">
-              <span class="user-profile-name chalk-font" id="nav-user-name">Shouryaa</span>
-              <span class="user-profile-role">Student Profile</span>
+              <span class="user-profile-name" id="nav-user-name">Shouryaa</span>
+              <span class="user-profile-role">Study Profile</span>
             </div>
             <button type="button" class="user-name-quick-edit-btn" id="btn-side-edit-name" title="Change user name" aria-label="Change user name">
-              <i class="fa-solid fa-pen"></i>
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
             </button>
           </div>
 
           <!-- Theme Surface Switcher -->
           <div class="surface-switcher-panel">
-            <span class="section-micro-label chalk-font"><i class="fa-solid fa-palette"></i> Board Surface</span>
+            <span class="section-micro-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-palette"></use></svg> Board Surface</span>
             <div class="theme-options-group">
               <button class="theme-btn" data-theme="theme-dark-slate" title="Black Board">
                 <span class="theme-swatch dark-slate-swatch"></span>
@@ -127,7 +293,7 @@
                 <!-- Botanical SVG rendered by JS -->
               </div>
               <div class="top-growth-text">
-                <span class="top-growth-stage chalk-font" id="top-growth-stage">Resting Seed</span>
+                <span class="top-growth-stage" id="top-growth-stage">Resting Seed</span>
                 <span class="top-growth-meta" id="top-growth-meta">0 tasks • 0m focus</span>
               </div>
             </div>
@@ -139,41 +305,40 @@
         <!-- =============================================================== -->
         <section class="surface-view active" id="view-dashboard">
           
-          <!-- Greeting Header Banner (Visual Reference: Your day, at your pace + Floral Graphic + Inline Breather) -->
+          <!-- Greeting Header Banner -->
           <div class="dashboard-greeting-banner">
             <div class="greeting-header-row">
               <div class="greeting-text-block">
-                
                 <h2 class="greeting-title chalk-font">
-                  Your day, at your pace. <span class="greeting-leaf">🌿</span>
+                  Your day, at your pace. <svg class="ui-icon greeting-leaf" aria-hidden="true"><use href="#icon-leaf"></use></svg>
                   <span class="user-greeting-pill" title="Click to personalize name">
                     <span class="editable-user-name" id="display-user-name">Shouryaa</span>
                     <button type="button" class="btn-edit-user-name" id="btn-edit-user-name" title="Change your name" aria-label="Change user name">
-                      <i class="fa-solid fa-pen-to-square"></i>
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
                     </button>
                   </span>
                 </h2>
                 <div class="greeting-supportive-row">
                   <p class="greeting-supportive-msg" id="dash-supportive-quote">"One thing at a time. The rest can wait."</p>
                   <button type="button" class="btn-cycle-quote" id="btn-cycle-quote" title="Read another gentle reflection" aria-label="Read another reflection">
-                    <i class="fa-solid fa-rotate"></i>
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate"></use></svg>
                   </button>
                 </div>
               </div>
-            </div>
 
-            <!-- Inline Breather Reset Card from Visual Reference -->
-            <div class="dash-breather-banner chalk-card">
-              <div class="breather-banner-left">
-                <div class="breather-wind-badge"><i class="fa-solid fa-wind"></i></div>
-                <div class="breather-banner-text">
-                  <h4 class="chalk-font">Feeling overwhelmed?</h4>
-                  <p>Take a gentle one-minute reset.</p>
+              <!-- Compact Inline Breather Reset Strip -->
+              <div class="dash-breather-banner">
+                <div class="breather-banner-left">
+                  <div class="breather-wind-badge"><svg class="ui-icon" aria-hidden="true"><use href="#icon-wind"></use></svg></div>
+                  <div class="breather-banner-text">
+                    <h4 class="chalk-font">Feeling overwhelmed?</h4>
+                    <p>One-minute calm reset</p>
+                  </div>
                 </div>
+                <button type="button" class="dash-breather-pill-btn" id="btn-open-breather" title="Take a gentle 60-second breathing pause">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Breathe
+                </button>
               </div>
-              <button type="button" class="dash-breather-pill-btn chalk-font" id="btn-open-breather" title="Take a gentle 60-second breathing pause">
-                <i class="fa-solid fa-play"></i> Breathe
-              </button>
             </div>
           </div>
 
@@ -189,12 +354,12 @@
                     <circle class="ring-bar ring-tasks-bar" id="ring-tasks-circle" cx="42" cy="42" r="34" />
                   </svg>
                   <div class="ring-center-text">
-                    <span class="ring-percentage chalk-font" id="ring-tasks-percent">0%</span>
+                    <span class="ring-percentage" id="ring-tasks-percent">0%</span>
                   </div>
                 </div>
                 <div class="metric-info">
                   <span class="metric-micro-tag">TASKS DONE</span>
-                  <h4 class="metric-title chalk-font" id="dash-tasks-ratio">0 / 0 Tasks</h4>
+                  <h4 class="metric-title" id="dash-tasks-ratio">0 / 0 Tasks</h4>
                   <p class="metric-caption" id="dash-tasks-sub">Loading tasks...</p>
                 </div>
               </div>
@@ -209,12 +374,12 @@
                     <circle class="ring-bar ring-habits-bar" id="ring-habits-circle" cx="42" cy="42" r="34" />
                   </svg>
                   <div class="ring-center-text">
-                    <span class="ring-percentage chalk-font" id="ring-habits-percent">0%</span>
+                    <span class="ring-percentage" id="ring-habits-percent">0%</span>
                   </div>
                 </div>
                 <div class="metric-info">
                   <span class="metric-micro-tag">HABIT RHYTHMS</span>
-                  <h4 class="metric-title chalk-font" id="dash-habits-ratio">0 / 0 Habits</h4>
+                  <h4 class="metric-title" id="dash-habits-ratio">0 / 0 Habits</h4>
                   <p class="metric-caption" id="dash-habits-sub">Daily water & routines</p>
                 </div>
               </div>
@@ -229,39 +394,41 @@
                     <circle class="ring-bar ring-focus-bar" id="ring-focus-circle" cx="42" cy="42" r="34" />
                   </svg>
                   <div class="ring-center-text">
-                    <span class="ring-percentage chalk-font" id="ring-focus-percent">0%</span>
+                    <span class="ring-percentage" id="ring-focus-percent">0%</span>
                   </div>
                 </div>
                 <div class="metric-info">
                   <div class="metric-focus-header">
                     <span class="metric-micro-tag">DEEP FOCUS</span>
                     <span class="metric-bloom-badge" id="dash-focus-bloom-badge" title="45 minutes of Deep Focus required for flower Full Bloom">
-                      <i class="fa-solid fa-seedling"></i> Bloom: 45m req
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Bloom: 45m req
                     </span>
                   </div>
-                  <h4 class="metric-title chalk-font" id="dash-focus-ratio">0 / 60m</h4>
-                  <p class="metric-caption" id="dash-focus-sub">Daily target: 60m (45m for bloom)</p>
-                  <button type="button" class="dash-free-focus-btn chalk-font" id="btn-dash-free-focus" title="Start mindful focus session">
-                    <i class="fa-solid fa-play"></i> Start Focus
-                  </button>
+                  <h4 class="metric-title" id="dash-focus-ratio">0 / 60m</h4>
+                  <div class="metric-focus-bottom">
+                    <p class="metric-caption" id="dash-focus-sub">Daily target: 60m (45m for bloom)</p>
+                    <button type="button" class="dash-free-focus-btn" id="btn-dash-free-focus" title="Start mindful focus session">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Focus
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
           </div>
 
-          <!-- MIDDLE ROW: The 2 Big Boxes from the mockup -->
+          <!-- MIDDLE ROW: The 2 Main Panels -->
           <div class="dashboard-main-grid">
             
             <!-- Big Box 1: Today's Tasks All Together -->
             <div class="dash-big-box chalk-card" id="dash-tasks-box">
               <div class="dash-box-header">
                 <div class="dash-box-title-wrap">
-                  <h3 class="dash-box-title chalk-font"><i class="fa-solid fa-clipboard-check"></i> Today's Tasks</h3>
+                  <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-tasks"></use></svg> Today's Tasks</h3>
                   <span class="dash-box-badge" id="dash-today-count-badge">0 tasks</span>
                 </div>
-                <button class="chalk-btn secondary-btn chalk-font dash-nav-link" data-goto="today-slate">
-                  Manage Slate <i class="fa-solid fa-arrow-right"></i>
+                <button class="chalk-btn secondary-btn dash-nav-link" data-goto="today-slate">
+                  Manage Slate <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
                 </button>
               </div>
 
@@ -269,23 +436,17 @@
               <div class="dash-tasks-stream" id="dash-tasks-stream">
                 <!-- Dynamically rendered with priority dots & interactive checkboxes -->
               </div>
-
-              <div class="dash-box-footer">
-                <button type="button" class="dash-view-all-link chalk-font dash-nav-link" data-goto="today-slate">
-                  View All <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
             </div>
 
             <!-- Big Box 2: Daily Growth Progress -->
             <div class="dash-big-box chalk-card" id="dash-growth-box">
               <div class="dash-box-header">
                 <div class="dash-box-title-wrap">
-                  <h3 class="dash-box-title chalk-font"><i class="fa-solid fa-seedling"></i> Today's Botanical Progress</h3>
-                  <span class="dash-box-stage-pill chalk-font" id="dash-growth-stage-pill">Resting Seed</span>
+                  <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Today's Botanical Progress</h3>
+                  <span class="dash-box-stage-pill" id="dash-growth-stage-pill">Resting Seed</span>
                 </div>
-                <button class="chalk-btn secondary-btn chalk-font dash-nav-link" data-goto="progress-garden">
-                  Full Garden <i class="fa-solid fa-arrow-right"></i>
+                <button class="chalk-btn secondary-btn dash-nav-link" data-goto="progress-garden">
+                  Full Garden <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
                 </button>
               </div>
 
@@ -295,20 +456,20 @@
                 </div>
                 <div class="dash-growth-details">
                   <div class="dash-species-title-row">
-                    <h4 class="dash-species-title chalk-font" id="dash-today-specimen-name" title="Click to rename today's flower">🌸 Autumn Botanical</h4>
+                    <h4 class="dash-species-title chalk-font" id="dash-today-specimen-name" title="Click to rename today's flower">Autumn Botanical</h4>
                     <button type="button" class="chalk-icon-btn" id="btn-rename-today-flower" title="Rename today's flower" aria-label="Rename today's flower">
-                      <i class="fa-solid fa-pen"></i>
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
                     </button>
                   </div>
                   <div class="dash-rename-today-box" id="dash-rename-today-box" style="display:none;">
-                    <input type="text" id="input-dash-rename-flower" class="chalk-input" placeholder="Flower name..." maxlength="30" style="padding:4px 8px; font-size:12px; max-width:180px;">
-                    <button type="button" id="btn-save-dash-flower-name" class="chalk-btn primary-btn chalk-font" style="padding:4px 10px; font-size:11px;">Save</button>
-                    <button type="button" id="btn-cancel-dash-flower-name" class="chalk-btn secondary-btn chalk-font" style="padding:4px 8px; font-size:11px;">Cancel</button>
+                    <input type="text" id="input-dash-rename-flower" class="chalk-input" placeholder="Flower name..." maxlength="30" style="padding:4px 10px; font-size:14px; max-width:200px;">
+                    <button type="button" id="btn-save-dash-flower-name" class="chalk-btn primary-btn" style="padding:0 14px; min-height:36px; height:36px; font-size:14px;">Save</button>
+                    <button type="button" id="btn-cancel-dash-flower-name" class="chalk-btn secondary-btn" style="padding:0 12px; min-height:36px; height:36px; font-size:14px;">Cancel</button>
                   </div>
                   <p class="dash-growth-quote" id="dash-growth-quote">"Steady momentum rooted in patience. Every sprout strengthens your daily rhythm."</p>
                   
                   <div class="dash-bloom-hint-wrap" id="dash-bloom-hint-wrap">
-                    <span class="dash-bloom-hint chalk-font" id="dash-bloom-hint">🌱 2 tasks and 20 minutes of focus to bloom.</span>
+                    <span class="dash-bloom-hint" id="dash-bloom-hint">2 tasks and 20 minutes of focus to bloom.</span>
                   </div>
 
                   <div class="dash-stages-stepper" id="dash-stages-stepper">
@@ -324,14 +485,14 @@
 
           </div>
 
-          <!-- BOTTOM ROW: Big Box 3: Collected Botanicals & Species Showcase (Horizontal Ribbon) -->
+          <!-- BOTTOM ROW: Collected Botanicals & Species Showcase -->
           <div class="dash-collection-box chalk-card" id="dash-collection-box">
             <div class="dash-box-header">
               <div class="dash-box-title-wrap">
-                <h3 class="dash-box-title chalk-font"><i class="fa-solid fa-book-bookmark"></i> Collected Botanicals (<span id="dash-collected-count-badge">0</span>)</h3>
+                <h3 class="dash-box-title chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-herbarium"></use></svg> Collected Botanicals (<span id="dash-collected-count-badge">0</span>)</h3>
               </div>
-              <button type="button" class="chalk-btn secondary-btn chalk-font dash-nav-link" data-goto="progress-garden">
-                View Collection <i class="fa-solid fa-arrow-right"></i>
+              <button type="button" class="chalk-btn secondary-btn dash-nav-link" data-goto="progress-garden">
+                View Collection <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
               </button>
             </div>
             <p class="dash-collection-desc">Full Bloom botanical specimens earned through mindful consistency this month.</p>
@@ -350,28 +511,27 @@
           
 
 
-          <!-- PROMINENT NEXT-TASK SUGGESTION CARD (VISUAL REFERENCE) -->
+          <!-- COMPACT NEXT-TASK SUGGESTION BAR -->
           <div class="slate-next-suggestion-card chalk-card" id="slate-next-suggestion-card">
             <div class="suggestion-card-left">
-              <div class="suggestion-sparkle-tag chalk-font"><i class="fa-solid fa-wand-magic-sparkles"></i> Ready when you are ✨</div>
-              <h3 class="suggestion-task-title chalk-font" id="suggestion-task-title">No tasks on today's slate</h3>
+              <div class="suggestion-sparkle-tag"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Ready when you are</div>
+              <h3 class="suggestion-task-title" id="suggestion-task-title">No tasks on today's slate</h3>
               <div class="suggestion-meta-row" id="suggestion-meta-row">
-                <span class="suggestion-meta-pill" id="suggestion-meta-time"><i class="fa-regular fa-clock"></i> 30m</span>
+                <span class="suggestion-meta-pill" id="suggestion-meta-time"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg> 30m</span>
                 <span class="suggestion-meta-dot">•</span>
                 <span class="suggestion-meta-pill" id="suggestion-meta-steps">1 step</span>
                 <span class="suggestion-meta-dot">•</span>
                 <span class="suggestion-meta-pill" id="suggestion-meta-priority">Medium priority</span>
               </div>
-              <div class="suggestion-actions-row">
-                <button type="button" class="chalk-btn primary-btn chalk-font btn-suggestion-focus" id="btn-suggestion-focus">
-                  <i class="fa-solid fa-play"></i> Start Focusing
-                </button>
-                <button type="button" class="chalk-btn secondary-btn chalk-font btn-suggestion-cycle" id="btn-suggestion-cycle" title="Choose another task for focus">
-                  Choose Another
-                </button>
-              </div>
             </div>
-
+            <div class="suggestion-actions-row">
+              <button type="button" class="chalk-btn primary-btn btn-suggestion-focus" id="btn-suggestion-focus">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Start Focusing
+              </button>
+              <button type="button" class="chalk-btn secondary-btn btn-suggestion-cycle" id="btn-suggestion-cycle" title="Choose another task for focus">
+                Choose Another
+              </button>
+            </div>
           </div>
 
           <div class="slate-tasks-section-header">
@@ -379,8 +539,8 @@
               <h3 class="chalk-font slate-tasks-heading">Your Tasks (<span id="slate-total-count">0</span>)</h3>
             </div>
             <div class="slate-tasks-actions">
-              <button type="button" class="chalk-btn secondary-btn chalk-font btn-toggle-add-form" id="btn-toggle-add-form">
-                <i class="fa-solid fa-plus"></i> <span id="add-form-toggle-label">Add Task</span>
+              <button type="button" class="chalk-btn secondary-btn btn-toggle-add-form" id="btn-toggle-add-form">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> <span id="add-form-toggle-label">Add Task</span>
               </button>
             </div>
           </div>
@@ -389,46 +549,46 @@
           <div class="chalk-card quick-add-card" id="slate-quick-add-card">
             <form id="today-add-form" class="quick-add-form">
               <div class="input-row-main">
-                <span class="chalk-prefix-glyph chalk-font">✍️</span>
+                <span class="chalk-prefix-glyph"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg></span>
                 <input type="text" id="task-title-input" class="chalk-input" placeholder="Write a task for today's slate..." required autocomplete="off">
-                <button type="submit" class="chalk-btn primary-btn chalk-font">
-                  <i class="fa-solid fa-plus"></i> Pin to Slate
+                <button type="submit" class="chalk-btn primary-btn">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Pin to Slate
                 </button>
               </div>
 
               <div class="input-controls-row">
                 <!-- Priority Selector (Discrete Dots) -->
                 <div class="control-group">
-                  <label class="control-label chalk-font">Priority:</label>
+                  <label class="control-label">Priority:</label>
                   <div class="priority-pills">
-                    <label class="priority-pill red-pill" title="High Priority (🔴 Auto-floats to top)">
+                    <label class="priority-pill red-pill" title="High Priority (Auto-floats to top)">
                       <input type="radio" name="task-priority" value="HIGH" checked>
-                      <span class="dot-glyph red-dot">🔴</span>
+                      <span class="priority-dot high" aria-hidden="true"></span>
                     </label>
-                    <label class="priority-pill amber-pill" title="Medium Priority (🟡 Middle priority)">
+                    <label class="priority-pill amber-pill" title="Medium Priority">
                       <input type="radio" name="task-priority" value="MEDIUM">
-                      <span class="dot-glyph amber-dot">🟡</span>
+                      <span class="priority-dot medium" aria-hidden="true"></span>
                     </label>
-                    <label class="priority-pill mint-pill" title="Low Priority (🟢 Bottom priority)">
+                    <label class="priority-pill mint-pill" title="Low Priority">
                       <input type="radio" name="task-priority" value="LOW">
-                      <span class="dot-glyph mint-dot">🟢</span>
+                      <span class="priority-dot low" aria-hidden="true"></span>
                     </label>
                   </div>
                 </div>
 
                 <!-- Category Selector -->
                 <div class="control-group">
-                  <label class="control-label chalk-font">Category:</label>
+                  <label class="control-label">Category:</label>
                   <select id="task-category-select" class="chalk-select">
-                    <option value="ACADEMIC">📚 Academic / Studio</option>
-                    <option value="CREATIVE">🎨 Creative / Personal</option>
-                    <option value="WELLNESS">🌿 Wellness / Life</option>
+                    <option value="ACADEMIC">Academic / Studio</option>
+                    <option value="CREATIVE">Creative / Personal</option>
+                    <option value="WELLNESS">Wellness / Life</option>
                   </select>
                 </div>
 
                 <!-- Estimated Time -->
                 <div class="control-group">
-                  <label class="control-label chalk-font">Est. Time:</label>
+                  <label class="control-label">Est. Time:</label>
                   <select id="task-est-time" class="chalk-select">
                     <option value="15">15 mins</option>
                     <option value="30" selected>30 mins</option>
@@ -451,11 +611,11 @@
 
           <!-- Bottom Felt Eraser Action -->
           <div class="slate-footer-bar">
-            <button id="btn-erase-completed" class="felt-eraser-btn chalk-font" title="Wipe completed tasks with felt eraser">
-              <span class="eraser-icon">🧹</span> Erase Completed Tasks
+            <button id="btn-erase-completed" class="felt-eraser-btn" title="Wipe completed tasks with felt eraser">
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-eraser"></use></svg> Erase Completed Tasks
             </button>
-            <button id="btn-undo-erase" class="undo-eraser-btn chalk-font" style="display:none;" title="Restore recently erased tasks">
-              <i class="fa-solid fa-rotate-left"></i> Undo Erase (<span id="undo-erase-count">0</span>)
+            <button id="btn-undo-erase" class="undo-eraser-btn" style="display:none;" title="Restore recently erased tasks">
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg> Undo Erase (<span id="undo-erase-count">0</span>)
             </button>
           </div>
 
@@ -472,41 +632,41 @@
           <div class="chalk-card quick-add-card">
             <form id="upcoming-add-form" class="quick-add-form">
               <div class="input-row-main">
-                <span class="chalk-prefix-glyph chalk-font">🗓️</span>
+                <span class="chalk-prefix-glyph"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg></span>
                 <input type="text" id="upcoming-title-input" class="chalk-input" placeholder="Plan a task for a future date..." required>
                 <input type="date" id="upcoming-date-input" class="chalk-date-picker" required>
-                <button type="submit" class="chalk-btn primary-btn chalk-font">
-                  <i class="fa-regular fa-calendar-plus"></i> Schedule Ahead
+                <button type="submit" class="chalk-btn primary-btn">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-plus"></use></svg> Schedule Ahead
                 </button>
               </div>
               <div class="input-controls-row">
                 <div class="control-group">
-                  <label class="control-label chalk-font">Priority:</label>
+                  <label class="control-label">Priority:</label>
                   <div class="priority-pills">
                     <label class="priority-pill red-pill" title="High Priority">
                       <input type="radio" name="upcoming-priority" value="HIGH">
-                      <span class="dot-glyph red-dot">🔴</span>
+                      <span class="priority-dot high" aria-hidden="true"></span>
                     </label>
                     <label class="priority-pill amber-pill" title="Medium Priority">
                       <input type="radio" name="upcoming-priority" value="MEDIUM" checked>
-                      <span class="dot-glyph amber-dot">🟡</span>
+                      <span class="priority-dot medium" aria-hidden="true"></span>
                     </label>
                     <label class="priority-pill mint-pill" title="Low Priority">
                       <input type="radio" name="upcoming-priority" value="LOW">
-                      <span class="dot-glyph mint-dot">🟢</span>
+                      <span class="priority-dot low" aria-hidden="true"></span>
                     </label>
                   </div>
                 </div>
                 <div class="control-group">
-                  <label class="control-label chalk-font">Category:</label>
+                  <label class="control-label">Category:</label>
                   <select id="upcoming-category-select" class="chalk-select">
-                    <option value="ACADEMIC">📚 Academic / Studio</option>
-                    <option value="CREATIVE">🎨 Creative / Personal</option>
-                    <option value="WELLNESS">🌿 Wellness / Life</option>
+                    <option value="ACADEMIC">Academic / Studio</option>
+                    <option value="CREATIVE">Creative / Personal</option>
+                    <option value="WELLNESS">Wellness / Life</option>
                   </select>
                 </div>
                 <div class="control-group">
-                  <label class="control-label chalk-font" for="upcoming-est-time">Est. Time:</label>
+                  <label class="control-label" for="upcoming-est-time">Est. Time:</label>
                   <input type="number" id="upcoming-est-time" class="chalk-input upcoming-est-time-input" value="45" min="5" step="5" aria-label="Estimated time in minutes">
                 </div>
               </div>
@@ -515,7 +675,7 @@
 
           <!-- Single Unified Compact Empty State (when 0 upcoming tasks exist) -->
           <div class="upcoming-unified-empty-state chalk-card" id="upcoming-unified-empty-state" style="display: none;">
-            <div class="empty-state-icon"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="empty-state-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg></div>
             <div class="empty-state-text">
               <h4 class="chalk-font">All clear ahead</h4>
               <p>No upcoming tasks scheduled. When you have future tasks, schedule them above to keep your days calm and organized.</p>
@@ -594,47 +754,47 @@
             <div class="meadow-header">
               <div class="meadow-title-block">
                 <div class="meadow-month-selector">
-                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-prev-month" title="Previous Month">
-                    <i class="fa-solid fa-chevron-left"></i>
+                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-prev-month" title="Previous Month" aria-label="Previous Month">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
                   </button>
                   <h3 class="meadow-heading chalk-font" id="current-month-heading">November 2026 — Botanical Wildflower Meadow</h3>
-                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-next-month" title="Next Month">
-                    <i class="fa-solid fa-chevron-right"></i>
+                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-next-month" title="Next Month" aria-label="Next Month">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
                   </button>
-                  <span class="month-status-pill chalk-font" id="garden-month-status-pill">Active Month</span>
+                  <span class="month-status-pill" id="garden-month-status-pill">Active Month</span>
                 </div>
                 <p class="meadow-subtext">Every day's effort blooms a unique multi-layered botanical specimen into your shared landscape.</p>
               </div>
               <div class="meadow-controls-group">
                 <div class="meadow-nav-buttons" title="Navigate monthly landscape">
-                  <button type="button" class="chalk-icon-btn meadow-scroll-btn" id="btn-meadow-scroll-left" title="Scroll earlier in the month">
-                    <i class="fa-solid fa-chevron-left"></i>
+                  <button type="button" class="chalk-icon-btn meadow-scroll-btn" id="btn-meadow-scroll-left" title="Scroll earlier in the month" aria-label="Scroll earlier">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
                   </button>
-                  <button type="button" class="chalk-btn secondary-btn chalk-font meadow-today-btn" id="btn-meadow-center-today" title="Jump to Today's plot in the landscape">
-                    ★ Today
+                  <button type="button" class="chalk-btn secondary-btn meadow-today-btn" id="btn-meadow-center-today" title="Jump to Today's plot in the landscape">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-star"></use></svg> Today
                   </button>
-                  <button type="button" class="chalk-icon-btn meadow-scroll-btn" id="btn-meadow-scroll-right" title="Scroll later in the month">
-                    <i class="fa-solid fa-chevron-right"></i>
+                  <button type="button" class="chalk-icon-btn meadow-scroll-btn" id="btn-meadow-scroll-right" title="Scroll later in the month" aria-label="Scroll later">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
                   </button>
                 </div>
                 <div class="meadow-stats-pill">
                   <div class="stat-item">
-                    <span class="stat-val chalk-font" id="meadow-bloom-count">0/30</span>
+                    <span class="stat-val" id="meadow-bloom-count">0/30</span>
                     <span class="stat-lbl">Blooms</span>
                   </div>
                   <div class="stat-divider"></div>
                   <div class="stat-item">
-                    <span class="stat-val chalk-font" id="meadow-total-focus">0h 0m</span>
+                    <span class="stat-val" id="meadow-total-focus">0h 0m</span>
                     <span class="stat-lbl">Focus Logged</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Rich Panoramic Botanical Garden Landscape Container (Image 1 Style) -->
+            <!-- Rich Panoramic Botanical Garden Landscape Container -->
             <div class="meadow-scenery-container" id="meadow-scenery-wrap">
               <div class="meadow-scroll-hint-bar">
-                <span class="hint-text chalk-font"><i class="fa-solid fa-arrow-left" style="font-size:10px; margin-right:4px;"></i> Scroll, drag or use arrows to explore all 30 days of the month <i class="fa-solid fa-arrow-right" style="font-size:10px; margin-left:4px;"></i></span>
+                <span class="hint-text"><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Scroll, drag or use arrows to explore the month <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span>
               </div>
               <div class="meadow-panorama-viewport" id="meadow-panorama-viewport">
                 <!-- Chalk Vector SVG Meadow Landscape rendered by ChalkMeadowPanorama -->
@@ -645,7 +805,7 @@
           <!-- BOTTOM TIER: 31-Day Interactive Botanical Calendar Grid -->
           <div class="calendar-grid-wrapper chalk-card">
             <div class="calendar-header-row">
-              <h4 class="chalk-font"><i class="fa-solid fa-calendar-check"></i> Monthly Illustrated Nature Journal</h4>
+              <h4 class="chalk-font"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg> Monthly Illustrated Nature Journal</h4>
               <span class="calendar-hint">Click any day tile to inspect tasks, focus time, and botanical notes.</span>
             </div>
 
@@ -665,10 +825,9 @@
           
           <div class="habit-ledger-layout">
             
-            <!-- TOP: Monthly Habit Consistency Overview Card (Clean Minimal Circular Progress Ring) -->
+            <!-- TOP: Monthly Habit Consistency Overview Card -->
             <div class="habit-overview-card chalk-card">
               <div class="habit-rhythm-layout">
-                <!-- Left: Minimal Circular Progress Ring + Habit Stats Beside It -->
                 <div class="habit-rhythm-left">
                   <div class="rhythm-ring-wrapper">
                     <svg class="rhythm-ring-svg" width="68" height="68" viewBox="0 0 68 68">
@@ -676,7 +835,7 @@
                       <circle class="rhythm-ring-bar" id="ring-rhythm-circle" cx="34" cy="34" r="28" />
                     </svg>
                     <div class="rhythm-ring-center">
-                      <span class="rhythm-ring-percentage chalk-font" id="rhythm-percentage">0%</span>
+                      <span class="rhythm-ring-percentage" id="rhythm-percentage">0%</span>
                     </div>
                   </div>
 
@@ -686,10 +845,9 @@
                   </div>
                 </div>
 
-                <!-- Right: + New Habit Button -->
                 <div class="habit-rhythm-actions">
-                  <button class="chalk-btn secondary-btn chalk-font btn-header-new-habit" id="btn-add-habit-modal">
-                    <i class="fa-solid fa-plus"></i> New Habit
+                  <button class="chalk-btn secondary-btn btn-header-new-habit" id="btn-add-habit-modal">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> New Habit
                   </button>
                 </div>
               </div>
@@ -700,13 +858,13 @@
               <div class="habit-graph-header">
                 <div class="habit-graph-header-left">
                   <h4 class="chalk-font habit-graph-title">
-                    <i class="fa-solid fa-chart-line" style="color:var(--chalk-mint);"></i> Habit Consistency
+                    <svg class="ui-icon" style="color:var(--chalk-mint);" aria-hidden="true"><use href="#icon-chart-line"></use></svg> Habit Consistency
                   </h4>
                   <span class="habit-graph-subtext" id="habit-graph-subtext">Daily completion percentage of scheduled habits</span>
                 </div>
                 <div class="habit-graph-toggle-group" role="group" aria-label="Graph time range">
-                  <button type="button" class="graph-toggle-btn active chalk-font" id="btn-graph-weekly" data-range="weekly">Weekly</button>
-                  <button type="button" class="graph-toggle-btn chalk-font" id="btn-graph-monthly" data-range="monthly">Monthly</button>
+                  <button type="button" class="graph-toggle-btn active" id="btn-graph-weekly" data-range="weekly">Weekly</button>
+                  <button type="button" class="graph-toggle-btn" id="btn-graph-monthly" data-range="monthly">Monthly</button>
                 </div>
               </div>
 
@@ -715,14 +873,14 @@
                 <!-- Populated with interactive SVG line graph by JS -->
               </div>
 
-              <!-- Interactive Inspection Detail Badge (Shows on hover/click) -->
+              <!-- Interactive Inspection Detail Bar -->
               <div class="habit-graph-inspection-bar" id="habit-graph-inspection">
                 <div class="inspection-pill-content">
-                  <span class="inspection-date chalk-font" id="graph-inspect-date">Today</span>
+                  <span class="inspection-date" id="graph-inspect-date">Today</span>
                   <span class="inspection-separator">•</span>
                   <span class="inspection-habits" id="graph-inspect-habits">2 of 4 habits completed</span>
                   <span class="inspection-separator">•</span>
-                  <span class="inspection-badge chalk-font" id="graph-inspect-pct">50% consistency</span>
+                  <span class="inspection-badge" id="graph-inspect-pct">50% consistency</span>
                 </div>
                 <span class="inspection-hint">Hover or click any data point to inspect that day</span>
               </div>
@@ -818,8 +976,8 @@
                   <span class="brand-sub-mini">MINDFUL PRODUCTIVITY</span>
                 </div>
               </div>
-              <button class="chalk-btn secondary-btn chalk-font return-focus-btn" id="btn-focus-return" title="Leave or end session and return" style="display: none;">
-                <i class="fa-solid fa-arrow-left"></i> <span id="btn-focus-return-label">Return to Tasks</span>
+              <button class="chalk-btn secondary-btn return-focus-btn" id="btn-focus-return" title="Leave or end session and return" style="display: none;">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> <span id="btn-focus-return-label">Return to Tasks</span>
               </button>
 
               <!-- Center/Left: Deep Focus Heading -->
@@ -829,11 +987,11 @@
 
               <!-- Right: Summary & Fullscreen Buttons -->
               <div class="focus-top-actions">
-                <button class="chalk-btn secondary-btn chalk-font toggle-sidebar-header-btn" id="btn-header-toggle-sidebar" title="Toggle Today's Summary & Records">
-                  <i class="fa-solid fa-chart-simple"></i> <span>Summary</span>
+                <button class="chalk-btn secondary-btn toggle-sidebar-header-btn" id="btn-header-toggle-sidebar" title="Toggle Today's Summary & Records">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-chart-bar"></use></svg> <span>Summary</span>
                 </button>
-                <button class="chalk-btn secondary-btn chalk-font maximize-focus-btn" id="btn-focus-maximize" title="Toggle Fullscreen Focus Mode">
-                  <i class="fa-solid fa-expand" id="maximize-icon"></i> <span id="maximize-label">Fullscreen</span>
+                <button class="chalk-btn secondary-btn maximize-focus-btn" id="btn-focus-maximize" title="Toggle Fullscreen Focus Mode">
+                  <svg class="ui-icon" id="maximize-icon" aria-hidden="true"><use href="#icon-expand"></use></svg> <span id="maximize-label">Fullscreen</span>
                 </button>
               </div>
             </div>
@@ -846,11 +1004,10 @@
                 <!-- 1. Currently Selected Task Neatly Positioned Above Timer -->
                 <div class="focus-task-headline-wrap" id="focus-task-headline-wrap">
                   <div class="focus-task-pill-selector" title="Choose task anchor for this focus session">
-                    <i class="fa-solid fa-bullseye focus-task-icon"></i>
-                    <select id="focus-linked-task-select" class="focus-task-select chalk-font" aria-label="Task Anchor">
+                    <svg class="ui-icon focus-task-icon" aria-hidden="true"><use href="#icon-target"></use></svg>
+                    <select id="focus-linked-task-select" class="focus-task-select" aria-label="Task Anchor">
                       <option value="">Free Mindful Focus</option>
                     </select>
-                    <i class="fa-solid fa-chevron-down focus-select-chevron"></i>
                   </div>
                   <h2 class="focus-task-title-text chalk-font" id="focus-task-title-display" style="display: none;">Free Mindful Focus</h2>
                   <p class="focus-calming-whisper chalk-font" id="focus-calming-whisper" style="display: none;">Just this moment.</p>
@@ -868,7 +1025,7 @@
                       <div class="clock-time-content">
                         <div class="time-readout" id="timer-display">25:00</div>
                         <div class="time-label-wrap">
-                          <span class="time-label chalk-font" id="timer-status-label">Ready to focus</span>
+                          <span class="time-label" id="timer-status-label">Ready to focus</span>
                         </div>
                       </div>
 
@@ -890,7 +1047,7 @@
                         </div>
                         <div class="celebration-content">
                           <h3 class="celebration-title chalk-font">Well done!</h3>
-                          <p class="celebration-subtitle chalk-font">One step closer to your goals.</p>
+                          <p class="celebration-subtitle">One step closer to your goals.</p>
                         </div>
                       </div>
                     </div>
@@ -899,36 +1056,36 @@
 
                 <!-- 3. Primary Action Buttons (Begin Focus directly below timer) -->
                 <div class="focus-primary-controls-wrap" id="focus-primary-controls-wrap">
-                  <button class="chalk-btn timer-btn play-btn chalk-font" id="btn-timer-toggle">
-                    <i class="fa-solid fa-play" id="timer-icon-state"></i> <span id="timer-action-text">Begin Focus</span>
+                  <button class="chalk-btn timer-btn play-btn" id="btn-timer-toggle">
+                    <svg class="ui-icon" id="timer-icon-state" aria-hidden="true"><use href="#icon-play"></use></svg> <span id="timer-action-text">Begin Focus</span>
                   </button>
-                  <button class="chalk-btn timer-btn end-btn chalk-font" id="btn-timer-end" title="End session and record completed focus minutes">
-                    <i class="fa-solid fa-flag"></i> End Session
+                  <button class="chalk-btn timer-btn end-btn" id="btn-timer-end" title="End session and record completed focus minutes">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-flag"></use></svg> End Session
                   </button>
                 </div>
 
-                <!-- 4. Compact Horizontal Control Row (Focus To-Do Style) -->
+                <!-- 4. Compact Horizontal Control Row -->
                 <div class="focus-secondary-control-bar" id="focus-secondary-control-bar">
                   
                   <!-- Tab A: Duration Control & Compact Popover -->
                   <div class="focus-control-tab-item" id="tab-item-duration">
-                    <button type="button" class="focus-control-tab chalk-font" id="tab-btn-duration" aria-expanded="false" aria-controls="popover-duration" title="Adjust Duration">
-                      <i class="fa-regular fa-clock"></i>
+                    <button type="button" class="focus-control-tab" id="tab-btn-duration" aria-expanded="false" aria-controls="popover-duration" title="Adjust Duration">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
                       <span id="label-current-duration">25 min</span>
-                      <i class="fa-solid fa-chevron-up tab-chevron"></i>
+                      <svg class="ui-icon tab-chevron" aria-hidden="true"><use href="#icon-chevron-up"></use></svg>
                     </button>
                     
                     <div class="focus-popover-panel chalk-card" id="popover-duration" style="display: none;">
                       <div class="popover-header">
-                        <span class="popover-title chalk-font"><i class="fa-regular fa-clock"></i> Duration</span>
+                        <span class="popover-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg> Duration</span>
                         <button type="button" class="popover-close-btn" data-close="duration" aria-label="Close duration panel">&times;</button>
                       </div>
                       <div class="timer-duration-wrap" id="timer-duration-wrap">
                         <div class="duration-segmented-control" role="group" aria-label="Timer Duration Presets">
-                          <button type="button" class="duration-pill-btn active chalk-font" data-minutes="25">25 min</button>
-                          <button type="button" class="duration-pill-btn chalk-font" data-minutes="45">45 min</button>
-                          <button type="button" class="duration-pill-btn chalk-font" data-minutes="60">60 min</button>
-                          <button type="button" class="duration-pill-btn chalk-font" id="btn-duration-custom">Custom</button>
+                          <button type="button" class="duration-pill-btn active" data-minutes="25">25 min</button>
+                          <button type="button" class="duration-pill-btn" data-minutes="45">45 min</button>
+                          <button type="button" class="duration-pill-btn" data-minutes="60">60 min</button>
+                          <button type="button" class="duration-pill-btn" id="btn-duration-custom">Custom</button>
                         </div>
                         
                         <div class="custom-duration-inline-input-wrap" id="custom-duration-input-wrap" style="display: none;">
@@ -940,8 +1097,8 @@
                             <button type="button" class="chalk-btn secondary-btn duration-step-btn" id="btn-time-plus-5" title="+5 minutes">+5m</button>
                           </div>
                           <div class="custom-duration-actions-row">
-                            <button type="button" class="chalk-btn primary-btn custom-duration-set-btn chalk-font" id="btn-set-custom-duration">Apply</button>
-                            <button type="button" class="chalk-btn secondary-btn custom-duration-cancel-btn chalk-font" id="btn-cancel-custom-duration">Cancel</button>
+                            <button type="button" class="chalk-btn primary-btn custom-duration-set-btn" id="btn-set-custom-duration">Apply</button>
+                            <button type="button" class="chalk-btn secondary-btn custom-duration-cancel-btn" id="btn-cancel-custom-duration">Cancel</button>
                           </div>
                         </div>
                       </div>
@@ -950,71 +1107,71 @@
 
                   <!-- Tab B: Ambient Soundscape Control & Compact Popover -->
                   <div class="focus-control-tab-item" id="tab-item-sound">
-                    <button type="button" class="focus-control-tab chalk-font" id="tab-btn-sound" aria-expanded="false" aria-controls="popover-sound" title="Ambient Soundscape">
-                      <i class="fa-solid fa-volume-high" id="tab-sound-icon"></i>
+                    <button type="button" class="focus-control-tab" id="tab-btn-sound" aria-expanded="false" aria-controls="popover-sound" title="Ambient Soundscape">
+                      <svg class="ui-icon" id="tab-sound-icon" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
                       <span id="label-current-sound">Steady Rain</span>
-                      <i class="fa-solid fa-chevron-up tab-chevron"></i>
+                      <svg class="ui-icon tab-chevron" aria-hidden="true"><use href="#icon-chevron-up"></use></svg>
                     </button>
                     
                     <div class="focus-popover-panel chalk-card" id="popover-sound" style="display: none;">
                       <div class="popover-header">
-                        <span class="popover-title chalk-font"><i class="fa-solid fa-volume-high"></i> Soundscape</span>
-                        <span class="active-sound-pill chalk-font" id="current-sound-name">Steady Rain</span>
+                        <span class="popover-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-volume-high"></use></svg> Soundscape</span>
+                        <span class="active-sound-pill" id="current-sound-name">Steady Rain</span>
                         <button type="button" class="popover-close-btn" data-close="sound" aria-label="Close sound panel">&times;</button>
                       </div>
                       <div class="soundscapes-horizontal-row" id="soundscapes-row">
                         <button class="sound-pill active" data-sound="rain">
-                          <span class="s-icon">🌧️</span> <span class="s-name chalk-font">Steady Rain</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-rain"></use></svg> <span class="s-name">Steady Rain</span>
                         </button>
                         <button class="sound-pill" data-sound="campfire">
-                          <span class="s-icon">🔥</span> <span class="s-name chalk-font">Campfire</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-flame"></use></svg> <span class="s-name">Campfire</span>
                         </button>
                         <button class="sound-pill" data-sound="forest">
-                          <span class="s-icon">🌲</span> <span class="s-name chalk-font">Forest Wind</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-trees"></use></svg> <span class="s-name">Forest Wind</span>
                         </button>
                         <button class="sound-pill" data-sound="library">
-                          <span class="s-icon">📚</span> <span class="s-name chalk-font">Quiet Library</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-book"></use></svg> <span class="s-name">Quiet Library</span>
                         </button>
                         <button class="sound-pill" data-sound="brown-noise">
-                          <span class="s-icon">🌊</span> <span class="s-name chalk-font">Brown Noise</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-waves"></use></svg> <span class="s-name">Brown Noise</span>
                         </button>
                         <button class="sound-pill" data-sound="none">
-                          <span class="s-icon">🔇</span> <span class="s-name chalk-font">Mute</span>
+                          <svg class="ui-icon s-icon" aria-hidden="true"><use href="#icon-volume-mute"></use></svg> <span class="s-name">Mute</span>
                         </button>
                       </div>
                       <div class="pref-volume-row">
                         <button class="sound-quick-mute-btn" id="btn-sound-quick-mute" type="button" title="Mute/Unmute sound">
-                          <i class="fa-solid fa-volume-low" id="sound-volume-icon"></i>
+                          <svg class="ui-icon" id="sound-volume-icon" aria-hidden="true"><use href="#icon-volume-low"></use></svg>
                         </button>
                         <input type="range" id="sound-volume" min="0" max="1" step="0.05" value="0.5" class="chalk-slider" aria-label="Ambient volume">
-                        <i class="fa-solid fa-volume-high" style="color:var(--text-muted); font-size:12px;"></i>
+                        <svg class="ui-icon" style="color:var(--text-muted); font-size:14px;" aria-hidden="true"><use href="#icon-volume-high"></use></svg>
                       </div>
                     </div>
                   </div>
 
                   <!-- Tab C: Session Settings Control & Compact Popover -->
                   <div class="focus-control-tab-item" id="tab-item-settings">
-                    <button type="button" class="focus-control-tab chalk-font" id="tab-btn-settings" aria-expanded="false" aria-controls="popover-settings" title="Session Settings">
-                      <i class="fa-solid fa-sliders"></i>
+                    <button type="button" class="focus-control-tab" id="tab-btn-settings" aria-expanded="false" aria-controls="popover-settings" title="Session Settings">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
                       <span>Settings</span>
-                      <i class="fa-solid fa-chevron-up tab-chevron"></i>
+                      <svg class="ui-icon tab-chevron" aria-hidden="true"><use href="#icon-chevron-up"></use></svg>
                     </button>
                     
                     <div class="focus-popover-panel chalk-card" id="popover-settings" style="display: none;">
                       <div class="popover-header">
-                        <span class="popover-title chalk-font"><i class="fa-solid fa-sliders"></i> Session Settings</span>
+                        <span class="popover-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg> Session Settings</span>
                         <button type="button" class="popover-close-btn" data-close="settings" aria-label="Close settings panel">&times;</button>
                       </div>
                       <div class="popover-settings-body">
                         <!-- Mode Selector: Deep Focus vs Gentle Rest -->
                         <div class="settings-group">
-                          <label class="pref-section-label chalk-font">Session Mode</label>
+                          <label class="pref-section-label">Session Mode</label>
                           <div class="focus-mode-toggle pref-mode-toggle">
-                            <button class="mode-pill active chalk-font" id="mode-btn-focus" data-mode="FOCUS" title="Deep Focus Session">
-                              <i class="fa-solid fa-brain"></i> Deep Focus
+                            <button class="mode-pill active" id="mode-btn-focus" data-mode="FOCUS" title="Deep Focus Session">
+                              <svg class="ui-icon" aria-hidden="true"><use href="#icon-focus"></use></svg> Deep Focus
                             </button>
-                            <button class="mode-pill chalk-font" id="mode-btn-rest" data-mode="REST" title="Gentle 5-Minute Recharge">
-                              <i class="fa-solid fa-mug-hot"></i> Gentle Rest (5m)
+                            <button class="mode-pill" id="mode-btn-rest" data-mode="REST" title="Gentle 5-Minute Recharge">
+                              <svg class="ui-icon" aria-hidden="true"><use href="#icon-mug"></use></svg> Gentle Rest (5m)
                             </button>
                           </div>
                           <p class="pref-note-text">Gentle Rest gives a quick 5-minute break without counting toward daily garden bloom.</p>
@@ -1022,9 +1179,9 @@
                         
                         <!-- Reset Controls inside Settings -->
                         <div class="settings-group settings-reset-group">
-                          <label class="pref-section-label chalk-font">Session Controls</label>
-                          <button class="chalk-btn secondary-btn chalk-font reset-action-btn" id="btn-timer-reset" title="Reset Session Timer">
-                            <i class="fa-solid fa-rotate-left"></i> Reset Timer
+                          <label class="pref-section-label">Session Controls</label>
+                          <button class="chalk-btn secondary-btn reset-action-btn" id="btn-timer-reset" title="Reset Session Timer">
+                            <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg> Reset Timer
                           </button>
                         </div>
                       </div>
@@ -1039,14 +1196,14 @@
               <aside class="focus-right-sidebar collapsed" id="focus-right-sidebar" aria-label="Today's Focus Summary">
                 <!-- Collapsible Toggle Tab on Sidebar Left Edge -->
                 <button class="focus-sidebar-toggle-tab" id="btn-toggle-focus-sidebar" type="button" title="Toggle Today's Summary & Records">
-                  <i class="fa-solid fa-chevron-left" id="sidebar-tab-chevron"></i>
+                  <svg class="ui-icon" id="sidebar-tab-chevron" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
                 </button>
 
                 <div class="sidebar-cards-scroll">
                   <!-- Card 1: Focus Time Today -->
                   <div class="sidebar-focus-card">
                     <div class="card-title-row">
-                      <i class="fa-regular fa-clock"></i>
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
                       <span class="card-title">Focus Time Today</span>
                     </div>
                     <div class="card-metric-value">
@@ -1058,7 +1215,7 @@
                   <!-- Card 2: Today's Tasks -->
                   <div class="sidebar-focus-card">
                     <div class="card-title-row">
-                      <i class="fa-regular fa-square-check"></i>
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-tasks"></use></svg>
                       <span class="card-title">Today's Slate</span>
                     </div>
                     <div class="sidebar-tasks-list" id="sidebar-tasks-list">
@@ -1069,7 +1226,7 @@
                   <!-- Card 3: Today's Focus Records (Mini Bar Chart) -->
                   <div class="sidebar-focus-card">
                     <div class="card-title-row">
-                      <i class="fa-solid fa-chart-simple"></i>
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-chart-bar"></use></svg>
                       <span class="card-title">Today's Focus Records</span>
                     </div>
                     <div class="sidebar-chart-container" id="sidebar-chart-container">
@@ -1107,9 +1264,9 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <div class="modal-species-row">
-            <span class="modal-species-pill chalk-font" id="modal-species-name" title="Click to rename this flower">🌸 Chrysanthemum</span>
+            <span class="modal-species-pill" id="modal-species-name" title="Click to rename this flower">Chrysanthemum</span>
             <button type="button" class="chalk-icon-btn btn-rename-specimen" id="btn-rename-specimen" title="Rename this flower" aria-label="Rename this flower">
-              <i class="fa-solid fa-pen"></i>
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
             </button>
           </div>
           <h3 class="chalk-font" id="modal-date-title">October 15, 2026</h3>
@@ -1120,11 +1277,11 @@
       <div class="modal-body">
         <!-- Inline Flower Rename Bar -->
         <div class="specimen-rename-box" id="modal-rename-box" style="display:none;">
-          <label class="chalk-font rename-box-label"><i class="fa-solid fa-seedling"></i> Give this flower a custom name:</label>
+          <label class="rename-box-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sprout"></use></svg> Give this flower a custom name:</label>
           <div class="rename-box-input-row">
             <input type="text" id="input-rename-flower" class="chalk-input" placeholder="Enter custom flower name..." maxlength="30" style="flex:1;">
-            <button type="button" id="btn-save-flower-name" class="chalk-btn primary-btn chalk-font" style="padding:6px 12px; font-size:12px;">Save</button>
-            <button type="button" id="btn-cancel-flower-name" class="chalk-btn secondary-btn chalk-font" style="padding:6px 10px; font-size:12px;">Cancel</button>
+            <button type="button" id="btn-save-flower-name" class="chalk-btn primary-btn">Save</button>
+            <button type="button" id="btn-cancel-flower-name" class="chalk-btn secondary-btn">Cancel</button>
           </div>
         </div>
 
@@ -1135,31 +1292,31 @@
         <div class="inspection-stats-grid">
           <div class="insp-stat">
             <span class="insp-lbl">Growth Stage</span>
-            <span class="insp-val chalk-font" id="modal-growth-stage">Full Bloom</span>
+            <span class="insp-val" id="modal-growth-stage">Full Bloom</span>
           </div>
           <div class="insp-stat">
             <span class="insp-lbl">Tasks Done</span>
-            <span class="insp-val chalk-font" id="modal-tasks-ratio">5 / 5 tasks</span>
+            <span class="insp-val" id="modal-tasks-ratio">5 / 5 tasks</span>
           </div>
           <div class="insp-stat">
             <span class="insp-lbl">Habits Kept</span>
-            <span class="insp-val chalk-font" id="modal-habits-ratio">4 / 4 habits</span>
+            <span class="insp-val" id="modal-habits-ratio">4 / 4 habits</span>
           </div>
           <div class="insp-stat">
             <span class="insp-lbl">Focus Logged</span>
-            <span class="insp-val chalk-font" id="modal-focus-time">1h 45m</span>
+            <span class="insp-val" id="modal-focus-time">1h 45m</span>
           </div>
         </div>
 
         <div class="inspection-quote-box">
-          <i class="fa-solid fa-quote-left"></i>
-          <p class="chalk-font" id="modal-encouragement-quote">"A day of deep dedication. Your flora stands in full bloom."</p>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-quote"></use></svg>
+          <p id="modal-encouragement-quote">"A day of deep dedication. Your flora stands in full bloom."</p>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button class="chalk-btn primary-btn chalk-font" id="btn-modal-dismiss">
-          <i class="fa-solid fa-check"></i> Close & Keep Growing
+        <button class="chalk-btn primary-btn" id="btn-modal-dismiss">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Close & Keep Growing
         </button>
       </div>
     </div>
@@ -1175,26 +1332,26 @@
       <form id="new-habit-form">
         <div class="modal-body">
           <div class="form-group">
-            <label class="chalk-font">Habit Name:</label>
+            <label for="new-habit-name">Habit Name</label>
             <input type="text" id="new-habit-name" class="chalk-input" placeholder="e.g. 30 Mins Sketchbook Drill..." required>
           </div>
           <div class="form-group">
-            <label class="chalk-font">Habit Type:</label>
+            <label for="new-habit-type">Habit Type</label>
             <select id="new-habit-type" class="chalk-select">
               <option value="COUNTER">Counter / Progress (e.g. Litres, Mins, Pages)</option>
               <option value="CHECK">Simple Daily Checkmark</option>
             </select>
           </div>
           <div class="form-group" id="habit-target-group">
-            <label class="chalk-font">Daily Target Amount:</label>
+            <label for="new-habit-target">Daily Target Amount</label>
             <input type="number" id="new-habit-target" class="chalk-input" value="4" min="1" max="100">
           </div>
           <div class="form-group" id="habit-unit-group">
-            <label class="chalk-font">Unit of Measurement (e.g. L, mins, pages):</label>
+            <label for="new-habit-unit">Unit of Measurement (e.g. L, mins, pages)</label>
             <input type="text" id="new-habit-unit" class="chalk-input" placeholder="e.g. L, mins, pages...">
           </div>
           <div class="form-group">
-            <label class="chalk-font">Icon Symbol:</label>
+            <label for="new-habit-icon">Icon Symbol</label>
             <select id="new-habit-icon" class="chalk-select">
               <option value="💧">💧 Hydration</option>
               <option value="📖">📖 Reading / Theory</option>
@@ -1209,8 +1366,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="chalk-btn secondary-btn chalk-font" id="btn-cancel-habit">Cancel</button>
-          <button type="submit" class="chalk-btn primary-btn chalk-font">Plant Habit</button>
+          <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-habit">Cancel</button>
+          <button type="submit" class="chalk-btn primary-btn">Plant Habit</button>
         </div>
       </form>
     </div>
@@ -1220,33 +1377,33 @@
   <div class="chalk-modal-backdrop" id="edit-habit-modal" style="display:none;">
     <div class="chalk-modal-dialog chalk-card">
       <div class="modal-header">
-        <h3 class="chalk-font"><i class="fa-solid fa-pen-to-square" style="color:var(--chalk-amber); margin-right:6px;"></i> Edit Daily Habit</h3>
+        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-amber); margin-right:6px;" aria-hidden="true"><use href="#icon-pen"></use></svg> Edit Daily Habit</h3>
         <button class="modal-close-btn" id="btn-close-edit-habit-modal">&times;</button>
       </div>
       <form id="edit-habit-form">
         <input type="hidden" id="edit-habit-id" />
         <div class="modal-body">
           <div class="form-group">
-            <label class="chalk-font">Habit Name:</label>
+            <label for="edit-habit-name">Habit Name</label>
             <input type="text" id="edit-habit-name" class="chalk-input" required>
           </div>
           <div class="form-group">
-            <label class="chalk-font">Habit Type:</label>
+            <label for="edit-habit-type">Habit Type</label>
             <select id="edit-habit-type" class="chalk-select">
               <option value="COUNTER">Counter / Progress Ring (e.g. Litres, Mins, Pages)</option>
               <option value="CHECK">Simple Daily Checkbox</option>
             </select>
           </div>
           <div class="form-group" id="edit-habit-target-group">
-            <label class="chalk-font">Daily Target Amount:</label>
+            <label for="edit-habit-target">Daily Target Amount</label>
             <input type="number" id="edit-habit-target" class="chalk-input" value="4" min="1" max="100">
           </div>
           <div class="form-group" id="edit-habit-unit-group">
-            <label class="chalk-font">Unit of Measurement (e.g. L, mins, pages):</label>
+            <label for="edit-habit-unit">Unit of Measurement (e.g. L, mins, pages)</label>
             <input type="text" id="edit-habit-unit" class="chalk-input" placeholder="e.g. L, mins, pages...">
           </div>
           <div class="form-group">
-            <label class="chalk-font">Icon Symbol:</label>
+            <label for="edit-habit-icon">Icon Symbol</label>
             <select id="edit-habit-icon" class="chalk-select">
               <option value="💧">💧 Hydration</option>
               <option value="📖">📖 Reading / Theory</option>
@@ -1261,12 +1418,12 @@
           </div>
         </div>
         <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="chalk-btn danger-btn chalk-font" id="btn-delete-habit" style="color:var(--chalk-coral); border-color:var(--chalk-coral);">
-            <i class="fa-solid fa-trash"></i> Delete
+          <button type="button" class="chalk-btn danger-btn" id="btn-delete-habit" style="color:var(--chalk-coral); border:1px solid var(--chalk-coral); background:transparent;">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Delete
           </button>
           <div style="display:flex; gap:8px;">
-            <button type="button" class="chalk-btn secondary-btn chalk-font" id="btn-cancel-edit-habit">Cancel</button>
-            <button type="submit" class="chalk-btn primary-btn chalk-font">Save Changes</button>
+            <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-edit-habit">Cancel</button>
+            <button type="submit" class="chalk-btn primary-btn">Save Changes</button>
           </div>
         </div>
       </form>
@@ -1277,31 +1434,31 @@
   <div class="chalk-modal-backdrop" id="user-name-modal" style="display:none;">
     <div class="chalk-modal-dialog chalk-card name-modal-card">
       <div class="modal-header">
-        <h3 class="chalk-font"><i class="fa-solid fa-user-pen" style="color:var(--chalk-amber); margin-right:6px;"></i> Personalize Your Name</h3>
+        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-amber); margin-right:6px;" aria-hidden="true"><use href="#icon-user"></use></svg> Personalize Your Name</h3>
         <button class="modal-close-btn" id="btn-close-name-modal">&times;</button>
       </div>
       <form id="change-user-name-form">
         <div class="modal-body">
-          <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">
+          <p style="color: var(--text-muted); font-size: 14.5px; margin-bottom: 14px;">
             Set how you would like Chalkflow to greet you on your board.
           </p>
           <div class="form-group">
-            <label class="chalk-font" for="input-change-user-name">Your Name or Preferred Nickname:</label>
+            <label for="input-change-user-name">Your Name or Preferred Nickname</label>
             <input type="text" id="input-change-user-name" class="chalk-input" maxlength="28" placeholder="Enter your name..." required>
           </div>
           <div class="name-quick-suggestions">
-            <span class="quick-suggest-label chalk-font">Quick Suggestions:</span>
+            <span class="quick-suggest-label">Quick Suggestions:</span>
             <div class="name-chip-group">
-              <button type="button" class="name-chip-btn chalk-font" data-preset="Shouryaa">Shouryaa</button>
-              <button type="button" class="name-chip-btn chalk-font" data-preset="El">El</button>
-              <button type="button" class="name-chip-btn chalk-font" data-preset="Designer">Designer</button>
-              <button type="button" class="name-chip-btn chalk-font" data-preset="Scholar">Scholar</button>
+              <button type="button" class="name-chip-btn" data-preset="Shouryaa">Shouryaa</button>
+              <button type="button" class="name-chip-btn" data-preset="El">El</button>
+              <button type="button" class="name-chip-btn" data-preset="Designer">Designer</button>
+              <button type="button" class="name-chip-btn" data-preset="Scholar">Scholar</button>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="chalk-btn secondary-btn chalk-font" id="btn-cancel-name-modal">Cancel</button>
-          <button type="submit" class="chalk-btn primary-btn chalk-font"><i class="fa-solid fa-check"></i> Save Name</button>
+          <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-name-modal">Cancel</button>
+          <button type="submit" class="chalk-btn primary-btn"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Save Name</button>
         </div>
       </form>
     </div>
@@ -1311,57 +1468,57 @@
   <div class="chalk-modal-backdrop" id="edit-task-modal" style="display:none;">
     <div class="chalk-modal-dialog chalk-card">
       <div class="modal-header">
-        <h3 class="chalk-font"><i class="fa-solid fa-pen-to-square" style="color:var(--chalk-amber); margin-right:6px;"></i> Edit Task Details</h3>
+        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-amber); margin-right:6px;" aria-hidden="true"><use href="#icon-pen"></use></svg> Edit Task Details</h3>
         <button type="button" class="modal-close-btn" id="btn-close-edit-task-modal">&times;</button>
       </div>
       <form id="edit-task-form">
         <input type="hidden" id="edit-task-id">
         <div class="modal-body">
           <div class="form-group">
-            <label class="chalk-font" for="edit-task-title">Task Name:</label>
+            <label for="edit-task-title">Task Name</label>
             <input type="text" id="edit-task-title" class="chalk-input" placeholder="Task name..." required>
           </div>
           <div class="form-row-2col">
             <div class="form-group">
-              <label class="chalk-font" for="edit-task-date">Scheduled Date:</label>
+              <label for="edit-task-date">Scheduled Date</label>
               <input type="date" id="edit-task-date" class="chalk-date-picker" required>
             </div>
             <div class="form-group">
-              <label class="chalk-font" for="edit-task-est-time">Est. Time (min):</label>
+              <label for="edit-task-est-time">Est. Time (min)</label>
               <input type="number" id="edit-task-est-time" class="chalk-input" min="5" step="5" placeholder="45">
             </div>
           </div>
           <div class="form-row-2col">
             <div class="form-group">
-              <label class="chalk-font">Priority:</label>
+              <label>Priority</label>
               <div class="priority-pills">
                 <label class="priority-pill red-pill" title="High Priority">
                   <input type="radio" name="edit-task-priority" value="HIGH">
-                  <span class="dot-glyph red-dot">🔴</span>
+                  <span class="priority-dot high" aria-hidden="true"></span>
                 </label>
                 <label class="priority-pill amber-pill" title="Medium Priority">
                   <input type="radio" name="edit-task-priority" value="MEDIUM">
-                  <span class="dot-glyph amber-dot">🟡</span>
+                  <span class="priority-dot medium" aria-hidden="true"></span>
                 </label>
                 <label class="priority-pill mint-pill" title="Low Priority">
                   <input type="radio" name="edit-task-priority" value="LOW">
-                  <span class="dot-glyph mint-dot">🟢</span>
+                  <span class="priority-dot low" aria-hidden="true"></span>
                 </label>
               </div>
             </div>
             <div class="form-group">
-              <label class="chalk-font" for="edit-task-category">Category:</label>
+              <label for="edit-task-category">Category</label>
               <select id="edit-task-category" class="chalk-select">
-                <option value="ACADEMIC">📚 Academic / Studio</option>
-                <option value="CREATIVE">🎨 Creative / Personal</option>
-                <option value="WELLNESS">🌿 Wellness / Life</option>
+                <option value="ACADEMIC">Academic / Studio</option>
+                <option value="CREATIVE">Creative / Personal</option>
+                <option value="WELLNESS">Wellness / Life</option>
               </select>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="chalk-btn secondary-btn chalk-font" id="btn-cancel-edit-task">Cancel</button>
-          <button type="submit" class="chalk-btn primary-btn chalk-font"><i class="fa-solid fa-check"></i> Save Changes</button>
+          <button type="button" class="chalk-btn secondary-btn" id="btn-cancel-edit-task">Cancel</button>
+          <button type="submit" class="chalk-btn primary-btn"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Save Changes</button>
         </div>
       </form>
     </div>
@@ -1371,7 +1528,7 @@
   <div class="chalk-modal-backdrop" id="breather-modal" style="display:none;">
     <div class="chalk-modal-dialog chalk-card breather-modal-dialog">
       <div class="modal-header">
-        <h3 class="chalk-font"><i class="fa-solid fa-wind" style="color:var(--chalk-mint); margin-right:6px;"></i> Take a Breather</h3>
+        <h3 class="chalk-font"><svg class="ui-icon" style="color:var(--chalk-mint); margin-right:6px;" aria-hidden="true"><use href="#icon-wind"></use></svg> Take a Breather</h3>
         <button type="button" class="modal-close-btn" id="btn-close-breather-modal">&times;</button>
       </div>
       <div class="modal-body breather-modal-body">
@@ -1386,16 +1543,16 @@
         </div>
 
         <div class="breather-timer-indicator">
-          <span class="breather-timer-digits chalk-font" id="breather-timer-display">60s</span>
+          <span class="breather-timer-digits" id="breather-timer-display">60s</span>
           <span class="breather-timer-sub">remaining</span>
         </div>
       </div>
       <div class="modal-footer breather-modal-footer">
-        <button type="button" class="chalk-btn secondary-btn chalk-font" id="btn-breather-pause">
-          <i class="fa-solid fa-pause"></i> Pause
+        <button type="button" class="chalk-btn secondary-btn" id="btn-breather-pause">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-pause"></use></svg> Pause
         </button>
-        <button type="button" class="chalk-btn primary-btn chalk-font" id="btn-breather-done">
-          <i class="fa-solid fa-check"></i> Done
+        <button type="button" class="chalk-btn primary-btn" id="btn-breather-done">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg> Done
         </button>
       </div>
     </div>
