@@ -1853,6 +1853,8 @@ const DEFAULT_STATE = {
   theme: 'theme-parchment-cream',
   activeSurface: 'dashboard',
   userName: 'Shouryaa',
+  completedCollapsed: false,
+  upcomingViewMode: 'list',
   recentlyErasedTasks: [],
   tasks: [
     // Today's Slate Tasks
@@ -2136,6 +2138,8 @@ function loadState() {
       if (!Array.isArray(parsed.recentlyErasedTasks)) {
         parsed.recentlyErasedTasks = [];
       }
+      parsed.completedCollapsed = Boolean(parsed.completedCollapsed);
+      parsed.upcomingViewMode = parsed.upcomingViewMode === 'week' ? 'week' : 'list';
       if (parsed.gardenData && parsed.gardenData[TODAY_DAY_NUM]) {
         delete parsed.gardenData[TODAY_DAY_NUM].highestPlannedCount;
         const todaySched = (parsed.tasks || []).filter(t => t && t.targetDate === TODAY_DATE);
@@ -3294,11 +3298,135 @@ function renderDashboard() {
 // --------------------------------------------------------------------------
 // D. TODAY'S SLATE (STRICT PRIORITY STREAM: RED -> YELLOW -> GREEN)
 // --------------------------------------------------------------------------
+let lastDeletedTaskState = null;
+let upcomingWeekOffset = 0;
+
+function formatCategoryDisplay(cat) {
+  if (!cat) return 'Academic';
+  const map = { ACADEMIC: 'Academic', CREATIVE: 'Creative', WELLNESS: 'Wellness' };
+  return map[cat.toUpperCase()] || (cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase());
+}
+
+function formatPriorityDisplay(priority) {
+  if (!priority) return 'Medium';
+  return priority.charAt(0).toUpperCase() + priority.slice(1).toLowerCase();
+}
+
+function syncUndoDeleteButtons() {
+  const show = Boolean(lastDeletedTaskState && lastDeletedTaskState.task);
+  ['btn-undo-delete-today', 'btn-undo-delete-upcoming'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.style.display = show ? 'inline-flex' : 'none';
+  });
+}
+
+function restoreLastDeletedTask() {
+  if (!lastDeletedTaskState || !lastDeletedTaskState.task) return;
+  const { task, index } = lastDeletedTaskState;
+  lastDeletedTaskState = null;
+
+  const insertAt = Math.min(Math.max(0, index), AppState.tasks.length);
+  AppState.tasks.splice(insertAt, 0, task);
+
+  AudioEngine.playChalkScratch();
+  saveState();
+  updateGlobalGrowthMetrics();
+  renderTodaySlate();
+  renderUpcomingTasks();
+  renderDashboard();
+  renderSidebarSummary();
+  syncUndoDeleteButtons();
+  showToast(`Restored "${task.title}"`);
+}
+
+function deleteTaskWithUndo(taskId) {
+  const index = (AppState.tasks || []).findIndex(t => t && t.id === taskId);
+  if (index === -1) return;
+  const task = AppState.tasks[index];
+  lastDeletedTaskState = {
+    task: JSON.parse(JSON.stringify(task)),
+    index
+  };
+
+  AppState.tasks.splice(index, 1);
+  AudioEngine.playChalkScratch();
+  saveState();
+  updateGlobalGrowthMetrics();
+  renderTodaySlate();
+  renderUpcomingTasks();
+  renderDashboard();
+  renderSidebarSummary();
+  syncUndoDeleteButtons();
+  showToast(`Deleted "${task.title}"`, {
+    onUndo: restoreLastDeletedTask,
+    duration: 6000
+  });
+}
+
+function initQuickOptionsToggle({ btnId, rowId, summaryId, formId, getSummary }) {
+  const btn = document.getElementById(btnId);
+  const row = document.getElementById(rowId);
+  const summaryEl = document.getElementById(summaryId);
+  const form = document.getElementById(formId);
+
+  const refreshSummary = () => {
+    if (summaryEl && typeof getSummary === 'function') {
+      summaryEl.innerText = getSummary();
+    }
+  };
+
+  if (btn && row) {
+    btn.addEventListener('click', () => {
+      const isHidden = row.style.display === 'none' || !row.style.display;
+      row.style.display = isHidden ? 'flex' : 'none';
+      btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      btn.classList.toggle('is-open', isHidden);
+    });
+  }
+
+  if (form) {
+    form.addEventListener('change', refreshSummary);
+    form.addEventListener('input', refreshSummary);
+    form.addEventListener('reset', () => {
+      setTimeout(refreshSummary, 0);
+    });
+  }
+
+  refreshSummary();
+}
+
 function initTodaySlate() {
   const form = document.getElementById('today-add-form');
   const eraseCompletedBtn = document.getElementById('btn-erase-completed');
   const undoEraseBtn = document.getElementById('btn-undo-erase');
   const undoCountSpan = document.getElementById('undo-erase-count');
+
+  initQuickOptionsToggle({
+    btnId: 'btn-slate-options-toggle',
+    rowId: 'slate-options-row',
+    summaryId: 'slate-options-summary',
+    formId: 'today-add-form',
+    getSummary: () => {
+      const pri = document.querySelector('input[name="task-priority"]:checked')?.value || 'HIGH';
+      const cat = document.getElementById('task-category-select')?.value || 'ACADEMIC';
+      const est = document.getElementById('task-est-time')?.value || '30';
+      return `${formatPriorityDisplay(pri)} • ${formatCategoryDisplay(cat)} • ${est}m`;
+    }
+  });
+
+  const undoDeleteTodayBtn = document.getElementById('btn-undo-delete-today');
+  if (undoDeleteTodayBtn) {
+    undoDeleteTodayBtn.addEventListener('click', restoreLastDeletedTask);
+  }
+
+  const completedCollapseBtn = document.getElementById('btn-toggle-completed-collapse');
+  if (completedCollapseBtn) {
+    completedCollapseBtn.addEventListener('click', () => {
+      AppState.completedCollapsed = !AppState.completedCollapsed;
+      saveState();
+      renderTodaySlate();
+    });
+  }
 
   function updateUndoButtonVisibility() {
     const list = AppState.recentlyErasedTasks || [];
@@ -3395,25 +3523,8 @@ function initTodaySlate() {
     });
   }
 
-  const toggleAddBtn = document.getElementById('btn-toggle-add-form');
-  const quickAddCard = document.getElementById('slate-quick-add-card');
-  const addFormToggleLabel = document.getElementById('add-form-toggle-label');
-
-  if (toggleAddBtn && quickAddCard) {
-    toggleAddBtn.addEventListener('click', () => {
-      const isHidden = quickAddCard.style.display === 'none';
-      quickAddCard.style.display = isHidden ? 'block' : 'none';
-      if (addFormToggleLabel) {
-        addFormToggleLabel.innerText = isHidden ? 'Hide Form' : 'Add Task';
-      }
-      if (isHidden) {
-        const input = document.getElementById('task-title-input');
-        if (input) input.focus();
-      }
-    });
-  }
-
   updateUndoButtonVisibility();
+  syncUndoDeleteButtons();
   renderTodaySlate();
 }
 
@@ -3488,6 +3599,11 @@ function renderSlateNextSuggestion(todayTasks) {
 
 function renderTodaySlate() {
   const taskList = document.getElementById('unified-today-task-list');
+  const completedSection = document.getElementById('slate-completed-section');
+  const completedList = document.getElementById('slate-completed-task-list');
+  const completedCountEl = document.getElementById('slate-completed-count');
+  const completedCollapseBtn = document.getElementById('btn-toggle-completed-collapse');
+  const completedIcon = document.getElementById('completed-collapse-icon');
   const badge = document.getElementById('today-pending-badge');
   const undoBtn = document.getElementById('btn-undo-erase');
   const undoCountSpan = document.getElementById('undo-erase-count');
@@ -3501,39 +3617,59 @@ function renderTodaySlate() {
       undoBtn.style.display = 'none';
     }
   }
+  syncUndoDeleteButtons();
 
   if (!taskList) return;
   taskList.innerHTML = '';
+  if (completedList) completedList.innerHTML = '';
 
   const todayTasks = AppState.tasks.filter(t => t.targetDate === TODAY_DATE);
-  const pendingCount = todayTasks.filter(t => t.status !== 'COMPLETED').length;
-  if (badge) badge.innerText = pendingCount;
+  const pendingTasks = todayTasks.filter(t => t.status !== 'COMPLETED');
+  const completedTasks = todayTasks.filter(t => t.status === 'COMPLETED');
+  if (badge) badge.innerText = pendingTasks.length;
   renderSlateNextSuggestion(todayTasks);
 
   if (todayTasks.length === 0) {
+    if (completedSection) completedSection.style.display = 'none';
     taskList.innerHTML = `
       <div class="slate-empty-state-card chalk-card">
         <div class="slate-empty-seed-wrap">${ChalkBotanicals.renderRestingSeed(52)}</div>
         <h4 class="chalk-font slate-empty-title">A Clean Slate</h4>
-        <p class="slate-empty-desc">Write a task above or enjoy this quiet moment of rest.</p>
+        <p class="slate-empty-desc">Add a task above or enjoy this quiet moment of rest.</p>
       </div>
     `;
     populateFocusTaskDropdown();
     return;
   }
 
-  // Automatic Priority Sorting: High (🔴) -> Medium (🟡) -> Low (🟢)
+  // Automatic Priority Sorting: High -> Medium -> Low
   const priorityWeight = { 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3 };
-  const sortedTasks = [...todayTasks].sort((a, b) => {
-    // Uncompleted first, completed last
-    if (a.status === 'COMPLETED' && b.status !== 'COMPLETED') return 1;
-    if (a.status !== 'COMPLETED' && b.status === 'COMPLETED') return -1;
-    return (priorityWeight[a.priority] || 2) - (priorityWeight[b.priority] || 2);
-  });
+  const sortByPriority = (a, b) => (priorityWeight[a.priority] || 2) - (priorityWeight[b.priority] || 2);
 
-  sortedTasks.forEach(t => {
-    taskList.appendChild(createTaskCardElement(t));
-  });
+  if (pendingTasks.length === 0) {
+    taskList.innerHTML = `<div class="slate-all-done-note">All tasks for today are completed — expand below to review or add another above.</div>`;
+  } else {
+    [...pendingTasks].sort(sortByPriority).forEach(t => {
+      taskList.appendChild(createTaskCardElement(t));
+    });
+  }
+
+  if (completedSection && completedList) {
+    if (completedTasks.length === 0) {
+      completedSection.style.display = 'none';
+    } else {
+      completedSection.style.display = 'block';
+      if (completedCountEl) completedCountEl.innerText = completedTasks.length;
+      const isCollapsed = Boolean(AppState.completedCollapsed);
+      completedList.style.display = isCollapsed ? 'none' : 'flex';
+      if (completedCollapseBtn) completedCollapseBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      setUiIcon(completedIcon, isCollapsed ? 'chevron-right' : 'chevron-down');
+
+      [...completedTasks].sort(sortByPriority).forEach(t => {
+        completedList.appendChild(createTaskCardElement(t));
+      });
+    }
+  }
 
   populateFocusTaskDropdown();
 }
@@ -3547,7 +3683,7 @@ function createTaskCardElement(task) {
   const priorityDotClass = task.priority === 'HIGH' ? 'high' : (task.priority === 'MEDIUM' ? 'medium' : 'low');
   const carriedBadge = task.isCarriedOver ? `<span class="carried-mini-indicator" title="Carried over from yesterday">↪ Carried</span>` : '';
   const estPill = task.estTime ? `<span class="meta-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
-  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${task.category.toLowerCase()}</span>`;
+  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${formatCategoryDisplay(task.category)}</span>`;
   
   const subtasksCount = task.subtasks ? task.subtasks.length : 0;
   const subtasksCompleted = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
@@ -3600,14 +3736,13 @@ function createTaskCardElement(task) {
 
       <!-- Actions -->
       <div class="task-actions">
-        <span class="task-priority-badge priority-${(task.priority || 'medium').toLowerCase()}">${(task.priority || 'medium').charAt(0) + (task.priority || 'medium').slice(1).toLowerCase()}</span>
         <!-- Dedicated Steps Button (Collapsed by default, toggles drawer) -->
         <button class="subtasks-toggle-btn ${task.isExpanded ? 'expanded' : ''}" title="View & add micro-steps" data-subtasks-toggle="${task.id}">
           ${uiIcon('list-check')} Steps ${subtasksCount > 0 ? `<span class="steps-count">(${subtasksCompleted}/${subtasksCount})</span>` : ''}
         </button>
 
         <!-- Edit Button -->
-        <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-task="${task.id}">
+        <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-task="${task.id}" aria-label="Edit task">
           ${uiIcon('pen')}
         </button>
 
@@ -3617,7 +3752,7 @@ function createTaskCardElement(task) {
         </button>
 
         <!-- Erase/Delete Button -->
-        <button class="icon-action-btn delete-btn" title="Erase task from slate" data-task-id="${task.id}">
+        <button class="icon-action-btn delete-btn" title="Delete task (with Undo)" data-task-id="${task.id}" aria-label="Delete task">
           ${uiIcon('close')}
         </button>
       </div>
@@ -3756,15 +3891,10 @@ function createTaskCardElement(task) {
     });
   }
 
-  // Delete Card Handler
+  // Delete Card Handler (with Undo)
   card.querySelector('.delete-btn').addEventListener('click', (e) => {
     e.stopPropagation();
-    AppState.tasks = AppState.tasks.filter(t => t.id !== task.id);
-    saveState();
-    updateGlobalGrowthMetrics();
-    renderTodaySlate();
-    renderDashboard();
-    renderSidebarSummary();
+    deleteTaskWithUndo(task.id);
   });
 
   return card;
@@ -3813,7 +3943,7 @@ function createUpcomingTaskCardElement(task) {
 
   const priorityDotClass = task.priority === 'HIGH' ? 'high' : (task.priority === 'MEDIUM' ? 'medium' : 'low');
   const estPill = task.estTime ? `<span class="meta-pill">${uiIcon('clock')} ${task.estTime}m</span>` : '';
-  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${(task.category || 'academic').toLowerCase()}</span>`;
+  const catPill = `<span class="meta-pill">${uiIcon('tag')} ${formatCategoryDisplay(task.category)}</span>`;
   
   const subtasksCount = task.subtasks ? task.subtasks.length : 0;
   const subtasksCompleted = task.subtasks ? task.subtasks.filter(s => s.completed).length : 0;
@@ -3846,9 +3976,8 @@ function createUpcomingTaskCardElement(task) {
 
       <!-- Action Controls -->
       <div class="task-actions upcoming-task-actions">
-        <span class="task-priority-badge priority-${(task.priority || 'medium').toLowerCase()}">${(task.priority || 'medium').charAt(0) + (task.priority || 'medium').slice(1).toLowerCase()}</span>
         <!-- Edit Button -->
-        <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-id="${task.id}">
+        <button type="button" class="icon-action-btn edit-task-btn" title="Edit task details" data-edit-id="${task.id}" aria-label="Edit task">
           ${uiIcon('pen')}
         </button>
         <!-- Move to Today Button -->
@@ -3856,7 +3985,7 @@ function createUpcomingTaskCardElement(task) {
           ${uiIcon('arrow-down')} Today
         </button>
         <!-- Delete Button -->
-        <button type="button" class="icon-action-btn delete-btn" title="Erase from planning shelf" data-delete-id="${task.id}">
+        <button type="button" class="icon-action-btn delete-btn" title="Delete task (with Undo)" data-delete-id="${task.id}" aria-label="Delete task">
           ${uiIcon('close')}
         </button>
       </div>
@@ -3914,21 +4043,12 @@ function createUpcomingTaskCardElement(task) {
     });
   }
 
-  // Delete Card Handler
+  // Delete Card Handler (with Undo)
   const deleteBtn = card.querySelector('[data-delete-id]');
   if (deleteBtn) {
     deleteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      AppState.tasks = AppState.tasks.filter(t => t.id !== task.id);
-      AudioEngine.playChalkScratch();
-      emitDustParticles(deleteBtn.getBoundingClientRect());
-      saveState();
-      updateGlobalGrowthMetrics();
-      renderUpcomingTasks();
-      renderTodaySlate();
-      renderDashboard();
-      renderSidebarSummary();
-      showToast('Erased task from planning shelf 🧹');
+      deleteTaskWithUndo(task.id);
     });
   }
 
@@ -3943,6 +4063,63 @@ function initUpcomingTasks() {
     if (!dateInput.value || dateInput.value < TOMORROW_DATE) {
       dateInput.value = TOMORROW_DATE;
     }
+  }
+
+  initQuickOptionsToggle({
+    btnId: 'btn-upcoming-options-toggle',
+    rowId: 'upcoming-options-row',
+    summaryId: 'upcoming-options-summary',
+    formId: 'upcoming-add-form',
+    getSummary: () => {
+      const pri = document.querySelector('input[name="upcoming-priority"]:checked')?.value || 'MEDIUM';
+      const cat = document.getElementById('upcoming-category-select')?.value || 'ACADEMIC';
+      const est = document.getElementById('upcoming-est-time')?.value || '45';
+      return `${formatPriorityDisplay(pri)} • ${formatCategoryDisplay(cat)} • ${est}m`;
+    }
+  });
+
+  const undoDeleteUpcomingBtn = document.getElementById('btn-undo-delete-upcoming');
+  if (undoDeleteUpcomingBtn) {
+    undoDeleteUpcomingBtn.addEventListener('click', restoreLastDeletedTask);
+  }
+
+  const listViewBtn = document.getElementById('btn-upcoming-view-list');
+  const weekViewBtn = document.getElementById('btn-upcoming-view-week');
+  if (listViewBtn) {
+    listViewBtn.addEventListener('click', () => {
+      AppState.upcomingViewMode = 'list';
+      saveState();
+      renderUpcomingTasks();
+    });
+  }
+  if (weekViewBtn) {
+    weekViewBtn.addEventListener('click', () => {
+      AppState.upcomingViewMode = 'week';
+      saveState();
+      renderUpcomingTasks();
+    });
+  }
+
+  const prevWeekBtn = document.getElementById('btn-week-prev');
+  const nextWeekBtn = document.getElementById('btn-week-next');
+  const todayWeekBtn = document.getElementById('btn-week-today');
+  if (prevWeekBtn) {
+    prevWeekBtn.addEventListener('click', () => {
+      upcomingWeekOffset -= 1;
+      renderUpcomingTasks();
+    });
+  }
+  if (nextWeekBtn) {
+    nextWeekBtn.addEventListener('click', () => {
+      upcomingWeekOffset += 1;
+      renderUpcomingTasks();
+    });
+  }
+  if (todayWeekBtn) {
+    todayWeekBtn.addEventListener('click', () => {
+      upcomingWeekOffset = 0;
+      renderUpcomingTasks();
+    });
   }
 
   if (form) {
@@ -4052,14 +4229,185 @@ function initUpcomingTasks() {
   renderUpcomingTasks();
 }
 
+function getWeekDatesForOffset(offset = 0) {
+  const parts = TODAY_DATE.split('-').map(n => parseInt(n, 10));
+  const anchor = new Date(parts[0], parts[1] - 1, parts[2]);
+  const dayOfWeek = anchor.getDay();
+  const mondayDelta = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+  const monday = new Date(anchor);
+  monday.setDate(anchor.getDate() + mondayDelta + (offset * 7));
+
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dayNum = String(d.getDate()).padStart(2, '0');
+    const dateStr = `${y}-${m}-${dayNum}`;
+    days.push({
+      dateStr,
+      weekdayShort: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      monthShort: d.toLocaleDateString('en-US', { month: 'short' }),
+      dayOfMonth: d.getDate(),
+      year: y,
+      isToday: dateStr === TODAY_DATE,
+      isPast: dateStr < TODAY_DATE
+    });
+  }
+  return days;
+}
+
+function renderUpcomingWeekCalendar(allTasks) {
+  const calendarEl = document.getElementById('upcoming-week-calendar-view');
+  const rangeLabel = document.getElementById('upcoming-week-range-label');
+  const thisWeekBtn = document.getElementById('btn-week-today');
+  if (!calendarEl) return;
+
+  const days = getWeekDatesForOffset(upcomingWeekOffset);
+  if (rangeLabel && days.length === 7) {
+    const start = days[0];
+    const end = days[6];
+    const sameMonth = start.monthShort === end.monthShort;
+    rangeLabel.innerText = sameMonth
+      ? `${start.monthShort} ${start.dayOfMonth} – ${end.dayOfMonth}, ${end.year}`
+      : `${start.monthShort} ${start.dayOfMonth} – ${end.monthShort} ${end.dayOfMonth}, ${end.year}`;
+  }
+  if (thisWeekBtn) {
+    thisWeekBtn.disabled = upcomingWeekOffset === 0;
+    thisWeekBtn.style.opacity = upcomingWeekOffset === 0 ? '0.55' : '1';
+  }
+
+  const priorityWeight = { 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3 };
+  calendarEl.innerHTML = '';
+
+  days.forEach(day => {
+    const dayTasks = allTasks
+      .filter(t => t && t.targetDate === day.dateStr)
+      .sort((a, b) => {
+        if (a.status !== b.status) return a.status === 'COMPLETED' ? 1 : -1;
+        return (priorityWeight[a.priority] || 2) - (priorityWeight[b.priority] || 2);
+      });
+
+    const col = document.createElement('div');
+    col.className = `week-day-col ${day.isToday ? 'is-today' : ''} ${day.isPast ? 'is-past' : ''}`;
+
+    const addBtnHtml = day.dateStr >= TOMORROW_DATE
+      ? `<button type="button" class="week-day-add-btn" title="Schedule on ${day.monthShort} ${day.dayOfMonth}" data-week-add-date="${day.dateStr}" aria-label="Schedule on ${day.monthShort} ${day.dayOfMonth}">${uiIcon('plus')}</button>`
+      : '';
+
+    col.innerHTML = `
+      <div class="week-day-header">
+        <div class="week-day-heading">
+          <span class="week-day-name">${day.weekdayShort}</span>
+          <span class="week-day-date">${day.monthShort} ${day.dayOfMonth}</span>
+        </div>
+        <div class="week-day-header-right">
+          ${day.isToday ? '<span class="week-today-tag">Today</span>' : `<span class="week-day-count">${dayTasks.length}</span>`}
+          ${addBtnHtml}
+        </div>
+      </div>
+      <div class="week-day-tasks"></div>
+    `;
+
+    const addDayBtn = col.querySelector('[data-week-add-date]');
+    if (addDayBtn) {
+      addDayBtn.addEventListener('click', () => {
+        const dateInput = document.getElementById('upcoming-date-input');
+        const titleInput = document.getElementById('upcoming-title-input');
+        if (dateInput) dateInput.value = day.dateStr;
+        if (titleInput) titleInput.focus();
+      });
+    }
+
+    const tasksWrap = col.querySelector('.week-day-tasks');
+    if (dayTasks.length === 0) {
+      tasksWrap.innerHTML = `<div class="week-day-empty">—</div>`;
+    } else {
+      dayTasks.forEach(t => {
+        const isDone = t.status === 'COMPLETED';
+        const priorityDotClass = t.priority === 'HIGH' ? 'high' : (t.priority === 'MEDIUM' ? 'medium' : 'low');
+        const item = document.createElement('div');
+        item.className = `week-task-card ${isDone ? 'is-completed' : ''}`;
+
+        const moveTodayBtnHtml = t.targetDate > TODAY_DATE
+          ? `<button type="button" class="week-task-action-btn" title="Move to Today's Slate" data-week-move="${t.id}" aria-label="Move to Today">${uiIcon('arrow-down')}</button>`
+          : '';
+
+        item.innerHTML = `
+          <div class="week-task-top">
+            <span class="priority-dot ${priorityDotClass}" title="${formatPriorityDisplay(t.priority)} Priority" aria-hidden="true"></span>
+            <span class="week-task-title">${t.title}</span>
+          </div>
+          <div class="week-task-bottom">
+            <span class="week-task-meta">${t.estTime ? `${t.estTime}m` : formatCategoryDisplay(t.category)}</span>
+            <div class="week-task-actions">
+              <button type="button" class="week-task-action-btn" title="Edit task" data-week-edit="${t.id}" aria-label="Edit task">${uiIcon('pen')}</button>
+              ${moveTodayBtnHtml}
+              <button type="button" class="week-task-action-btn delete-btn" title="Delete task (with Undo)" data-week-delete="${t.id}" aria-label="Delete task">${uiIcon('close')}</button>
+            </div>
+          </div>
+        `;
+
+        const editBtn = item.querySelector('[data-week-edit]');
+        if (editBtn) {
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditTaskModal(t.id);
+          });
+        }
+
+        const moveBtn = item.querySelector('[data-week-move]');
+        if (moveBtn) {
+          moveBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            t.targetDate = TODAY_DATE;
+            t.isCarriedOver = false;
+            AudioEngine.playChalkScratch();
+            saveState();
+            updateGlobalGrowthMetrics();
+            renderUpcomingTasks();
+            renderTodaySlate();
+            renderDashboard();
+            renderSidebarSummary();
+            showToast(`Moved "${t.title}" to Today's Slate 🌱`);
+          });
+        }
+
+        const delBtn = item.querySelector('[data-week-delete]');
+        if (delBtn) {
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteTaskWithUndo(t.id);
+          });
+        }
+
+        tasksWrap.appendChild(item);
+      });
+    }
+
+    calendarEl.appendChild(col);
+  });
+}
+
 function renderUpcomingTasks() {
   const listTomorrow = document.getElementById('list-tomorrow');
   const listThisWeek = document.getElementById('list-this-week');
   const listNextWeek = document.getElementById('list-next-week');
   const listLater = document.getElementById('list-later');
   const badge = document.getElementById('upcoming-badge');
+  const weekCalendarEl = document.getElementById('upcoming-week-calendar-view');
+  const weekNavEl = document.getElementById('upcoming-week-nav');
+  const listViewBtn = document.getElementById('btn-upcoming-view-list');
+  const weekViewBtn = document.getElementById('btn-upcoming-view-week');
 
   if (!listTomorrow || !listLater) return;
+
+  const isWeekView = AppState.upcomingViewMode === 'week';
+  if (listViewBtn) listViewBtn.classList.toggle('active', !isWeekView);
+  if (weekViewBtn) weekViewBtn.classList.toggle('active', isWeekView);
+  if (weekNavEl) weekNavEl.style.display = isWeekView ? 'flex' : 'none';
+  syncUndoDeleteButtons();
 
   // Dynamic Column Subtitle Labels
   const labelTomorrow = document.getElementById('date-label-tomorrow');
@@ -4107,12 +4455,23 @@ function renderUpcomingTasks() {
 
   const unifiedEmpty = document.getElementById('upcoming-unified-empty-state');
   const bucketsGrid = document.querySelector('.upcoming-buckets-grid');
-  if (upcomingTasks.length === 0) {
-    if (unifiedEmpty) unifiedEmpty.style.display = 'flex';
-    if (bucketsGrid) bucketsGrid.style.display = 'none';
-  } else {
+  if (isWeekView) {
     if (unifiedEmpty) unifiedEmpty.style.display = 'none';
-    if (bucketsGrid) bucketsGrid.style.display = 'grid';
+    if (bucketsGrid) bucketsGrid.style.display = 'none';
+    if (weekCalendarEl) {
+      weekCalendarEl.style.display = 'grid';
+      renderUpcomingWeekCalendar(AppState.tasks || []);
+    }
+    return;
+  } else {
+    if (weekCalendarEl) weekCalendarEl.style.display = 'none';
+    if (upcomingTasks.length === 0) {
+      if (unifiedEmpty) unifiedEmpty.style.display = 'flex';
+      if (bucketsGrid) bucketsGrid.style.display = 'none';
+    } else {
+      if (unifiedEmpty) unifiedEmpty.style.display = 'none';
+      if (bucketsGrid) bucketsGrid.style.display = 'grid';
+    }
   }
 
   // Priority sorting weights: HIGH -> MEDIUM -> LOW, and chronologically by due date
@@ -6964,10 +7323,42 @@ function emitDustParticles(rect) {
   }
 }
 
-function showToast(msg) {
+let toastTimeoutId = null;
+
+function showToast(msg, options = {}) {
   const toast = document.getElementById('chalk-toast');
+  const msgEl = document.getElementById('chalk-toast-msg');
+  const undoBtn = document.getElementById('chalk-toast-undo-btn');
   if (!toast) return;
-  toast.innerText = msg;
+
+  if (toastTimeoutId) {
+    clearTimeout(toastTimeoutId);
+    toastTimeoutId = null;
+  }
+
+  if (msgEl) {
+    msgEl.innerText = msg;
+  } else {
+    toast.innerText = msg;
+  }
+
+  if (undoBtn) {
+    if (typeof options.onUndo === 'function') {
+      undoBtn.style.display = 'inline-flex';
+      undoBtn.onclick = () => {
+        options.onUndo();
+        toast.classList.remove('show');
+      };
+    } else {
+      undoBtn.style.display = 'none';
+      undoBtn.onclick = null;
+    }
+  }
+
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2400);
+  const duration = options.duration || 2400;
+  toastTimeoutId = setTimeout(() => {
+    toast.classList.remove('show');
+    toastTimeoutId = null;
+  }, duration);
 }

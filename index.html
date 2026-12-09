@@ -531,55 +531,24 @@
         <!-- SURFACE 1: TODAY'S SLATE (UNIFIED HIERARCHY: RED -> YELLOW -> GREEN) -->
         <!-- =============================================================== -->
         <section class="surface-view" id="view-today-slate">
-          
 
-
-          <!-- COMPACT NEXT-TASK SUGGESTION BAR -->
-          <div class="slate-next-suggestion-card chalk-card" id="slate-next-suggestion-card">
-            <div class="suggestion-card-left">
-              <div class="suggestion-sparkle-tag"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Ready when you are</div>
-              <h3 class="suggestion-task-title" id="suggestion-task-title">No tasks on today's slate</h3>
-              <div class="suggestion-meta-row" id="suggestion-meta-row">
-                <span class="suggestion-meta-pill" id="suggestion-meta-time"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg> 30m</span>
-                <span class="suggestion-meta-dot">•</span>
-                <span class="suggestion-meta-pill" id="suggestion-meta-steps">1 step</span>
-                <span class="suggestion-meta-dot">•</span>
-                <span class="suggestion-meta-pill" id="suggestion-meta-priority">Medium priority</span>
-              </div>
-            </div>
-            <div class="suggestion-actions-row">
-              <button type="button" class="chalk-btn primary-btn btn-suggestion-focus" id="btn-suggestion-focus">
-                <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Start Focusing
-              </button>
-              <button type="button" class="chalk-btn secondary-btn btn-suggestion-cycle" id="btn-suggestion-cycle" title="Choose another task for focus">
-                Choose Another
-              </button>
-            </div>
-          </div>
-
-          <div class="slate-tasks-section-header">
-            <div class="slate-tasks-title-wrap">
-              <h3 class="chalk-font slate-tasks-heading">Your Tasks (<span id="slate-total-count">0</span>)</h3>
-            </div>
-            <div class="slate-tasks-actions">
-              <button type="button" class="chalk-btn secondary-btn btn-toggle-add-form" id="btn-toggle-add-form">
-                <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> <span id="add-form-toggle-label">Add Task</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick-Add Slate Form -->
-          <div class="chalk-card quick-add-card" id="slate-quick-add-card">
+          <!-- PRIMARY ACTION: Quick-Add Slate Form -->
+          <div class="chalk-card quick-add-card quick-add-primary-card" id="slate-quick-add-card">
             <form id="today-add-form" class="quick-add-form">
               <div class="input-row-main">
                 <span class="chalk-prefix-glyph"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg></span>
-                <input type="text" id="task-title-input" class="chalk-input" placeholder="Write a task for today's slate..." required autocomplete="off">
+                <input type="text" id="task-title-input" class="chalk-input" placeholder="Add a task for today..." required autocomplete="off">
+                <button type="button" class="quick-options-toggle-btn" id="btn-slate-options-toggle" aria-expanded="false" aria-controls="slate-options-row" title="Configure priority, category & estimated time">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+                  <span class="quick-options-summary" id="slate-options-summary">High • Academic • 30m</span>
+                  <svg class="ui-icon options-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                </button>
                 <button type="submit" class="chalk-btn primary-btn">
-                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Pin to Slate
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Add Task
                 </button>
               </div>
 
-              <div class="input-controls-row">
+              <div class="input-controls-row" id="slate-options-row" style="display: none;">
                 <!-- Priority Selector (Discrete Dots) -->
                 <div class="control-group">
                   <label class="control-label">Priority:</label>
@@ -625,10 +594,55 @@
             </form>
           </div>
 
-          <!-- Unified Task List (Clean Single Stream: Red High -> Yellow Med -> Green Low) -->
+          <!-- COMPACT NEXT-TASK SUGGESTION BAR -->
+          <div class="slate-next-suggestion-card chalk-card" id="slate-next-suggestion-card">
+            <div class="suggestion-card-left">
+              <div class="suggestion-sparkle-tag"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Ready when you are</div>
+              <h3 class="suggestion-task-title" id="suggestion-task-title">No tasks on today's slate</h3>
+              <div class="suggestion-meta-row" id="suggestion-meta-row">
+                <span class="suggestion-meta-pill" id="suggestion-meta-time"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg> 30m</span>
+                <span class="suggestion-meta-dot">•</span>
+                <span class="suggestion-meta-pill" id="suggestion-meta-steps">1 step</span>
+                <span class="suggestion-meta-dot">•</span>
+                <span class="suggestion-meta-pill" id="suggestion-meta-priority">Medium priority</span>
+              </div>
+            </div>
+            <div class="suggestion-actions-row">
+              <button type="button" class="chalk-btn primary-btn btn-suggestion-focus" id="btn-suggestion-focus">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-play"></use></svg> Start Focusing
+              </button>
+              <button type="button" class="chalk-btn secondary-btn btn-suggestion-cycle" id="btn-suggestion-cycle" title="Choose another task for focus">
+                Choose Another
+              </button>
+            </div>
+          </div>
+
+          <div class="slate-tasks-section-header">
+            <div class="slate-tasks-title-wrap">
+              <h3 class="chalk-font slate-tasks-heading">Your Tasks (<span id="slate-total-count">0</span>)</h3>
+            </div>
+            <div class="slate-tasks-actions">
+              <button type="button" class="undo-eraser-btn undo-delete-pill" id="btn-undo-delete-today" style="display: none;" title="Restore last deleted task">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg> Undo Delete
+              </button>
+            </div>
+          </div>
+
+          <!-- Unified Task List (Pending First + Collapsible Completed Section) -->
           <div class="slate-task-workspace">
             <div id="unified-today-task-list" class="task-card-list">
-              <!-- Dynamically Populated in strict Priority Order -->
+              <!-- Dynamically Populated Pending Tasks in Priority Order -->
+            </div>
+
+            <!-- Collapsible Completed Tasks Section -->
+            <div class="slate-completed-section" id="slate-completed-section" style="display: none;">
+              <button type="button" class="slate-completed-toggle" id="btn-toggle-completed-collapse" aria-expanded="true" aria-controls="slate-completed-task-list">
+                <svg class="ui-icon completed-chevron" id="completed-collapse-icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                <span>Completed (<span id="slate-completed-count">0</span>)</span>
+              </button>
+              <div id="slate-completed-task-list" class="task-card-list slate-completed-list">
+                <!-- Dynamically Populated Completed Tasks -->
+              </div>
             </div>
           </div>
 
@@ -648,21 +662,24 @@
         <!-- SURFACE 2: UPCOMING TASKS (FUTURE OFFLOAD SHELF)                -->
         <!-- =============================================================== -->
         <section class="surface-view" id="view-upcoming-tasks">
-          
 
-
-          <!-- Upcoming Quick Add -->
-          <div class="chalk-card quick-add-card">
+          <!-- Upcoming Quick Add (Primary Action + Secondary Options) -->
+          <div class="chalk-card quick-add-card quick-add-primary-card">
             <form id="upcoming-add-form" class="quick-add-form">
               <div class="input-row-main">
                 <span class="chalk-prefix-glyph"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg></span>
-                <input type="text" id="upcoming-title-input" class="chalk-input" placeholder="Plan a task for a future date..." required>
+                <input type="text" id="upcoming-title-input" class="chalk-input" placeholder="Schedule a task for a future date..." required>
                 <input type="date" id="upcoming-date-input" class="chalk-date-picker" required>
+                <button type="button" class="quick-options-toggle-btn" id="btn-upcoming-options-toggle" aria-expanded="false" aria-controls="upcoming-options-row" title="Configure priority, category & estimated time">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+                  <span class="quick-options-summary" id="upcoming-options-summary">Medium • Academic • 45m</span>
+                  <svg class="ui-icon options-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                </button>
                 <button type="submit" class="chalk-btn primary-btn">
-                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-plus"></use></svg> Schedule Ahead
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-plus"></use></svg> Schedule Task
                 </button>
               </div>
-              <div class="input-controls-row">
+              <div class="input-controls-row" id="upcoming-options-row" style="display: none;">
                 <div class="control-group">
                   <label class="control-label">Priority:</label>
                   <div class="priority-pills">
@@ -696,7 +713,35 @@
             </form>
           </div>
 
-          <!-- Single Unified Compact Empty State (when 0 upcoming tasks exist) -->
+          <!-- View Switcher Bar: List View vs Weekly Calendar View -->
+          <div class="upcoming-view-controls" id="upcoming-view-controls">
+            <div class="upcoming-controls-left">
+              <div class="upcoming-week-nav" id="upcoming-week-nav" style="display: none;">
+                <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-week-prev" title="Previous Week" aria-label="Previous Week">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+                </button>
+                <span class="upcoming-week-range-label" id="upcoming-week-range-label">This Week</span>
+                <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-week-next" title="Next Week" aria-label="Next Week">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                </button>
+                <button type="button" class="chalk-btn secondary-btn week-today-btn" id="btn-week-today" title="Jump to current week">This Week</button>
+              </div>
+              <button type="button" class="undo-eraser-btn undo-delete-pill" id="btn-undo-delete-upcoming" style="display: none;" title="Restore last deleted task">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg> Undo Delete
+              </button>
+            </div>
+
+            <div class="upcoming-view-toggle" role="group" aria-label="Upcoming Tasks Layout">
+              <button type="button" class="upcoming-view-btn active" id="btn-upcoming-view-list" data-view="list">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-list-check"></use></svg> List
+              </button>
+              <button type="button" class="upcoming-view-btn" id="btn-upcoming-view-week" data-view="week">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Week
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Unified Compact Empty State (List View when 0 upcoming tasks exist) -->
           <div class="upcoming-unified-empty-state chalk-card" id="upcoming-unified-empty-state" style="display: none;">
             <div class="empty-state-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg></div>
             <div class="empty-state-text">
@@ -705,7 +750,7 @@
             </div>
           </div>
 
-          <!-- Upcoming Date Columns (4 Groups: Tomorrow, Later This Week, Next Week, Later) -->
+          <!-- Upcoming Date Columns (Existing List View: 4 Groups) -->
           <div class="upcoming-buckets-grid">
             
             <!-- Bucket 1: Tomorrow -->
@@ -764,6 +809,11 @@
               </div>
             </div>
 
+          </div>
+
+          <!-- Optional Weekly Calendar View (Monday - Sunday Grid) -->
+          <div class="upcoming-week-calendar" id="upcoming-week-calendar-view" style="display: none;">
+            <!-- Dynamically Populated 7-Day Columns -->
           </div>
         </section>
 
@@ -1583,7 +1633,10 @@
 
   <!-- Toast Notification / Eraser Particle Container -->
   <div class="chalk-dust-container" id="dust-emitter"></div>
-  <div class="chalk-toast" id="chalk-toast"></div>
+  <div class="chalk-toast" id="chalk-toast" role="status" aria-live="polite">
+    <span id="chalk-toast-msg"></span>
+    <button type="button" id="chalk-toast-undo-btn" class="chalk-toast-undo-btn" style="display: none;">Undo</button>
+  </div>
 
   <script src="app.js"></script>
 </body>
