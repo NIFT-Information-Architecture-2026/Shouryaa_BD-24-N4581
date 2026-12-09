@@ -75,29 +75,26 @@ const BotanicalSpeciesLibrary = {
   renderMeadowPlant(speciesKey, stage, ctx = {}) {
     const { isToday = false, isFuture = false, day = 1, specimenName = '' } = ctx;
 
-    // STAGE 0: RESTING SEED
+    // STAGE 0: RESTING SEED (Neutral calm earth & dormant seed study)
     if (stage === 0) {
-      const whisperText = isFuture ? 'Seed' : 'Resting';
-      const whisperColor = isToday ? 'var(--chalk-amber)' : 'var(--text-muted)';
-      const whisperOpacity = isToday ? '0.9' : (isFuture ? '0.5' : '0.75');
-      const moundStroke = isFuture ? 'stroke-dasharray="3,2" opacity="0.65"' : '';
-      const seedOpacity = isFuture ? '0.45' : '0.7';
+      const moundStroke = isFuture ? 'stroke-dasharray="3,2" opacity="0.55"' : 'opacity="0.72"';
+      const seedOpacity = isFuture ? '0.45' : '0.78';
 
-      let seedDetail = `<ellipse class="plant-seed" cx="0" cy="217" rx="4" ry="2.5" fill="#FAF0CA" opacity="${seedOpacity}" stroke="var(--chalk-amber)" stroke-width="1" />`;
+      let seedDetail = `<ellipse class="plant-seed" cx="0" cy="217" rx="4.5" ry="2.6" fill="var(--botanical-soil)" opacity="${seedOpacity}" stroke="var(--botanical-outline)" stroke-width="1.1" />`;
       if (speciesKey === 'sunflower') {
-        seedDetail = `<ellipse class="plant-seed" cx="0" cy="217" rx="5" ry="3" fill="#2E1D0E" stroke="#FAF0CA" stroke-width="1.2" opacity="${seedOpacity}" />`;
-      } else if (speciesKey === 'tulip') {
+        seedDetail = `<ellipse class="plant-seed" cx="0" cy="217" rx="5.2" ry="3" fill="#2E1D0E" stroke="var(--botanical-outline)" stroke-width="1.2" opacity="${seedOpacity}" />`;
+      } else if (speciesKey === 'tulip' || speciesKey === 'iris') {
         seedDetail = `
-          <path class="plant-seed" d="M -4 219 C -5 214 0 211 0 211 C 0 211 5 214 4 219 Z" fill="#D4A373" stroke="#FAF0CA" stroke-width="1" opacity="${seedOpacity}" />
-          <path d="M 0 219 Q 0 224 -2 227" stroke="var(--chalk-amber)" stroke-width="1" fill="none" opacity="0.6" />
+          <path class="plant-seed" d="M -4.2 219 C -5 213 0 210 0 210 C 0 210 5 213 4.2 219 Z" fill="var(--botanical-soil)" stroke="var(--botanical-outline)" stroke-width="1.1" opacity="${seedOpacity}" />
+          <path d="M 0 219 Q 0 224 -2 227" stroke="var(--botanical-soil)" stroke-width="1" fill="none" opacity="0.6" />
         `;
       }
 
       return `
-        <path class="plant-soil-mound" d="M -22 215 Q 0 206 22 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" ${moundStroke} />
+        <path class="plant-soil-mound" d="M -22 215 Q 0 206 22 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--botanical-outline)" stroke-width="1.6" ${moundStroke} />
         ${seedDetail}
-        <circle cx="-7" cy="218" r="0.9" fill="var(--border-chalk)" opacity="0.5" />
-        <circle cx="8" cy="216" r="0.9" fill="var(--border-chalk)" opacity="0.5" />
+        <circle cx="-8" cy="218" r="1" fill="var(--botanical-soil)" opacity="0.5" />
+        <circle cx="9" cy="216" r="1" fill="var(--botanical-soil)" opacity="0.5" />
       `;
     }
 
@@ -105,47 +102,54 @@ const BotanicalSpeciesLibrary = {
     if (stage === 1) {
       let leafMorph = `
         <g class="plant-leaves">
-          <path d="M 0 178 C -14 173 -22 179 -19 187 C -14 191 -6 186 0 180 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+          <path d="M 0 178 C -15 172 -23 179 -20 188 C -14 192 -6 186 0 180 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           <path d="M 0 179 Q -9 182 -16 186" stroke="var(--chalk-mint)" stroke-width="1" fill="none" opacity="0.8" />
-          <path d="M 0 178 C 14 173 22 179 19 187 C 14 191 6 186 0 180 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+          <path d="M 0 178 C 15 172 23 179 20 188 C 14 192 6 186 0 180 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           <path d="M 0 179 Q 9 182 16 186" stroke="var(--chalk-mint)" stroke-width="1" fill="none" opacity="0.8" />
         </g>
       `;
       let stemStroke = `stroke-width="2.6"`;
       if (speciesKey === 'sunflower') {
-        stemStroke = `stroke-width="3.4"`;
-      } else if (speciesKey === 'lavender') {
+        stemStroke = `stroke-width="3.5"`;
+      } else if (speciesKey === 'lavender' || speciesKey === 'cornflower') {
         leafMorph = `
           <g class="plant-leaves">
-            <line x1="0" y1="182" x2="-14" y2="175" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="182" x2="14" y2="175" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="182" x2="-15" y2="174" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="182" x2="15" y2="174" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
           </g>
         `;
-      } else if (speciesKey === 'iris') {
+      } else if (speciesKey === 'iris' || speciesKey === 'tulip' || speciesKey === 'bluebell') {
         leafMorph = `
           <g class="plant-leaves">
-            <path d="M -3 215 L -6 175 L 0 170 L 6 175 L 3 215 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M -3 215 L -7 174 L 0 168 L 7 174 L 3 215 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          </g>
+        `;
+      } else if (speciesKey === 'cosmos' || speciesKey === 'anemone') {
+        leafMorph = `
+          <g class="plant-leaves">
+            <path d="M 0 182 Q -10 177 -17 172 M -9 178 L -13 169 M -12 176 L -16 182" stroke="var(--chalk-mint)" stroke-width="1.6" stroke-linecap="round" fill="none" />
+            <path d="M 0 182 Q 10 177 17 172 M 9 178 L 13 169 M 12 176 L 16 182" stroke="var(--chalk-mint)" stroke-width="1.6" stroke-linecap="round" fill="none" />
           </g>
         `;
       }
 
       return `
-        <path class="plant-soil-mound" d="M -20 215 Q 0 207 20 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" />
-        <path class="plant-stem" d="M 0 215 Q 1 195 0 178" stroke="var(--chalk-mint)" ${stemStroke} stroke-linecap="round" fill="none" />
+        <path class="plant-soil-mound" d="M -20 215 Q 0 207 20 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--botanical-outline)" stroke-width="1.6" />
+        <path class="plant-stem" d="M 0 215 Q 1 195 0 176" stroke="var(--chalk-mint)" ${stemStroke} stroke-linecap="round" fill="none" />
         ${leafMorph}
       `;
     }
 
     // STAGE 2: BRANCHING STEM
     if (stage === 2) {
-      let stemPath = `M 0 215 Q -2 180 0 145`;
+      let stemPath = `M 0 215 Q -2 180 0 144`;
       let stemWidth = `2.6`;
       let leaves = `
         <g class="plant-leaves">
-          <path d="M -1 195 C -19 190 -28 197 -24 205 C -16 208 -7 202 -1 196 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 0 188 C 19 183 28 189 25 197 C 18 201 7 195 0 190 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M -1 170 C -17 163 -25 169 -21 177 C -14 180 -6 175 -1 171 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 0 163 C 16 156 23 162 21 170 C 15 173 6 168 0 164 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M -1 195 C -20 190 -29 197 -25 206 C -16 209 -7 202 -1 196 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M 0 188 C 20 183 29 189 26 198 C 18 202 7 195 0 190 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M -1 170 C -18 163 -26 169 -22 178 C -14 181 -6 175 -1 171 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M 0 163 C 17 156 24 162 22 171 C 15 174 6 168 0 164 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
         </g>
       `;
 
@@ -154,36 +158,36 @@ const BotanicalSpeciesLibrary = {
         stemWidth = `3.6`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -1 185 C -28 172 -34 192 -20 202 C -8 204 -3 194 -1 187 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 1 165 C 28 152 34 172 20 182 C 8 184 3 174 1 167 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M -1 185 C -29 172 -35 192 -21 202 C -8 204 -3 194 -1 187 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 1 165 C 29 152 35 172 21 182 C 8 184 3 174 1 167 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           </g>
         `;
-      } else if (speciesKey === 'lavender') {
+      } else if (speciesKey === 'lavender' || speciesKey === 'cornflower') {
         stemPath = `M 0 215 L 0 138`;
         leaves = `
           <g class="plant-leaves">
-            <line x1="0" y1="195" x2="-18" y2="188" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="195" x2="18" y2="188" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="175" x2="-20" y2="167" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="175" x2="20" y2="167" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="155" x2="-16" y2="148" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="0" y1="155" x2="16" y2="148" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="0" y1="195" x2="-19" y2="188" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="195" x2="19" y2="188" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="175" x2="-21" y2="167" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="175" x2="21" y2="167" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="155" x2="-17" y2="148" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="0" y1="155" x2="17" y2="148" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
           </g>
         `;
       } else if (speciesKey === 'tulip') {
         stemPath = `M 0 215 Q -1 180 0 148`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -2 215 C -26 195 -22 155 -12 142 C -15 165 -10 190 -2 210 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 2 215 C 26 195 22 155 12 142 C 15 165 10 190 2 210 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M -2 215 C -26 195 -22 155 -12 142 C -15 165 -10 190 -2 210 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 2 215 C 26 195 22 155 12 142 C 15 165 10 190 2 210 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           </g>
         `;
       } else if (speciesKey === 'iris') {
         stemPath = `M 0 215 L 0 135`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -4 215 L -14 130 L -8 150 L -2 215 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 4 215 L 14 125 L 8 145 L 2 215 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M -4 215 L -14 130 L -8 150 L -2 215 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 4 215 L 14 125 L 8 145 L 2 215 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
           </g>
         `;
       } else if (speciesKey === 'bluebell') {
@@ -194,17 +198,17 @@ const BotanicalSpeciesLibrary = {
             <path d="M 4 215 C 24 200 18 175 8 165 C 12 185 6 200 2 215" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
           </g>
         `;
-      } else if (speciesKey === 'cosmos') {
+      } else if (speciesKey === 'cosmos' || speciesKey === 'poppy') {
         leaves = `
           <g class="plant-leaves">
-            <path d="M 0 185 Q -12 180 -22 172 M -12 180 L -18 168 M -16 176 L -20 184" stroke="var(--chalk-mint)" stroke-width="1.4" fill="none" />
-            <path d="M 0 168 Q 12 163 22 155 M 12 163 L 18 151 M 16 159 L 20 167" stroke="var(--chalk-mint)" stroke-width="1.4" fill="none" />
+            <path d="M 0 185 Q -12 180 -23 172 M -12 180 L -18 168 M -16 176 L -21 185" stroke="var(--chalk-mint)" stroke-width="1.5" stroke-linecap="round" fill="none" />
+            <path d="M 0 168 Q 12 163 23 155 M 12 163 L 18 151 M 16 159 L 21 168" stroke="var(--chalk-mint)" stroke-width="1.5" stroke-linecap="round" fill="none" />
           </g>
         `;
       }
 
       return `
-        <path class="plant-soil-mound" d="M -18 215 Q 0 209 18 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" />
+        <path class="plant-soil-mound" d="M -18 215 Q 0 209 18 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--botanical-outline)" stroke-width="1.6" />
         <path class="plant-stem" d="${stemPath}" stroke="var(--chalk-mint)" stroke-width="${stemWidth}" stroke-linecap="round" fill="none" />
         ${leaves}
       `;
@@ -217,8 +221,8 @@ const BotanicalSpeciesLibrary = {
       let stemWidth = `2.6`;
       let leaves = `
         <g class="plant-leaves">
-          <path d="M -1 185 C -19 178 -27 188 -19 195 C -11 196 -5 190 -1 186 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 0 172 C 19 165 25 174 19 182 C 11 183 5 177 0 173 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M -1 185 C -19 178 -27 188 -19 195 C -11 196 -5 190 -1 186 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M 0 172 C 19 165 25 174 19 182 C 11 183 5 177 0 173 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
         </g>
       `;
 
@@ -226,9 +230,9 @@ const BotanicalSpeciesLibrary = {
         stemD = `M 0 215 L 0 95`;
         budPath = `
           <g class="plant-bud">
-            <ellipse cx="0" cy="90" rx="3.5" ry="4.5" fill="rgba(179, 136, 255, 0.5)" stroke="#B388FF" stroke-width="1.6" />
-            <ellipse cx="0" cy="80" rx="3.2" ry="4.5" fill="rgba(179, 136, 255, 0.5)" stroke="#B388FF" stroke-width="1.6" />
-            <ellipse cx="0" cy="71" rx="2.8" ry="4" fill="rgba(179, 136, 255, 0.5)" stroke="#B388FF" stroke-width="1.6" />
+            <ellipse cx="0" cy="90" rx="3.8" ry="4.8" fill="rgba(179, 136, 255, 0.52)" stroke="#B388FF" stroke-width="1.6" />
+            <ellipse cx="0" cy="80" rx="3.4" ry="4.8" fill="rgba(179, 136, 255, 0.52)" stroke="#B388FF" stroke-width="1.6" />
+            <ellipse cx="0" cy="71" rx="3" ry="4.2" fill="rgba(179, 136, 255, 0.52)" stroke="#B388FF" stroke-width="1.6" />
             <path d="M 0 65 L 0 58" stroke="#B388FF" stroke-width="2" stroke-linecap="round" />
           </g>
         `;
@@ -237,13 +241,13 @@ const BotanicalSpeciesLibrary = {
         stemWidth = `3.6`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -2 170 C -32 155 -40 176 -26 190 C -12 192 -5 180 -2 172 Z" fill="rgba(6, 214, 160, 0.24)" stroke="var(--chalk-mint)" stroke-width="2.2" />
-            <path d="M 1 140 C 32 125 40 146 26 160 C 12 162 5 150 1 142 Z" fill="rgba(6, 214, 160, 0.24)" stroke="var(--chalk-mint)" stroke-width="2.2" />
+            <path d="M -2 170 C -32 155 -40 176 -26 190 C -12 192 -5 180 -2 172 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.2" />
+            <path d="M 1 140 C 32 125 40 146 26 160 C 12 162 5 150 1 142 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.2" />
           </g>
         `;
         budPath = `
           <g class="plant-bud">
-            <circle cx="0" cy="84" r="10" fill="rgba(255, 209, 102, 0.3)" stroke="#FFD166" stroke-width="2" />
+            <circle cx="0" cy="84" r="10.5" fill="rgba(255, 209, 102, 0.34)" stroke="#F4A261" stroke-width="2" />
             <path d="M -10 84 Q -16 76 -8 72 M 10 84 Q 16 76 8 72 M -6 94 Q -10 102 0 98 M 6 94 Q 10 102 0 98" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
             <circle cx="0" cy="84" r="5" fill="#3D1E06" stroke="#FFD166" stroke-width="1" />
           </g>
@@ -252,35 +256,35 @@ const BotanicalSpeciesLibrary = {
         stemD = `M 0 215 Q -1 165 0 112`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -2 215 C -28 190 -24 148 -14 135 C -16 160 -10 185 -2 210 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 2 215 C 28 190 24 148 14 135 C 16 160 10 185 2 210 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M -2 215 C -28 190 -24 148 -14 135 C -16 160 -10 185 -2 210 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 2 215 C 28 190 24 148 14 135 C 16 160 10 185 2 210 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           </g>
         `;
         budPath = `
           <g class="plant-bud">
-            <path d="M -6 112 C -12 98 -4 84 0 80 C 4 84 12 98 6 112 Z" fill="rgba(255, 92, 138, 0.4)" stroke="#FF5C8A" stroke-width="2.2" />
-            <path d="M 0 112 Q 0 96 0 80" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+            <path d="M -6.5 112 C -12.5 98 -4 84 0 80 C 4 84 12.5 98 6.5 112 Z" fill="rgba(255, 92, 138, 0.42)" stroke="#FF5C8A" stroke-width="2.2" />
+            <path d="M 0 112 Q 0 96 0 80" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
           </g>
         `;
       } else if (speciesKey === 'bluebell') {
         stemD = `M 0 215 Q -4 160 0 125 Q 4 100 -12 95`;
         budPath = `
           <g class="plant-bud">
-            <ellipse cx="-10" cy="102" rx="4" ry="6" transform="rotate(25 -10 102)" fill="rgba(67, 97, 238, 0.4)" stroke="#4361EE" stroke-width="2" />
-            <ellipse cx="-3" cy="112" rx="3.5" ry="5.5" transform="rotate(20 -3 112)" fill="rgba(67, 97, 238, 0.4)" stroke="#4361EE" stroke-width="2" />
+            <ellipse cx="-10" cy="102" rx="4.2" ry="6.2" transform="rotate(25 -10 102)" fill="rgba(67, 97, 238, 0.44)" stroke="#4361EE" stroke-width="2" />
+            <ellipse cx="-3" cy="112" rx="3.8" ry="5.8" transform="rotate(20 -3 112)" fill="rgba(67, 97, 238, 0.44)" stroke="#4361EE" stroke-width="2" />
           </g>
         `;
       } else if (speciesKey === 'iris') {
         stemD = `M 0 215 L 0 108`;
         leaves = `
           <g class="plant-leaves">
-            <path d="M -5 215 L -16 115 L -9 140 L -2 215 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 5 215 L 16 110 L 9 135 L 2 215 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M -5 215 L -16 115 L -9 140 L -2 215 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 5 215 L 16 110 L 9 135 L 2 215 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
           </g>
         `;
         budPath = `
           <g class="plant-bud">
-            <path d="M -5 108 C -8 92 0 76 0 72 C 0 76 8 92 5 108 Z" fill="rgba(114, 9, 183, 0.4)" stroke="#7209B7" stroke-width="2" />
+            <path d="M -5 108 C -8 92 0 76 0 72 C 0 76 8 92 5 108 Z" fill="rgba(114, 9, 183, 0.45)" stroke="#7209B7" stroke-width="2" />
             <path d="M -4 108 Q -8 116 0 114 Q 8 116 4 108" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
           </g>
         `;
@@ -288,9 +292,31 @@ const BotanicalSpeciesLibrary = {
         stemD = `M 0 215 Q 4 160 0 118 Q -4 105 -12 106`;
         budPath = `
           <g class="plant-bud">
-            <ellipse cx="-12" cy="112" rx="6" ry="7.5" fill="rgba(230, 57, 70, 0.35)" stroke="#E63946" stroke-width="2.2" />
-            <path d="M -12 105 Q -14 112 -12 119" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+            <ellipse cx="-12" cy="112" rx="6.2" ry="7.8" fill="rgba(230, 57, 70, 0.42)" stroke="#E63946" stroke-width="2.2" />
+            <path d="M -12 105 Q -14 112 -12 119" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
             <path d="M -16 108 Q -10 106 -8 108" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'cornflower') {
+        budPath = `
+          <g class="plant-bud">
+            <path d="M -6 118 C -8 110 0 106 0 106 C 0 106 8 110 6 118 Z" fill="#2B4C3F" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" />
+            <path d="M -4 107 L -6 96 L 0 100 L 6 96 L 4 107 Z" fill="#0077B6" stroke="var(--botanical-petal-stroke)" stroke-width="0.9" />
+          </g>
+        `;
+      } else if (speciesKey === 'calendula') {
+        budPath = `
+          <g class="plant-bud">
+            <circle cx="0" cy="108" r="9" fill="rgba(247, 127, 0, 0.42)" stroke="#F77F00" stroke-width="2" />
+            <circle cx="0" cy="108" r="4.5" fill="#FCBF49" />
+          </g>
+        `;
+      } else if (speciesKey === 'forget-me-not') {
+        stemD = `M 0 215 Q -2 165 0 120 Q 5 104 12 106`;
+        budPath = `
+          <g class="plant-bud">
+            <circle cx="2" cy="110" r="4" fill="#48CAE4" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <circle cx="10" cy="106" r="3.4" fill="#F4A6C1" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
           </g>
         `;
       } else {
@@ -299,13 +325,13 @@ const BotanicalSpeciesLibrary = {
             <path d="M -3 122 C -10 116 -9 107 -1 112" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
             <path d="M 3 122 C 10 116 9 107 1 112" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
             <path d="M 0 116 C -9 104 -5 92 0 86 C 5 92 9 104 0 116 Z" fill="rgba(239, 71, 111, 0.35)" stroke="#EF476F" stroke-width="2.2" />
-            <path d="M 0 108 Q 0 92 0 88" stroke="#FAF0CA" stroke-width="1" fill="none" opacity="0.8" />
+            <path d="M 0 108 Q 0 92 0 88" stroke="var(--botanical-petal-stroke)" stroke-width="1" fill="none" opacity="0.8" />
           </g>
         `;
       }
 
       return `
-        <path class="plant-soil-mound" d="M -18 215 Q 0 209 18 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--text-primary)" stroke-width="1.8" />
+        <path class="plant-soil-mound" d="M -18 215 Q 0 209 18 215 Z" fill="var(--bg-surface-elevated)" stroke="var(--botanical-outline)" stroke-width="1.6" />
         <path class="plant-stem" d="${stemD}" stroke="var(--chalk-mint)" stroke-width="${stemWidth}" stroke-linecap="round" fill="none" />
         ${leaves}
         ${budPath}
@@ -323,7 +349,7 @@ const BotanicalSpeciesLibrary = {
         const petals = [];
         for (let i = 0; i < 16; i++) {
           const angle = i * 22.5;
-          petals.push(`<ellipse cx="0" cy="-18" rx="3.6" ry="10" transform="rotate(${angle} 0 0)" fill="#FFFFFF" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />`);
+          petals.push(`<ellipse cx="0" cy="-18" rx="3.6" ry="10" transform="rotate(${angle} 0 0)" fill="var(--botanical-ivory)" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />`);
         }
         return `
           <path class="plant-stem" d="M 0 215 Q -2 155 0 102" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
@@ -336,12 +362,12 @@ const BotanicalSpeciesLibrary = {
               ${petals.join('\n')}
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="9" fill="#FFD166" stroke="#FAF0CA" stroke-width="2" />
+              <circle cx="0" cy="0" r="9" fill="#FFD166" stroke="var(--botanical-petal-stroke)" stroke-width="2" />
               <circle cx="0" cy="0" r="5.5" fill="none" stroke="#B78103" stroke-width="1.2" stroke-dasharray="2,1.5" />
             </g>
           </g>
           <g class="plant-sparkles">
-            <text x="-24" y="82" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
+            <text x="-24" y="82" font-family="'Kalam', cursive" font-size="12" fill="var(--botanical-cream)">✦</text>
             <text x="22" y="86" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
@@ -359,10 +385,10 @@ const BotanicalSpeciesLibrary = {
         ];
         const spikeWhorls = tiers.map(t => `
           <g transform="translate(0, ${t.y})">
-            <ellipse cx="-5" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.8" opacity="0.95" />
-            <ellipse cx="5" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.8" opacity="0.95" />
-            <ellipse cx="0" cy="-2" rx="${t.rx * 0.6}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.9" opacity="0.95" />
-            <circle cx="0" cy="-1" r="1.5" fill="#FAF0CA" opacity="0.8" />
+            <ellipse cx="-5" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" opacity="0.95" />
+            <ellipse cx="5" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" opacity="0.95" />
+            <ellipse cx="0" cy="-2" rx="${t.rx * 0.6}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.9" opacity="0.95" />
+            <circle cx="0" cy="-1" r="1.5" fill="var(--botanical-ivory)" opacity="0.8" />
           </g>
         `).join('\n');
 
@@ -382,12 +408,12 @@ const BotanicalSpeciesLibrary = {
             ${spikeWhorls}
           </g>
           <g class="plant-bloom-core">
-            <path d="M 0 48 L 0 42" stroke="#FAF0CA" stroke-width="1.8" stroke-linecap="round" />
-            <circle cx="0" cy="42" r="2.2" fill="#FAF0CA" />
+            <path d="M 0 48 L 0 42" stroke="var(--botanical-petal-stroke)" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="0" cy="42" r="2.2" fill="var(--botanical-cream)" />
           </g>
           <g class="plant-sparkles">
             <text x="-18" y="44" font-family="'Kalam', cursive" font-size="12" fill="#B388FF">✦</text>
-            <text x="16" y="58" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="16" y="58" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -402,15 +428,15 @@ const BotanicalSpeciesLibrary = {
           </g>
           <g transform="translate(0, 88)">
             <g class="plant-petals">
-              <path d="M 0 0 C -22 -6 -28 -28 0 -26 C 28 -28 22 -6 0 0 Z" fill="#E63946" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C -32 -10 -34 16 -12 20 C -2 14 0 6 0 0 Z" fill="#D90429" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C 32 -10 34 16 12 20 C 2 14 0 6 0 0 Z" fill="#D90429" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C -18 18 -10 26 0 26 C 10 26 18 18 0 0 Z" fill="#FF4D6D" opacity="0.92" stroke="#FAF0CA" stroke-width="1.2" />
+              <path d="M 0 0 C -22 -6 -28 -28 0 -26 C 28 -28 22 -6 0 0 Z" fill="#E63946" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 0 0 C -32 -10 -34 16 -12 20 C -2 14 0 6 0 0 Z" fill="#D90429" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 0 0 C 32 -10 34 16 12 20 C 2 14 0 6 0 0 Z" fill="#D90429" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 0 0 C -18 18 -10 26 0 26 C 10 26 18 18 0 0 Z" fill="#FF4D6D" opacity="0.92" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="8" fill="#1D1E2C" stroke="#FAF0CA" stroke-width="1.4" />
-              <circle cx="0" cy="0" r="12" fill="none" stroke="#FAF0CA" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.85" />
-              <path d="M -4 -4 L 4 4 M -4 4 L 4 -4 M 0 -5 L 0 5 M -5 0 L 5 0" stroke="#FAF0CA" stroke-width="1" />
+              <circle cx="0" cy="0" r="8" fill="#1D1E2C" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <circle cx="0" cy="0" r="12" fill="none" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.85" />
+              <path d="M -4 -4 L 4 4 M -4 4 L 4 -4 M 0 -5 L 0 5 M -5 0 L 5 0" stroke="var(--botanical-ivory)" stroke-width="1" />
             </g>
           </g>
           <g class="plant-sparkles">
@@ -430,19 +456,19 @@ const BotanicalSpeciesLibrary = {
           </g>
           <g transform="translate(0, 92)">
             <g class="plant-petals">
-              <path d="M -16 6 C -22 -14 -12 -34 0 -36 C 12 -34 22 -14 16 6 Z" fill="#F72585" opacity="0.9" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -16 6 C -20 -10 -16 -28 -6 -32 C -2 -14 -4 0 0 6 Z" fill="#FF5C8A" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
-              <path d="M 16 6 C 20 -10 16 -28 6 -32 C 2 -14 4 0 0 6 Z" fill="#FF5C8A" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
-              <path d="M -9 6 C -10 -12 -5 -30 0 -34 C 5 -30 10 -12 9 6 Z" fill="#FF85A1" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
+              <path d="M -16 6 C -22 -14 -12 -34 0 -36 C 12 -34 22 -14 16 6 Z" fill="#F72585" opacity="0.9" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -16 6 C -20 -10 -16 -28 -6 -32 C -2 -14 -4 0 0 6 Z" fill="#FF5C8A" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <path d="M 16 6 C 20 -10 16 -28 6 -32 C 2 -14 4 0 0 6 Z" fill="#FF5C8A" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <path d="M -9 6 C -10 -12 -5 -30 0 -34 C 5 -30 10 -12 9 6 Z" fill="#FF85A1" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
             </g>
             <g class="plant-bloom-core">
-              <path d="M 0 0 L 0 -16" stroke="#FAF0CA" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M 0 0 L 0 -16" stroke="var(--botanical-petal-stroke)" stroke-width="1.6" stroke-linecap="round" />
               <circle cx="0" cy="-16" r="2" fill="var(--chalk-amber)" />
             </g>
           </g>
           <g class="plant-sparkles">
             <text x="-22" y="60" font-family="'Kalam', cursive" font-size="12" fill="#FF85A1">✦</text>
-            <text x="20" y="64" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="20" y="64" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -454,8 +480,8 @@ const BotanicalSpeciesLibrary = {
           const angle = i * 45;
           petals.push(`
             <g transform="rotate(${angle} 0 0)">
-              <path d="M -5 -6 C -8 -16 -6 -24 0 -26 C 6 -24 8 -16 5 -6 Z" fill="#E07A5F" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M -3 -25 L -2 -28 L 0 -26 L 2 -28 L 3 -25" stroke="#FAF0CA" stroke-width="1" fill="none" />
+              <path d="M -5 -6 C -8 -16 -6 -24 0 -26 C 6 -24 8 -16 5 -6 Z" fill="#E07A5F" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M -3 -25 L -2 -28 L 0 -26 L 2 -28 L 3 -25" stroke="var(--botanical-petal-stroke)" stroke-width="1" fill="none" />
             </g>
           `);
         }
@@ -470,13 +496,13 @@ const BotanicalSpeciesLibrary = {
               ${petals.join('\n')}
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="7.5" fill="#4A2E1B" stroke="#FAF0CA" stroke-width="1.4" />
-              <circle cx="0" cy="0" r="4" fill="var(--chalk-amber)" stroke="#FAF0CA" stroke-width="0.8" />
+              <circle cx="0" cy="0" r="7.5" fill="#4A2E1B" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <circle cx="0" cy="0" r="4" fill="var(--chalk-amber)" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" />
             </g>
           </g>
           <g class="plant-sparkles">
             <text x="-24" y="74" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
-            <text x="22" y="78" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="22" y="78" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -502,15 +528,15 @@ const BotanicalSpeciesLibrary = {
             </g>
             <g class="plant-bloom-core">
               <circle cx="0" cy="0" r="14.5" fill="#2E1D0E" stroke="#FFD166" stroke-width="2.4" />
-              <circle cx="0" cy="0" r="10.5" fill="none" stroke="#FAF0CA" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.8" />
+              <circle cx="0" cy="0" r="10.5" fill="none" stroke="var(--botanical-ivory)" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.8" />
               <circle cx="0" cy="0" r="6.5" fill="none" stroke="#FFD166" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.8" />
-              <circle cx="0" cy="0" r="2.8" fill="#FAF0CA" />
+              <circle cx="0" cy="0" r="2.8" fill="var(--botanical-ivory)" />
             </g>
           </g>
           <g class="plant-sparkles">
             <text x="-38" y="44" font-family="'Kalam', cursive" font-size="14" fill="var(--chalk-amber)">✦</text>
             <text x="36" y="48" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
-            <text x="20" y="24" font-family="'Kalam', cursive" font-size="14" fill="#FAF0CA">✦</text>
+            <text x="20" y="24" font-family="'Kalam', cursive" font-size="14" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -525,28 +551,28 @@ const BotanicalSpeciesLibrary = {
           </g>
           <g class="plant-petals">
             <g transform="translate(-16, 88) rotate(30)">
-              <path d="M 0 0 C -6 6 -8 16 -10 20 C -4 18 0 18 2 20 C 0 16 -2 6 0 0 Z" fill="#4361EE" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -10 20 Q -6 17 -4 21 Q -2 18 2 20" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+              <path d="M 0 0 C -6 6 -8 16 -10 20 C -4 18 0 18 2 20 C 0 16 -2 6 0 0 Z" fill="#4361EE" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -10 20 Q -6 17 -4 21 Q -2 18 2 20" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
             </g>
             <g transform="translate(-8, 98) rotate(22)">
-              <path d="M 0 0 C -7 8 -10 18 -12 24 C -5 22 0 22 3 24 C 0 18 -3 8 0 0 Z" fill="#3A0CA3" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -12 24 Q -7 20 -4 25 Q -1 21 3 24" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+              <path d="M 0 0 C -7 8 -10 18 -12 24 C -5 22 0 22 3 24 C 0 18 -3 8 0 0 Z" fill="#3A0CA3" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -12 24 Q -7 20 -4 25 Q -1 21 3 24" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
             </g>
             <g transform="translate(0, 114) rotate(15)">
-              <path d="M 0 0 C -8 8 -11 20 -13 26 C -6 24 0 24 3 26 C 0 20 -4 8 0 0 Z" fill="#4361EE" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -13 26 Q -8 22 -4 27 Q 0 23 3 26" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+              <path d="M 0 0 C -8 8 -11 20 -13 26 C -6 24 0 24 3 26 C 0 20 -4 8 0 0 Z" fill="#4361EE" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -13 26 Q -8 22 -4 27 Q 0 23 3 26" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
             </g>
             <g transform="translate(2, 132) rotate(10)">
-              <path d="M 0 0 C -7 7 -10 18 -11 23 C -5 21 0 21 3 23 C 0 18 -3 7 0 0 Z" fill="#4CC9F0" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -11 23 Q -6 20 -3 24 Q 0 20 3 23" stroke="#FAF0CA" stroke-width="1.2" fill="none" />
+              <path d="M 0 0 C -7 7 -10 18 -11 23 C -5 21 0 21 3 23 C 0 18 -3 7 0 0 Z" fill="#4CC9F0" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -11 23 Q -6 20 -3 24 Q 0 20 3 23" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
             </g>
           </g>
           <g class="plant-bloom-core">
-            <circle cx="-16" cy="88" r="2.5" fill="#FAF0CA" />
+            <circle cx="-16" cy="88" r="2.5" fill="var(--botanical-cream)" />
           </g>
           <g class="plant-sparkles">
             <text x="-26" y="74" font-family="'Kalam', cursive" font-size="12" fill="#4CC9F0">✦</text>
-            <text x="18" y="94" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="18" y="94" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -561,18 +587,18 @@ const BotanicalSpeciesLibrary = {
           </g>
           <g transform="translate(0, 80)">
             <g class="plant-petals">
-              <path d="M 0 -4 C -8 -16 -12 -34 0 -40 C 12 -34 8 -16 0 -4 Z" fill="#9D4EDD" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -3 -4 C -18 -14 -24 -28 -12 -34 C -4 -24 0 -12 -3 -4 Z" fill="#7209B7" opacity="0.9" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 3 -4 C 18 -14 24 -28 12 -34 C 4 -24 0 -12 3 -4 Z" fill="#7209B7" opacity="0.9" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C -14 6 -24 24 -16 32 C -8 26 -2 14 0 0 Z" fill="#560BAD" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
-              <path d="M 0 0 C 14 6 24 24 16 32 C 8 26 2 14 0 0 Z" fill="#560BAD" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
-              <path d="M 0 0 C -6 12 -8 30 0 36 C 8 30 6 12 0 0 Z" fill="#3F37C9" opacity="0.95" stroke="#FAF0CA" stroke-width="1.4" />
+              <path d="M 0 -4 C -8 -16 -12 -34 0 -40 C 12 -34 8 -16 0 -4 Z" fill="#9D4EDD" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -3 -4 C -18 -14 -24 -28 -12 -34 C -4 -24 0 -12 -3 -4 Z" fill="#7209B7" opacity="0.9" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 3 -4 C 18 -14 24 -28 12 -34 C 4 -24 0 -12 3 -4 Z" fill="#7209B7" opacity="0.9" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 0 0 C -14 6 -24 24 -16 32 C -8 26 -2 14 0 0 Z" fill="#560BAD" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <path d="M 0 0 C 14 6 24 24 16 32 C 8 26 2 14 0 0 Z" fill="#560BAD" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
+              <path d="M 0 0 C -6 12 -8 30 0 36 C 8 30 6 12 0 0 Z" fill="#3F37C9" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="1.4" />
             </g>
             <g class="plant-bloom-core">
               <path d="M 0 4 L 0 20" stroke="#FFD166" stroke-width="2.6" stroke-linecap="round" />
               <path d="M -6 6 L -10 18" stroke="#FFD166" stroke-width="2" stroke-linecap="round" />
               <path d="M 6 6 L 10 18" stroke="#FFD166" stroke-width="2" stroke-linecap="round" />
-              <circle cx="0" cy="0" r="4" fill="#FAF0CA" />
+              <circle cx="0" cy="0" r="4" fill="var(--botanical-ivory)" />
             </g>
           </g>
           <g class="plant-sparkles">
@@ -597,12 +623,12 @@ const BotanicalSpeciesLibrary = {
           const petals = [];
           for (let i = 0; i < 5; i++) {
             const angle = i * 72;
-            petals.push(`<ellipse cx="0" cy="-${f.r * 0.7}" rx="${f.r * 0.42}" ry="${f.r * 0.48}" transform="rotate(${angle} 0 0)" fill="#48CAE4" stroke="#FAF0CA" stroke-width="0.8" opacity="0.95" />`);
+            petals.push(`<ellipse cx="0" cy="-${f.r * 0.7}" rx="${f.r * 0.42}" ry="${f.r * 0.48}" transform="rotate(${angle} 0 0)" fill="#48CAE4" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" opacity="0.95" />`);
           }
           return `
             <g transform="translate(${f.x}, ${f.y})">
               ${petals.join('\n')}
-              <circle cx="0" cy="0" r="${f.r * 0.28}" fill="#FFD166" stroke="#FAF0CA" stroke-width="0.8" />
+              <circle cx="0" cy="0" r="${f.r * 0.28}" fill="#FFD166" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" />
               <circle cx="0" cy="0" r="${f.r * 0.12}" fill="#FFFFFF" />
             </g>
           `;
@@ -617,7 +643,7 @@ const BotanicalSpeciesLibrary = {
             ${floretSVG}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="0" cy="82" r="1.5" fill="#FAF0CA" />
+            <circle cx="0" cy="82" r="1.5" fill="var(--botanical-cream)" />
           </g>
           <g class="plant-sparkles">
             <text x="-26" y="74" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
@@ -631,12 +657,12 @@ const BotanicalSpeciesLibrary = {
         const outerPetals = [];
         for (let i = 0; i < 18; i++) {
           const angle = i * 20;
-          outerPetals.push(`<ellipse cx="0" cy="-18" rx="3.4" ry="9" transform="rotate(${angle} 0 0)" fill="#F77F00" opacity="0.95" stroke="#FAF0CA" stroke-width="0.8" />`);
+          outerPetals.push(`<ellipse cx="0" cy="-18" rx="3.4" ry="9" transform="rotate(${angle} 0 0)" fill="#F77F00" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" />`);
         }
         const innerPetals = [];
         for (let i = 0; i < 14; i++) {
           const angle = i * 25.7 + 10;
-          innerPetals.push(`<ellipse cx="0" cy="-12" rx="2.8" ry="6.5" transform="rotate(${angle} 0 0)" fill="#FCBF49" opacity="0.98" stroke="#FAF0CA" stroke-width="0.6" />`);
+          innerPetals.push(`<ellipse cx="0" cy="-12" rx="2.8" ry="6.5" transform="rotate(${angle} 0 0)" fill="#FCBF49" opacity="0.98" stroke="var(--botanical-petal-stroke)" stroke-width="0.6" />`);
         }
         return `
           <path class="plant-stem" d="M 0 215 Q -2 155 0 96" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
@@ -650,7 +676,7 @@ const BotanicalSpeciesLibrary = {
               ${innerPetals.join('\n')}
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="6.5" fill="#7F260F" stroke="#FAF0CA" stroke-width="1.2" />
+              <circle cx="0" cy="0" r="6.5" fill="#7F260F" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
               <circle cx="0" cy="0" r="3" fill="#D62828" />
             </g>
           </g>
@@ -668,7 +694,7 @@ const BotanicalSpeciesLibrary = {
           const angle = i * 30;
           florets.push(`
             <g transform="rotate(${angle} 0 0)">
-              <path d="M 0 0 L -4 -18 L -2 -24 L 0 -21 L 2 -24 L 4 -18 Z" fill="#0077B6" opacity="0.95" stroke="#FAF0CA" stroke-width="0.8" />
+              <path d="M 0 0 L -4 -18 L -2 -24 L 0 -21 L 2 -24 L 4 -18 Z" fill="#0077B6" opacity="0.95" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" />
             </g>
           `);
         }
@@ -679,19 +705,19 @@ const BotanicalSpeciesLibrary = {
             <line x1="0" y1="155" x2="22" y2="144" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
           </g>
           <g transform="translate(0, 80)">
-            <path d="M -8 10 C -10 2 0 -2 0 -2 C 0 -2 10 2 8 10 C 6 16 -6 16 -8 10 Z" fill="#2B4C3F" stroke="#FAF0CA" stroke-width="1.2" />
-            <path d="M -6 4 L 6 4 M -5 8 L 5 8 M -3 12 L 3 12" stroke="#FAF0CA" stroke-width="0.8" opacity="0.75" />
+            <path d="M -8 10 C -10 2 0 -2 0 -2 C 0 -2 10 2 8 10 C 6 16 -6 16 -8 10 Z" fill="#2B4C3F" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+            <path d="M -6 4 L 6 4 M -5 8 L 5 8 M -3 12 L 3 12" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" opacity="0.75" />
             <g class="plant-petals">
               ${florets.join('\n')}
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="6" fill="#1D3557" stroke="#FAF0CA" stroke-width="1.2" />
+              <circle cx="0" cy="0" r="6" fill="#1D3557" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
               <circle cx="0" cy="0" r="3" fill="#48CAE4" />
             </g>
           </g>
           <g class="plant-sparkles">
             <text x="-24" y="60" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
-            <text x="22" y="66" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="22" y="66" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -701,7 +727,7 @@ const BotanicalSpeciesLibrary = {
         const petals = [];
         for (let i = 0; i < 6; i++) {
           const angle = i * 60;
-          petals.push(`<ellipse cx="0" cy="-16" rx="10" ry="13" transform="rotate(${angle} 0 0)" fill="#F8F9FA" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />`);
+          petals.push(`<ellipse cx="0" cy="-16" rx="10" ry="13" transform="rotate(${angle} 0 0)" fill="var(--botanical-ivory)" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />`);
         }
         return `
           <path class="plant-stem" d="M 0 215 Q -2 155 0 94" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
@@ -718,13 +744,13 @@ const BotanicalSpeciesLibrary = {
               ${petals.join('\n')}
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="12" fill="none" stroke="#FAF0CA" stroke-width="1" stroke-dasharray="2,1.5" />
-              <circle cx="0" cy="0" r="8.5" fill="#14171A" stroke="#FAF0CA" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="12" fill="none" stroke="var(--botanical-petal-stroke)" stroke-width="1" stroke-dasharray="2,1.5" />
+              <circle cx="0" cy="0" r="8.5" fill="#14171A" stroke="var(--botanical-petal-stroke)" stroke-width="1.5" />
               <circle cx="0" cy="0" r="3" fill="#3A0CA3" />
             </g>
           </g>
           <g class="plant-sparkles">
-            <text x="-24" y="68" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
+            <text x="-24" y="68" font-family="'Kalam', cursive" font-size="12" fill="var(--botanical-cream)">✦</text>
             <text x="22" y="72" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
@@ -739,118 +765,249 @@ const BotanicalSpeciesLibrary = {
   renderIconSVG(speciesKey, stage, size = 36, animClass = '', day = 1) {
     let innerArtwork = '';
 
-    // STAGE 0: Resting Seed
+    // STAGE 0: Resting Seed (Calm, organic earth & seed study — neutral rest state)
     if (stage === 0) {
+      let seedSilhouette = `
+        <ellipse cx="50" cy="70" rx="10" ry="6.5" transform="rotate(-14 50 70)" fill="var(--botanical-soil)" opacity="0.72" stroke="var(--botanical-outline)" stroke-width="1.6" />
+        <path d="M 44 71 Q 50 67 56 69" stroke="var(--botanical-ivory)" stroke-width="1" opacity="0.6" fill="none" />
+      `;
+      if (speciesKey === 'tulip' || speciesKey === 'iris') {
+        seedSilhouette = `
+          <path d="M 42 74 C 40 65 48 59 50 57 C 52 59 60 65 58 74 Z" fill="var(--botanical-soil)" opacity="0.78" stroke="var(--botanical-outline)" stroke-width="1.6" />
+          <path d="M 50 57 Q 51 66 50 74" stroke="var(--botanical-ivory)" stroke-width="0.9" opacity="0.5" fill="none" />
+        `;
+      } else if (speciesKey === 'sunflower') {
+        seedSilhouette = `
+          <ellipse cx="50" cy="70" rx="9" ry="5.5" transform="rotate(-18 50 70)" fill="#3E2A1E" stroke="var(--botanical-outline)" stroke-width="1.6" />
+          <path d="M 43 72 L 56 68" stroke="var(--botanical-ivory)" stroke-width="1.1" opacity="0.65" />
+        `;
+      }
       innerArtwork = `
-        <path class="plant-soil-mound" d="M 15 78 Q 50 74 85 78" stroke="var(--border-chalk)" stroke-width="2" stroke-dasharray="4,3" fill="none" />
-        <path class="plant-soil-mound" d="M 25 82 Q 50 79 75 82" stroke="var(--border-chalk)" stroke-width="1.2" stroke-dasharray="2,4" fill="none" opacity="0.6" />
-        <circle cx="50" cy="56" r="14" class="plant-seed" fill="var(--bg-surface-elevated)" stroke="#FAF0CA" stroke-width="2.2" stroke-dasharray="20,1.5" />
-        <circle cx="50" cy="56" r="9" fill="none" stroke="var(--chalk-amber)" stroke-width="1" stroke-dasharray="3,2" opacity="0.7" />
-        <path d="M 50 70 Q 50 80 48 90" stroke="var(--chalk-amber)" stroke-width="2.2" stroke-linecap="round" fill="none" />
-        <path d="M 50 74 Q 40 78 35 84" stroke="var(--chalk-amber)" stroke-width="1.8" stroke-linecap="round" fill="none" />
-        <path d="M 50 76 Q 60 80 65 85" stroke="var(--chalk-amber)" stroke-width="1.8" stroke-linecap="round" fill="none" />
-        <path d="M 56 46 Q 68 36 64 30 Q 52 34 52 44 Z" fill="none" stroke="var(--chalk-mint)" stroke-width="1.8" />
+        <path class="plant-soil-mound" d="M 14 78 Q 50 68 86 78" stroke="var(--botanical-outline)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.65" />
+        <path class="plant-soil-mound" d="M 20 82 Q 50 75 80 82" stroke="var(--border-chalk)" stroke-width="1.2" stroke-dasharray="3,4" fill="none" />
+        <g class="plant-seed">
+          ${seedSilhouette}
+          <path d="M 50 76 Q 51 83 47 89 M 50 79 Q 55 83 57 88" stroke="var(--botanical-soil)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7" />
+        </g>
+        <circle cx="30" cy="80" r="1.2" fill="var(--botanical-soil)" opacity="0.5" />
+        <circle cx="71" cy="79" r="1.1" fill="var(--botanical-soil)" opacity="0.45" />
+        <circle cx="58" cy="84" r="1" fill="var(--botanical-soil)" opacity="0.4" />
       `;
     } else if (stage === 1) {
-      // STAGE 1: The Sprout
-      innerArtwork = `
-        <path class="plant-soil-mound" d="M 15 88 Q 50 86 85 88" stroke="var(--border-chalk)" stroke-width="1.5" stroke-dasharray="4,3" fill="none" />
-        <path class="plant-stem" d="M 50 88 Q 51 68 50 50" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+      // STAGE 1: The Sprout (Distinct cotyledons & first shoot per species)
+      let sproutLeaves = `
         <g class="plant-leaves">
-          <path d="M 50 50 C 34 46 26 52 30 60 C 36 64 44 58 50 52 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
-          <path d="M 50 50 C 66 46 74 52 70 60 C 64 64 56 58 50 52 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+          <path d="M 50 50 C 31 44 21 52 27 62 C 35 67 45 59 50 52 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+          <path d="M 50 51 Q 38 55 30 60" stroke="var(--chalk-mint)" stroke-width="1.1" fill="none" opacity="0.75" />
+          <path d="M 50 50 C 69 44 79 52 73 62 C 65 67 55 59 50 52 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+          <path d="M 50 51 Q 62 55 70 60" stroke="var(--chalk-mint)" stroke-width="1.1" fill="none" opacity="0.75" />
         </g>
       `;
+      let stemW = 2.6;
+      if (speciesKey === 'sunflower') {
+        stemW = 3.5;
+        sproutLeaves = `
+          <g class="plant-leaves">
+            <path d="M 49 52 C 26 42 18 56 26 66 C 36 70 46 62 49 54 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.2" />
+            <path d="M 51 52 C 74 42 82 56 74 66 C 64 70 54 62 51 54 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.2" />
+            <path d="M 49 53 L 28 62 M 51 53 L 72 62" stroke="var(--chalk-mint)" stroke-width="1.1" opacity="0.75" />
+          </g>
+        `;
+      } else if (speciesKey === 'lavender' || speciesKey === 'cornflower') {
+        sproutLeaves = `
+          <g class="plant-leaves">
+            <path d="M 50 56 Q 36 48 28 46" stroke="var(--chalk-mint)" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <path d="M 50 56 Q 64 48 72 46" stroke="var(--chalk-mint)" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <path d="M 50 66 Q 38 62 32 60" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.85" />
+            <path d="M 50 66 Q 62 62 68 60" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.85" />
+          </g>
+        `;
+      } else if (speciesKey === 'iris' || speciesKey === 'tulip' || speciesKey === 'bluebell') {
+        sproutLeaves = `
+          <g class="plant-leaves">
+            <path d="M 48 88 C 36 68 36 46 42 36 C 44 52 46 70 49 88 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 52 88 C 64 68 64 44 58 34 C 56 50 54 70 51 88 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+          </g>
+        `;
+      } else if (speciesKey === 'cosmos' || speciesKey === 'anemone') {
+        sproutLeaves = `
+          <g class="plant-leaves">
+            <path d="M 50 54 Q 36 48 28 42 M 38 49 L 34 38 M 34 46 L 26 49" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            <path d="M 50 54 Q 64 48 72 42 M 62 49 L 66 38 M 66 46 L 74 49" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          </g>
+        `;
+      }
+      innerArtwork = `
+        <path class="plant-soil-mound" d="M 16 88 Q 50 82 84 88" stroke="var(--botanical-outline)" stroke-width="1.6" fill="none" opacity="0.7" />
+        <path class="plant-stem" d="M 50 88 Q 51 66 50 48" stroke="var(--chalk-mint)" stroke-width="${stemW}" stroke-linecap="round" fill="none" />
+        ${sproutLeaves}
+      `;
     } else if (stage === 2) {
-      // STAGE 2: Branching Stem
-      let stemPath = `M 50 92 Q 48 66 50 36`;
+      // STAGE 2: Branching Stem (Species-distinct foliage silhouettes & midribs)
+      let stemPath = `M 50 92 Q 48 62 50 30`;
+      let stemW = 2.6;
       let leaves = `
         <g class="plant-leaves">
-          <path d="M 49 76 C 30 70 20 78 26 86 C 34 88 42 82 49 76 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 50 64 C 68 58 78 66 72 74 C 64 76 56 70 50 64 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 49 52 C 32 46 28 54 34 60 C 40 62 46 56 49 52 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M 49 76 C 28 69 18 78 24 87 C 33 90 42 82 49 76 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+          <path d="M 50 62 C 70 55 80 64 74 73 C 65 76 56 68 50 62 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+          <path d="M 49 48 C 30 41 25 50 32 57 C 39 59 46 53 49 48 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
         </g>
       `;
       if (speciesKey === 'lavender') {
         leaves = `
           <g class="plant-leaves">
-            <line x1="50" y1="78" x2="32" y2="72" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="78" x2="68" y2="72" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="62" x2="30" y2="56" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="62" x2="70" y2="56" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="80" x2="29" y2="71" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="80" x2="71" y2="71" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="64" x2="27" y2="54" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="64" x2="73" y2="54" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="48" x2="32" y2="40" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="50" y1="48" x2="68" y2="40" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
           </g>
         `;
       } else if (speciesKey === 'tulip') {
         leaves = `
           <g class="plant-leaves">
-            <path d="M 48 92 C 22 76 26 48 36 38 C 34 58 40 76 48 90 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 52 92 C 78 76 74 48 64 38 C 66 58 60 76 52 90 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 48 92 C 18 74 22 40 34 28 C 31 52 38 74 48 90 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 52 92 C 82 74 78 40 66 28 C 69 52 62 74 52 90 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           </g>
         `;
       } else if (speciesKey === 'iris') {
         leaves = `
           <g class="plant-leaves">
-            <path d="M 46 92 L 32 38 L 40 54 L 48 92 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 54 92 L 68 34 L 60 50 L 52 92 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 46 92 L 30 30 L 39 50 L 48 92 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 54 92 L 70 26 L 61 46 L 52 92 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+          </g>
+        `;
+      } else if (speciesKey === 'sunflower') {
+        stemW = 3.5;
+        leaves = `
+          <g class="plant-leaves">
+            <path d="M 48 74 C 20 60 14 82 28 90 C 39 92 46 82 48 76 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.1" />
+            <path d="M 52 54 C 80 40 86 62 72 70 C 61 72 54 62 52 56 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2.1" />
+            <path d="M 47 75 L 26 83 M 53 55 L 74 63" stroke="var(--chalk-mint)" stroke-width="1" opacity="0.7" />
+          </g>
+        `;
+      } else if (speciesKey === 'poppy' || speciesKey === 'cosmos') {
+        leaves = `
+          <g class="plant-leaves">
+            <path d="M 50 76 Q 34 68 24 60 M 35 68 L 30 55 M 30 64 L 22 68 M 40 71 L 34 78" stroke="var(--chalk-mint)" stroke-width="1.7" stroke-linecap="round" fill="none" />
+            <path d="M 50 58 Q 66 50 76 42 M 65 50 L 70 37 M 70 46 L 78 50 M 60 53 L 66 60" stroke="var(--chalk-mint)" stroke-width="1.7" stroke-linecap="round" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'bluebell') {
+        stemPath = `M 50 92 Q 47 62 50 38 Q 52 26 40 24`;
+        leaves = `
+          <g class="plant-leaves">
+            <path d="M 47 92 C 26 76 28 52 38 42 C 35 60 40 76 48 90" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
+            <path d="M 53 92 C 74 76 72 52 62 42 C 65 60 60 76 52 90" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
           </g>
         `;
       }
       innerArtwork = `
-        <path class="plant-soil-mound" d="M 20 92 Q 50 90 80 92" stroke="var(--border-chalk)" stroke-width="1.5" fill="none" />
-        <path class="plant-stem" d="${stemPath}" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        <path class="plant-soil-mound" d="M 18 92 Q 50 86 82 92" stroke="var(--botanical-outline)" stroke-width="1.6" fill="none" opacity="0.7" />
+        <path class="plant-stem" d="${stemPath}" stroke="var(--chalk-mint)" stroke-width="${stemW}" stroke-linecap="round" fill="none" />
         ${leaves}
       `;
     } else if (stage === 3) {
-      // STAGE 3: Swelling Bud
+      // STAGE 3: Swelling Bud (All 12 species buds & distinctive calyxes)
+      let stemD = `M 50 92 Q 49 62 50 32`;
       let budGroup = `
-        <g class="plant-bud" transform="translate(50, 32)">
-          <path d="M -5 0 Q 0 -6 5 0 Z" fill="var(--chalk-mint)" stroke="var(--chalk-mint)" stroke-width="1" />
-          <path d="M -5 0 C -10 -12 -6 -24 0 -28 C 4 -20 2 -8 0 0 Z" fill="var(--bg-surface-elevated)" stroke="#EF476F" stroke-width="1.8" />
-          <path d="M 5 0 C 10 -12 6 -24 0 -28 C -4 -20 -2 -8 0 0 Z" fill="var(--bg-surface-elevated)" stroke="#EF476F" stroke-width="1.8" />
+        <g class="plant-bud" transform="translate(50, 30)">
+          <path d="M -6 0 Q 0 -7 6 0 Z" fill="var(--chalk-mint)" stroke="var(--chalk-mint)" stroke-width="1.2" />
+          <path d="M -5 0 C -11 -12 -6 -25 0 -29 C 4 -20 2 -8 0 0 Z" fill="var(--bg-surface-elevated)" stroke="#E07A5F" stroke-width="1.9" />
+          <path d="M 5 0 C 11 -12 6 -25 0 -29 C -4 -20 -2 -8 0 0 Z" fill="var(--bg-surface-elevated)" stroke="#E07A5F" stroke-width="1.9" />
         </g>
       `;
       if (speciesKey === 'lavender') {
         budGroup = `
-          <g class="plant-bud" transform="translate(50, 24)">
-            <ellipse cx="0" cy="18" rx="3.5" ry="4.5" fill="rgba(179, 136, 255, 0.6)" stroke="#B388FF" stroke-width="1.6" />
-            <ellipse cx="0" cy="9" rx="3.2" ry="4.5" fill="rgba(179, 136, 255, 0.6)" stroke="#B388FF" stroke-width="1.6" />
-            <ellipse cx="0" cy="0" rx="2.8" ry="4" fill="rgba(179, 136, 255, 0.6)" stroke="#B388FF" stroke-width="1.6" />
+          <g class="plant-bud" transform="translate(50, 22)">
+            <ellipse cx="0" cy="20" rx="4.2" ry="5" fill="rgba(179, 136, 255, 0.55)" stroke="#B388FF" stroke-width="1.6" />
+            <ellipse cx="0" cy="10" rx="3.8" ry="5" fill="rgba(157, 78, 221, 0.55)" stroke="#B388FF" stroke-width="1.6" />
+            <ellipse cx="0" cy="0" rx="3.2" ry="4.4" fill="rgba(123, 44, 191, 0.55)" stroke="#B388FF" stroke-width="1.6" />
           </g>
         `;
       } else if (speciesKey === 'tulip') {
         budGroup = `
           <g class="plant-bud" transform="translate(50, 26)">
-            <path d="M -8 16 C -14 4 -6 -12 0 -16 C 6 -12 14 4 8 16 Z" fill="rgba(255, 92, 138, 0.45)" stroke="#FF5C8A" stroke-width="2" />
+            <path d="M -9 16 C -15 3 -6 -14 0 -18 C 6 -14 15 3 9 16 Z" fill="rgba(255, 92, 138, 0.45)" stroke="#FF5C8A" stroke-width="2" />
+            <path d="M 0 16 Q 0 -1 0 -17" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" fill="none" />
           </g>
         `;
       } else if (speciesKey === 'sunflower') {
         budGroup = `
-          <g class="plant-bud" transform="translate(50, 26)">
-            <circle cx="0" cy="0" r="11" fill="rgba(255, 209, 102, 0.3)" stroke="#FFD166" stroke-width="2" />
-            <path d="M -11 0 Q -18 -8 -9 -12 M 11 0 Q 18 -8 9 -12 M -6 11 Q -11 20 0 16 M 6 11 Q 11 20 0 16" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
-            <circle cx="0" cy="0" r="5" fill="#3D1E06" stroke="#FFD166" stroke-width="1" />
+          <g class="plant-bud" transform="translate(50, 25)">
+            <circle cx="0" cy="0" r="12" fill="rgba(255, 209, 102, 0.35)" stroke="#F4A261" stroke-width="2" />
+            <path d="M -12 0 Q -19 -8 -9 -13 M 12 0 Q 19 -8 9 -13 M -7 12 Q -12 20 0 16 M 7 12 Q 12 20 0 16" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
+            <circle cx="0" cy="0" r="5.5" fill="#3D1E06" stroke="#FFD166" stroke-width="1.2" />
           </g>
         `;
       } else if (speciesKey === 'poppy') {
+        stemD = `M 50 92 Q 52 60 48 34 Q 45 24 38 26`;
         budGroup = `
-          <g class="plant-bud" transform="translate(42, 28)">
-            <ellipse cx="0" cy="0" rx="7" ry="8.5" fill="rgba(230, 57, 70, 0.4)" stroke="#E63946" stroke-width="2" />
-            <path d="M 0 -8 Q -3 0 0 8" stroke="#FAF0CA" stroke-width="1" fill="none" />
+          <g class="plant-bud" transform="translate(37, 32)">
+            <ellipse cx="0" cy="0" rx="7" ry="9" fill="rgba(230, 57, 70, 0.45)" stroke="#E63946" stroke-width="2" />
+            <path d="M 0 -8 Q -3 0 0 8" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'bluebell') {
+        stemD = `M 50 92 Q 48 62 50 38 Q 52 22 38 20`;
+        budGroup = `
+          <g class="plant-bud">
+            <ellipse cx="38" cy="27" rx="4.5" ry="6.5" transform="rotate(24 38 27)" fill="rgba(67, 97, 238, 0.45)" stroke="#4361EE" stroke-width="1.8" />
+            <ellipse cx="47" cy="36" rx="4" ry="6" transform="rotate(18 47 36)" fill="rgba(76, 201, 240, 0.4)" stroke="#4361EE" stroke-width="1.8" />
+          </g>
+        `;
+      } else if (speciesKey === 'iris') {
+        budGroup = `
+          <g class="plant-bud" transform="translate(50, 26)">
+            <path d="M -6 14 C -10 -4 0 -18 0 -22 C 0 -18 10 -4 6 14 Z" fill="rgba(114, 9, 183, 0.45)" stroke="#9D4EDD" stroke-width="2" />
+            <path d="M -5 14 Q -9 22 0 20 Q 9 22 5 14" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'cornflower') {
+        budGroup = `
+          <g class="plant-bud" transform="translate(50, 30)">
+            <path d="M -7 8 C -9 0 0 -4 0 -4 C 0 -4 9 0 7 8 C 5 14 -5 14 -7 8 Z" fill="#2B4C3F" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" />
+            <path d="M -5 -2 L -7 -12 L -2 -9 L 0 -15 L 2 -9 L 7 -12 L 5 -2 Z" fill="#0077B6" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" />
+          </g>
+        `;
+      } else if (speciesKey === 'calendula') {
+        budGroup = `
+          <g class="plant-bud" transform="translate(50, 28)">
+            <circle cx="0" cy="0" r="10" fill="rgba(247, 127, 0, 0.45)" stroke="#F77F00" stroke-width="2" />
+            <circle cx="0" cy="0" r="5" fill="#FCBF49" />
+            <path d="M -9 6 Q 0 13 9 6" stroke="var(--chalk-mint)" stroke-width="1.8" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'daisy' || speciesKey === 'anemone') {
+        budGroup = `
+          <g class="plant-bud" transform="translate(50, 28)">
+            <path d="M -7 8 C -12 -4 -5 -16 0 -18 C 5 -16 12 -4 7 8 Z" fill="var(--botanical-ivory)" stroke="var(--botanical-petal-stroke)" stroke-width="1.6" />
+            <path d="M -7 8 Q 0 13 7 8" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
+          </g>
+        `;
+      } else if (speciesKey === 'forget-me-not') {
+        stemD = `M 50 92 Q 49 64 50 38 Q 52 24 60 26 Q 66 28 60 34`;
+        budGroup = `
+          <g class="plant-bud">
+            <circle cx="52" cy="30" r="4" fill="#48CAE4" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <circle cx="60" cy="26" r="3.5" fill="#F4A6C1" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <circle cx="61" cy="33" r="3" fill="#48CAE4" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
           </g>
         `;
       }
       innerArtwork = `
-        <path class="plant-soil-mound" d="M 22 92 Q 50 90 78 92" stroke="var(--border-chalk)" stroke-width="1.5" fill="none" />
-        <path class="plant-stem" d="M 50 92 Q 49 64 50 34" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        <path class="plant-soil-mound" d="M 20 92 Q 50 86 80 92" stroke="var(--botanical-outline)" stroke-width="1.6" fill="none" opacity="0.7" />
+        <path class="plant-stem" d="${stemD}" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
         <g class="plant-leaves">
-          <path d="M 49 70 C 28 62 20 50 36 54 C 44 56 48 64 49 70 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-          <path d="M 50 58 C 72 48 80 38 64 44 C 56 46 52 52 50 58 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          <path d="M 49 70 C 27 61 19 49 36 53 C 44 55 48 63 49 70 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+          <path d="M 50 56 C 73 46 81 36 64 42 C 56 44 52 50 50 56 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
         </g>
         ${budGroup}
       `;
     } else {
-      // STAGE 4: Full Bloom
-      innerArtwork = this.renderIconFullBloom(speciesKey);
+      // STAGE 4: Full Bloom (Scaled cleanly inside viewBox 0 0 100 100 for larger presence)
+      innerArtwork = `<g transform="translate(50, 94) scale(1.06) translate(-50, -94)">${this.renderIconFullBloom(speciesKey)}</g>`;
     }
 
     return `
@@ -867,24 +1024,24 @@ const BotanicalSpeciesLibrary = {
         const petals = [];
         for (let i = 0; i < 16; i++) {
           const angle = i * 22.5;
-          petals.push(`<ellipse cx="50" cy="22" rx="2.8" ry="8.5" transform="rotate(${angle} 50 36)" fill="#FFFFFF" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />`);
+          petals.push(`<ellipse cx="50" cy="20" rx="3" ry="9.5" transform="rotate(${angle} 50 35)" fill="var(--botanical-ivory)" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />`);
         }
         return `
-          <path class="plant-stem" d="M 50 94 L 50 42" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 L 50 42" stroke="var(--chalk-mint)" stroke-width="2.8" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 50 72 C 34 66 30 76 38 82 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 50 58 C 66 52 70 62 62 68 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 50 74 C 30 67 24 79 35 85 C 42 87 48 80 50 75 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 50 58 C 70 51 76 63 65 69 C 58 71 52 64 50 59 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
           </g>
           <g class="plant-petals">
             ${petals.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="36" r="7.5" fill="#FFD166" stroke="#FAF0CA" stroke-width="1.8" />
-            <circle cx="50" cy="36" r="4.5" fill="none" stroke="#B78103" stroke-width="1" stroke-dasharray="2,1" />
+            <circle cx="50" cy="35" r="8" fill="#FFD166" stroke="var(--botanical-petal-stroke)" stroke-width="1.5" />
+            <circle cx="50" cy="35" r="4.6" fill="none" stroke="#9C6603" stroke-width="1.1" stroke-dasharray="2,1.2" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
+            <text x="20" y="22" font-family="'Kalam', cursive" font-size="11" fill="var(--chalk-amber)">✦</text>
+            <text x="76" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -892,36 +1049,36 @@ const BotanicalSpeciesLibrary = {
       // 2. LAVENDER
       case 'lavender': {
         const tiers = [
-          { y: 18, rx: 4, ry: 3.5, c: '#B388FF' },
-          { y: 25, rx: 6, ry: 4, c: '#9D4EDD' },
-          { y: 33, rx: 7.5, ry: 4.5, c: '#7B2CBF' },
-          { y: 42, rx: 8, ry: 4.8, c: '#9D4EDD' },
-          { y: 52, rx: 7.5, ry: 4.5, c: '#7B2CBF' }
+          { y: 17, rx: 4.5, ry: 3.8, c: '#B388FF' },
+          { y: 24, rx: 6.5, ry: 4.4, c: '#9D4EDD' },
+          { y: 32, rx: 8.2, ry: 4.8, c: '#7B2CBF' },
+          { y: 41, rx: 8.8, ry: 5.2, c: '#9D4EDD' },
+          { y: 51, rx: 8, ry: 4.8, c: '#7B2CBF' }
         ];
         const spikeWhorls = tiers.map(t => `
           <g transform="translate(50, ${t.y})">
-            <ellipse cx="-4" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.7" opacity="0.95" />
-            <ellipse cx="4" cy="0" rx="${t.rx * 0.5}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.7" opacity="0.95" />
-            <ellipse cx="0" cy="-1.5" rx="${t.rx * 0.6}" ry="${t.ry * 0.7}" fill="${t.c}" stroke="#FAF0CA" stroke-width="0.8" opacity="0.95" />
+            <ellipse cx="-4.5" cy="0" rx="${t.rx * 0.52}" ry="${t.ry * 0.72}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" opacity="0.96" />
+            <ellipse cx="4.5" cy="0" rx="${t.rx * 0.52}" ry="${t.ry * 0.72}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" opacity="0.96" />
+            <ellipse cx="0" cy="-1.5" rx="${t.rx * 0.62}" ry="${t.ry * 0.72}" fill="${t.c}" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" opacity="0.96" />
           </g>
         `).join('\n');
         return `
-          <path class="plant-stem" d="M 50 94 L 50 18" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 L 50 16" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <line x1="50" y1="80" x2="34" y2="74" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="80" x2="66" y2="74" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="66" x2="32" y2="60" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
-            <line x1="50" y1="66" x2="68" y2="60" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="81" x2="31" y2="73" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="50" y1="81" x2="69" y2="73" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="50" y1="67" x2="29" y2="58" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="50" y1="67" x2="71" y2="58" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" />
           </g>
           <g class="plant-petals">
             ${spikeWhorls}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="14" r="1.8" fill="#FAF0CA" />
+            <circle cx="50" cy="12" r="2" fill="var(--botanical-cream)" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#B388FF">✦</text>
-            <text x="74" y="28" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="22" y="23" font-family="'Kalam', cursive" font-size="11" fill="#9D4EDD">✦</text>
+            <text x="75" y="28" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -929,26 +1086,26 @@ const BotanicalSpeciesLibrary = {
       // 3. POPPY
       case 'poppy': {
         return `
-          <path class="plant-stem" d="M 50 94 Q 53 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 53 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 50 72 Q 36 64 30 70 Q 32 60 26 56 Q 36 58 50 66" stroke="var(--chalk-mint)" stroke-width="1.8" fill="rgba(6, 214, 160, 0.2)" />
-            <path d="M 50 56 Q 64 48 70 54 Q 68 44 74 40 Q 64 42 50 50" stroke="var(--chalk-mint)" stroke-width="1.8" fill="rgba(6, 214, 160, 0.2)" />
+            <path d="M 50 72 Q 35 64 27 71 Q 30 60 23 55 Q 35 58 50 66" stroke="var(--chalk-mint)" stroke-width="1.9" fill="var(--botanical-leaf-fill)" />
+            <path d="M 50 56 Q 65 48 73 55 Q 70 44 77 39 Q 65 42 50 50" stroke="var(--chalk-mint)" stroke-width="1.9" fill="var(--botanical-leaf-fill)" />
           </g>
           <g transform="translate(50, 34)">
             <g class="plant-petals">
-              <path d="M 0 0 C -18 -5 -24 -22 0 -21 C 24 -22 18 -5 0 0 Z" fill="#E63946" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M 0 0 C -26 -8 -28 13 -10 16 C -2 11 0 5 0 0 Z" fill="#D90429" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M 0 0 C 26 -8 28 13 10 16 C 2 11 0 5 0 0 Z" fill="#D90429" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M 0 0 C -14 14 -8 21 0 21 C 8 21 14 14 0 0 Z" fill="#FF4D6D" opacity="0.92" stroke="#FAF0CA" stroke-width="1" />
+              <path d="M 0 0 C -19 -6 -25 -24 0 -23 C 25 -24 19 -6 0 0 Z" fill="#E63946" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M 0 0 C -27 -8 -29 14 -10 17 C -2 12 0 5 0 0 Z" fill="#D90429" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M 0 0 C 27 -8 29 14 10 17 C 2 12 0 5 0 0 Z" fill="#D90429" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M 0 0 C -15 15 -9 22 0 22 C 9 22 15 15 0 0 Z" fill="#FF4D6D" opacity="0.94" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
             </g>
             <g class="plant-bloom-core">
-              <circle cx="0" cy="0" r="6.5" fill="#1D1E2C" stroke="#FAF0CA" stroke-width="1.2" />
-              <circle cx="0" cy="0" r="10" fill="none" stroke="#FAF0CA" stroke-width="1" stroke-dasharray="2,2" opacity="0.8" />
-              <path d="M -3 -3 L 3 3 M -3 3 L 3 -3" stroke="#FAF0CA" stroke-width="0.9" />
+              <circle cx="0" cy="0" r="6.8" fill="#1D1E2C" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <circle cx="0" cy="0" r="10.2" fill="none" stroke="var(--botanical-cream)" stroke-width="1" stroke-dasharray="2,2" opacity="0.85" />
+              <path d="M -3 -3 L 3 3 M -3 3 L 3 -3" stroke="var(--botanical-ivory)" stroke-width="0.9" />
             </g>
           </g>
           <g class="plant-sparkles">
-            <text x="22" y="22" font-family="'Kalam', cursive" font-size="12" fill="#FF4D6D">✦</text>
+            <text x="20" y="21" font-family="'Kalam', cursive" font-size="11" fill="#E63946">✦</text>
             <text x="76" y="24" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
@@ -957,26 +1114,26 @@ const BotanicalSpeciesLibrary = {
       // 4. TULIP
       case 'tulip': {
         return `
-          <path class="plant-stem" d="M 50 94 Q 48 66 50 42" stroke="var(--chalk-mint)" stroke-width="3" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 48 66 50 42" stroke="var(--chalk-mint)" stroke-width="3.2" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 48 94 C 20 74 24 38 34 26 C 30 52 38 78 48 90 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 52 94 C 80 74 76 38 66 26 C 70 52 62 78 52 90 Z" fill="rgba(6, 214, 160, 0.25)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 48 94 C 18 74 22 36 33 24 C 29 50 37 78 48 90 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 52 94 C 82 74 78 36 67 24 C 71 50 63 78 52 90 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
           </g>
           <g transform="translate(50, 38)">
             <g class="plant-petals">
-              <path d="M -14 5 C -19 -11 -10 -28 0 -30 C 10 -28 19 -11 14 5 Z" fill="#F72585" opacity="0.9" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M -14 5 C -17 -8 -13 -23 -5 -27 C -2 -11 -3 0 0 5 Z" fill="#FF5C8A" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 14 5 C 17 -8 13 -23 5 -27 C 2 -11 3 0 0 5 Z" fill="#FF5C8A" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M -8 5 C -9 -10 -4 -25 0 -28 C 4 -25 9 -10 8 5 Z" fill="#FF85A1" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
+              <path d="M -15 6 C -20 -12 -11 -29 0 -31 C 11 -29 20 -12 15 6 Z" fill="#F72585" opacity="0.92" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M -15 6 C -18 -9 -14 -24 -5 -28 C -2 -12 -3 0 0 6 Z" fill="#FF5C8A" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M 15 6 C 18 -9 14 -24 5 -28 C 2 -12 3 0 0 6 Z" fill="#FF5C8A" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+              <path d="M -8.5 6 C -9.5 -10 -4 -26 0 -29 C 4 -26 9.5 -10 8.5 6 Z" fill="#FF85A1" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
             </g>
             <g class="plant-bloom-core">
-              <path d="M 0 0 L 0 -13" stroke="#FAF0CA" stroke-width="1.4" stroke-linecap="round" />
-              <circle cx="0" cy="-13" r="1.6" fill="var(--chalk-amber)" />
+              <path d="M 0 0 L 0 -13" stroke="var(--botanical-cream)" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="0" cy="-13" r="1.8" fill="var(--chalk-amber)" />
             </g>
           </g>
           <g class="plant-sparkles">
-            <text x="22" y="20" font-family="'Kalam', cursive" font-size="12" fill="#FF85A1">✦</text>
-            <text x="76" y="24" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="20" y="20" font-family="'Kalam', cursive" font-size="11" fill="#F72585">✦</text>
+            <text x="76" y="24" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -988,27 +1145,27 @@ const BotanicalSpeciesLibrary = {
           const angle = i * 45;
           petals.push(`
             <g transform="rotate(${angle} 50 34)">
-              <path d="M 46 29 C 43 21 45 15 50 13 C 55 15 57 21 54 29 Z" fill="#E07A5F" opacity="0.95" stroke="#FAF0CA" stroke-width="0.8" />
-              <path d="M 48 14 L 49 11 L 50 13 L 51 11 L 52 14" stroke="#FAF0CA" stroke-width="0.8" fill="none" />
+              <path d="M 45.5 29 C 42 20 44 14 50 12 C 56 14 58 20 54.5 29 Z" fill="#E07A5F" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="0.9" />
+              <path d="M 47.5 13 L 48.8 10 L 50 12 L 51.2 10 L 52.5 13" stroke="var(--botanical-petal-stroke)" stroke-width="0.8" fill="none" />
             </g>
           `);
         }
         return `
-          <path class="plant-stem" d="M 50 94 Q 49 68 50 40" stroke="var(--chalk-mint)" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 49 68 50 40" stroke="var(--chalk-mint)" stroke-width="2.5" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 50 74 Q 38 70 30 62 M 40 70 L 35 58 M 35 66 L 31 74" stroke="var(--chalk-mint)" stroke-width="1.4" fill="none" />
-            <path d="M 50 60 Q 62 56 70 48 M 60 56 L 65 44 M 65 52 L 69 60" stroke="var(--chalk-mint)" stroke-width="1.4" fill="none" />
+            <path d="M 50 74 Q 36 70 27 61 M 38 70 L 33 56 M 33 66 L 28 74" stroke="var(--chalk-mint)" stroke-width="1.6" stroke-linecap="round" fill="none" />
+            <path d="M 50 60 Q 64 56 73 47 M 62 56 L 67 42 M 67 52 L 72 60" stroke="var(--chalk-mint)" stroke-width="1.6" stroke-linecap="round" fill="none" />
           </g>
           <g class="plant-petals">
             ${petals.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="34" r="6" fill="#4A2E1B" stroke="#FAF0CA" stroke-width="1.2" />
-            <circle cx="50" cy="34" r="3.2" fill="var(--chalk-amber)" stroke="#FAF0CA" stroke-width="0.7" />
+            <circle cx="50" cy="34" r="6.2" fill="#4A2E1B" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+            <circle cx="50" cy="34" r="3.4" fill="var(--chalk-amber)" stroke="var(--botanical-cream)" stroke-width="0.7" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="var(--chalk-amber)">✦</text>
+            <text x="76" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -1018,26 +1175,27 @@ const BotanicalSpeciesLibrary = {
         const petals = [];
         for (let i = 0; i < 20; i++) {
           const angle = i * 18;
-          petals.push(`<ellipse cx="50" cy="11" rx="3.6" ry="9.5" transform="rotate(${angle} 50 28)" fill="#FFD166" opacity="0.95" stroke="#FFB703" stroke-width="1" />`);
+          petals.push(`<ellipse cx="50" cy="11" rx="3.7" ry="10" transform="rotate(${angle} 50 28)" fill="#FFD166" opacity="0.96" stroke="#D98B04" stroke-width="0.9" />`);
         }
         return `
-          <path class="plant-stem" d="M 50 94 Q 48 60 50 34" stroke="var(--chalk-mint)" stroke-width="3.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 48 60 50 34" stroke="var(--chalk-mint)" stroke-width="3.8" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 48 74 C 22 62 16 80 28 90 C 38 92 45 82 48 76 Z" fill="rgba(6, 214, 160, 0.26)" stroke="var(--chalk-mint)" stroke-width="2" />
-            <path d="M 52 54 C 78 42 84 60 72 70 C 62 72 55 62 52 56 Z" fill="rgba(6, 214, 160, 0.26)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 48 74 C 20 62 14 80 27 90 C 38 92 45 82 48 76 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 52 54 C 80 42 86 60 73 70 C 62 72 55 62 52 56 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="2" />
+            <path d="M 47 75 L 26 83 M 53 55 L 74 63" stroke="var(--chalk-mint)" stroke-width="1" opacity="0.75" />
           </g>
           <g class="plant-petals">
             ${petals.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="28" r="10.5" fill="#2E1D0E" stroke="#FFD166" stroke-width="2" />
-            <circle cx="50" cy="28" r="7.5" fill="none" stroke="#FAF0CA" stroke-width="1" stroke-dasharray="2,2" opacity="0.8" />
-            <circle cx="50" cy="28" r="4.5" fill="none" stroke="#FFD166" stroke-width="1" stroke-dasharray="2,2" opacity="0.8" />
-            <circle cx="50" cy="28" r="2" fill="#FAF0CA" />
+            <circle cx="50" cy="28" r="10.8" fill="#2E1D0E" stroke="#D98B04" stroke-width="1.8" />
+            <circle cx="50" cy="28" r="7.5" fill="none" stroke="var(--botanical-ivory)" stroke-width="1" stroke-dasharray="2,2" opacity="0.8" />
+            <circle cx="50" cy="28" r="4.5" fill="none" stroke="#FFD166" stroke-width="1" stroke-dasharray="2,2" opacity="0.85" />
+            <circle cx="50" cy="28" r="2.2" fill="var(--botanical-ivory)" />
           </g>
           <g class="plant-sparkles">
-            <text x="20" y="20" font-family="'Kalam', cursive" font-size="13" fill="var(--chalk-amber)">✦</text>
-            <text x="78" y="22" font-family="'Kalam', cursive" font-size="11" fill="var(--chalk-amber)">✦</text>
+            <text x="19" y="19" font-family="'Kalam', cursive" font-size="12" fill="var(--chalk-amber)">✦</text>
+            <text x="78" y="21" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
       }
@@ -1045,31 +1203,31 @@ const BotanicalSpeciesLibrary = {
       // 7. BLUEBELL
       case 'bluebell': {
         return `
-          <path class="plant-stem" d="M 50 94 Q 48 64 50 40 Q 52 24 38 20" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 48 64 50 40 Q 52 24 37 20" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 47 94 C 30 82 34 60 42 50" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
-            <path d="M 53 94 C 70 82 66 60 58 50" stroke="var(--chalk-mint)" stroke-width="2" fill="none" />
+            <path d="M 47 94 C 28 80 32 58 41 48" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" fill="none" />
+            <path d="M 53 94 C 72 80 68 58 59 48" stroke="var(--chalk-mint)" stroke-width="2.1" stroke-linecap="round" fill="none" />
           </g>
           <g class="plant-petals">
-            <g transform="translate(38, 20) rotate(30)">
-              <path d="M 0 0 C -5 5 -6 12 -8 16 C -3 14 0 14 2 16 C 0 12 -2 5 0 0 Z" fill="#4361EE" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
+            <g transform="translate(37, 20) rotate(30)">
+              <path d="M 0 0 C -5 5 -7 13 -9 17 C -3 15 0 15 2 17 C 0 13 -2 5 0 0 Z" fill="#4361EE" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
             </g>
             <g transform="translate(44, 28) rotate(22)">
-              <path d="M 0 0 C -5 6 -7 14 -9 19 C -4 17 0 17 2 19 C 0 14 -2 6 0 0 Z" fill="#3A0CA3" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
+              <path d="M 0 0 C -6 6 -8 15 -10 20 C -4 18 0 18 2 20 C 0 15 -2 6 0 0 Z" fill="#3A0CA3" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
             </g>
             <g transform="translate(50, 42) rotate(15)">
-              <path d="M 0 0 C -6 6 -8 15 -10 20 C -5 18 0 18 2 20 C 0 15 -3 6 0 0 Z" fill="#4361EE" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
+              <path d="M 0 0 C -6 6 -8 16 -10 21 C -5 19 0 19 2 21 C 0 16 -3 6 0 0 Z" fill="#4361EE" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
             </g>
             <g transform="translate(52, 56) rotate(10)">
-              <path d="M 0 0 C -5 5 -7 13 -8 17 C -4 15 0 15 2 17 C 0 13 -2 5 0 0 Z" fill="#4CC9F0" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
+              <path d="M 0 0 C -5 5 -7 14 -9 18 C -4 16 0 16 2 18 C 0 14 -2 5 0 0 Z" fill="#4CC9F0" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
             </g>
           </g>
           <g class="plant-bloom-core">
-            <circle cx="38" cy="20" r="2" fill="#FAF0CA" />
+            <circle cx="37" cy="20" r="2.2" fill="var(--botanical-cream)" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#4CC9F0">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="#4361EE">✦</text>
+            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -1077,30 +1235,30 @@ const BotanicalSpeciesLibrary = {
       // 8. IRIS
       case 'iris': {
         return `
-          <path class="plant-stem" d="M 50 94 L 50 38" stroke="var(--chalk-mint)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 L 50 38" stroke="var(--chalk-mint)" stroke-width="2.9" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 45 94 L 34 44 L 41 58 L 48 94 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 55 94 L 66 40 L 59 54 L 52 94 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 45 94 L 32 42 L 40 58 L 48 94 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 55 94 L 68 38 L 60 54 L 52 94 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
           </g>
           <g transform="translate(50, 32)">
             <g class="plant-petals">
-              <path d="M 0 -3 C -6 -12 -9 -26 0 -30 C 9 -26 6 -12 0 -3 Z" fill="#9D4EDD" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M -2 -3 C -14 -10 -18 -20 -9 -24 C -3 -17 0 -9 -2 -3 Z" fill="#7209B7" opacity="0.9" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M 2 -3 C 14 -10 18 -20 9 -24 C 3 -17 0 -9 2 -3 Z" fill="#7209B7" opacity="0.9" stroke="#FAF0CA" stroke-width="1" />
-              <path d="M 0 0 C -11 5 -18 18 -12 24 C -6 20 -2 11 0 0 Z" fill="#560BAD" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C 11 5 18 18 12 24 C 6 20 2 11 0 0 Z" fill="#560BAD" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
-              <path d="M 0 0 C -5 9 -6 22 0 27 C 6 22 5 9 0 0 Z" fill="#3F37C9" opacity="0.95" stroke="#FAF0CA" stroke-width="1.2" />
+              <path d="M 0 -3 C -7 -12 -10 -27 0 -31 C 10 -27 7 -12 0 -3 Z" fill="#9D4EDD" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M -2 -3 C -15 -10 -19 -21 -10 -25 C -3 -17 0 -9 -2 -3 Z" fill="#7209B7" opacity="0.92" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M 2 -3 C 15 -10 19 -21 10 -25 C 3 -17 0 -9 2 -3 Z" fill="#7209B7" opacity="0.92" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+              <path d="M 0 0 C -12 5 -19 19 -13 25 C -6 21 -2 11 0 0 Z" fill="#560BAD" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" />
+              <path d="M 0 0 C 12 5 19 19 13 25 C 6 21 2 11 0 0 Z" fill="#560BAD" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" />
+              <path d="M 0 0 C -6 9 -7 23 0 28 C 7 23 6 9 0 0 Z" fill="#3F37C9" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1.1" />
             </g>
             <g class="plant-bloom-core">
               <path d="M 0 3 L 0 15" stroke="#FFD166" stroke-width="2.2" stroke-linecap="round" />
               <path d="M -5 5 L -8 14" stroke="#FFD166" stroke-width="1.6" stroke-linecap="round" />
               <path d="M 5 5 L 8 14" stroke="#FFD166" stroke-width="1.6" stroke-linecap="round" />
-              <circle cx="0" cy="0" r="3" fill="#FAF0CA" />
+              <circle cx="0" cy="0" r="3" fill="var(--botanical-ivory)" />
             </g>
           </g>
           <g class="plant-sparkles">
-            <text x="22" y="20" font-family="'Kalam', cursive" font-size="12" fill="#B388FF">✦</text>
-            <text x="76" y="24" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
+            <text x="20" y="19" font-family="'Kalam', cursive" font-size="11" fill="#9D4EDD">✦</text>
+            <text x="76" y="23" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
       }
@@ -1108,34 +1266,38 @@ const BotanicalSpeciesLibrary = {
       // 9. FORGET-ME-NOT
       case 'forget-me-not': {
         const florets = [
-          { x: 50, y: 26, r: 6.5 },
-          { x: 38, y: 38, r: 5.8 },
-          { x: 62, y: 36, r: 5.8 },
-          { x: 42, y: 52, r: 5.2 },
-          { x: 58, y: 50, r: 5.2 }
+          { x: 50, y: 24, r: 7 },
+          { x: 37, y: 37, r: 6.2 },
+          { x: 63, y: 35, r: 6.2 },
+          { x: 41, y: 52, r: 5.6 },
+          { x: 59, y: 50, r: 5.6 }
         ];
         const floretSVG = florets.map(f => {
           const petals = [];
           for (let i = 0; i < 5; i++) {
             const angle = i * 72;
-            petals.push(`<ellipse cx="0" cy="-${f.r * 0.7}" rx="${f.r * 0.42}" ry="${f.r * 0.48}" transform="rotate(${angle} 0 0)" fill="#48CAE4" stroke="#FAF0CA" stroke-width="0.7" opacity="0.95" />`);
+            petals.push(`<ellipse cx="0" cy="-${f.r * 0.72}" rx="${f.r * 0.44}" ry="${f.r * 0.5}" transform="rotate(${angle} 0 0)" fill="#48CAE4" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" opacity="0.96" />`);
           }
           return `
             <g transform="translate(${f.x}, ${f.y})">
               ${petals.join('\n')}
-              <circle cx="0" cy="0" r="${f.r * 0.28}" fill="#FFD166" stroke="#FAF0CA" stroke-width="0.7" />
+              <circle cx="0" cy="0" r="${f.r * 0.28}" fill="#FFD166" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" />
               <circle cx="0" cy="0" r="${f.r * 0.12}" fill="#FFFFFF" />
             </g>
           `;
         }).join('\n');
         return `
-          <path class="plant-stem" d="M 50 94 Q 49 60 50 26 M 50 68 Q 42 54 38 38 M 50 64 Q 58 52 62 36 M 46 72 Q 44 60 42 52 M 54 70 Q 56 60 58 50" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 49 60 50 24 M 50 68 Q 41 54 37 37 M 50 64 Q 59 52 63 35 M 46 72 Q 43 60 41 52 M 54 70 Q 57 60 59 50" stroke="var(--chalk-mint)" stroke-width="1.9" stroke-linecap="round" fill="none" />
+          <g class="plant-leaves">
+            <path d="M 49 84 C 33 76 28 84 35 90 C 42 91 47 87 49 84 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 51 80 C 67 72 72 80 65 86 C 58 87 53 83 51 80 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+          </g>
           <g class="plant-petals">
             ${floretSVG}
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="#2A9D8F">✦</text>
+            <text x="74" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
       }
@@ -1145,30 +1307,30 @@ const BotanicalSpeciesLibrary = {
         const outerPetals = [];
         for (let i = 0; i < 18; i++) {
           const angle = i * 20;
-          outerPetals.push(`<ellipse cx="50" cy="19" rx="2.8" ry="7.5" transform="rotate(${angle} 50 34)" fill="#F77F00" opacity="0.95" stroke="#FAF0CA" stroke-width="0.7" />`);
+          outerPetals.push(`<ellipse cx="50" cy="18" rx="2.9" ry="8.2" transform="rotate(${angle} 50 33)" fill="#F77F00" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" />`);
         }
         const innerPetals = [];
         for (let i = 0; i < 14; i++) {
           const angle = i * 25.7 + 10;
-          innerPetals.push(`<ellipse cx="50" cy="24" rx="2.2" ry="5.5" transform="rotate(${angle} 50 34)" fill="#FCBF49" opacity="0.98" stroke="#FAF0CA" stroke-width="0.5" />`);
+          innerPetals.push(`<ellipse cx="50" cy="23" rx="2.3" ry="5.8" transform="rotate(${angle} 50 33)" fill="#FCBF49" opacity="0.98" stroke="var(--botanical-petal-stroke)" stroke-width="0.5" />`);
         }
         return `
-          <path class="plant-stem" d="M 50 94 Q 49 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 49 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 50 72 C 34 66 30 76 38 82 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 50 56 C 66 50 70 60 62 66 Z" fill="rgba(6, 214, 160, 0.22)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 50 74 C 31 67 27 78 37 84 C 44 85 48 79 50 74 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 50 56 C 69 49 73 60 63 66 C 56 67 52 61 50 56 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
           </g>
           <g class="plant-petals">
             ${outerPetals.join('\n')}
             ${innerPetals.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="34" r="5.5" fill="#7F260F" stroke="#FAF0CA" stroke-width="1" />
-            <circle cx="50" cy="34" r="2.5" fill="#D62828" />
+            <circle cx="50" cy="33" r="5.8" fill="#7F260F" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <circle cx="50" cy="33" r="2.6" fill="#D62828" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#FCBF49">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="#F77F00">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="#F77F00">✦</text>
+            <text x="75" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
       }
@@ -1179,31 +1341,31 @@ const BotanicalSpeciesLibrary = {
         for (let i = 0; i < 12; i++) {
           const angle = i * 30;
           florets.push(`
-            <g transform="rotate(${angle} 50 32)">
-              <path d="M 50 32 L 47 18 L 48 13 L 50 15 L 52 13 L 53 18 Z" fill="#0077B6" opacity="0.95" stroke="#FAF0CA" stroke-width="0.7" />
+            <g transform="rotate(${angle} 50 31)">
+              <path d="M 50 31 L 46.8 17 L 47.8 11 L 50 14 L 52.2 11 L 53.2 17 Z" fill="#0077B6" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" />
             </g>
           `);
         }
         return `
-          <path class="plant-stem" d="M 50 94 Q 49 66 50 36" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 49 66 50 36" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <line x1="50" y1="74" x2="32" y2="64" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="50" y1="56" x2="68" y2="48" stroke="var(--chalk-mint)" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="50" y1="74" x2="31" y2="63" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
+            <line x1="50" y1="56" x2="69" y2="47" stroke="var(--chalk-mint)" stroke-width="2" stroke-linecap="round" />
           </g>
-          <g transform="translate(50, 32)">
-            <path d="M -6 8 C -8 2 0 -1 0 -1 C 0 -1 8 2 6 8 C 5 13 -5 13 -6 8 Z" fill="#2B4C3F" stroke="#FAF0CA" stroke-width="1" />
-            <path d="M -5 3 L 5 3 M -4 6 L 4 6" stroke="#FAF0CA" stroke-width="0.7" opacity="0.75" />
+          <g transform="translate(50, 31)">
+            <path d="M -6.5 8 C -8.5 2 0 -1 0 -1 C 0 -1 8.5 2 6.5 8 C 5 13 -5 13 -6.5 8 Z" fill="#2B4C3F" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <path d="M -5 3 L 5 3 M -4 6 L 4 6" stroke="var(--botanical-petal-stroke)" stroke-width="0.7" opacity="0.75" />
           </g>
           <g class="plant-petals">
             ${florets.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="32" r="5" fill="#1D3557" stroke="#FAF0CA" stroke-width="1" />
-            <circle cx="50" cy="32" r="2.5" fill="#48CAE4" />
+            <circle cx="50" cy="31" r="5.2" fill="#1D3557" stroke="var(--botanical-petal-stroke)" stroke-width="1" />
+            <circle cx="50" cy="31" r="2.6" fill="#48CAE4" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#48CAE4">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="#FAF0CA">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="#0077B6">✦</text>
+            <text x="75" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--botanical-cream)">✦</text>
           </g>
         `;
       }
@@ -1213,29 +1375,29 @@ const BotanicalSpeciesLibrary = {
         const petals = [];
         for (let i = 0; i < 6; i++) {
           const angle = i * 60;
-          petals.push(`<ellipse cx="50" cy="21" rx="8" ry="11" transform="rotate(${angle} 50 34)" fill="#F8F9FA" opacity="0.95" stroke="#FAF0CA" stroke-width="1" />`);
+          petals.push(`<ellipse cx="50" cy="20" rx="8.5" ry="11.5" transform="rotate(${angle} 50 33)" fill="var(--botanical-ivory)" opacity="0.96" stroke="var(--botanical-petal-stroke)" stroke-width="1" />`);
         }
         return `
-          <path class="plant-stem" d="M 50 94 Q 49 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="plant-stem" d="M 50 94 Q 49 66 50 38" stroke="var(--chalk-mint)" stroke-width="2.7" stroke-linecap="round" fill="none" />
           <g class="plant-leaves">
-            <path d="M 49 74 C 36 68 32 76 38 82 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
-            <path d="M 50 60 C 64 54 68 62 62 68 Z" fill="rgba(6, 214, 160, 0.2)" stroke="var(--chalk-mint)" stroke-width="1.8" />
+            <path d="M 49 74 C 35 68 30 77 37 83 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
+            <path d="M 50 60 C 65 54 70 63 63 69 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.9" />
           </g>
           <g transform="translate(50, 44)">
-            <path d="M 0 0 L -10 5 L -5 2 L -11 -2 L -5 -3 L 0 0" stroke="var(--chalk-mint)" stroke-width="1.4" fill="rgba(6, 214, 160, 0.25)" />
-            <path d="M 0 0 L 10 5 L 5 2 L 11 -2 L 5 -3 L 0 0" stroke="var(--chalk-mint)" stroke-width="1.4" fill="rgba(6, 214, 160, 0.25)" />
+            <path d="M 0 0 L -11 5 L -5 2 L -12 -2 L -5 -3 L 0 0" stroke="var(--chalk-mint)" stroke-width="1.5" fill="var(--botanical-leaf-fill)" />
+            <path d="M 0 0 L 11 5 L 5 2 L 12 -2 L 5 -3 L 0 0" stroke="var(--chalk-mint)" stroke-width="1.5" fill="var(--botanical-leaf-fill)" />
           </g>
           <g class="plant-petals">
             ${petals.join('\n')}
           </g>
           <g class="plant-bloom-core">
-            <circle cx="50" cy="34" r="10" fill="none" stroke="#FAF0CA" stroke-width="0.9" stroke-dasharray="2,1.5" />
-            <circle cx="50" cy="34" r="6.8" fill="#14171A" stroke="#FAF0CA" stroke-width="1.3" />
-            <circle cx="50" cy="34" r="2.5" fill="#3A0CA3" />
+            <circle cx="50" cy="33" r="10.2" fill="none" stroke="var(--botanical-petal-stroke)" stroke-width="0.9" stroke-dasharray="2,1.5" />
+            <circle cx="50" cy="33" r="6.8" fill="#14171A" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+            <circle cx="50" cy="33" r="2.6" fill="#5A189A" />
           </g>
           <g class="plant-sparkles">
-            <text x="24" y="24" font-family="'Kalam', cursive" font-size="12" fill="#FAF0CA">✦</text>
-            <text x="74" y="26" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
+            <text x="21" y="23" font-family="'Kalam', cursive" font-size="11" fill="var(--botanical-cream)">✦</text>
+            <text x="75" y="25" font-family="'Kalam', cursive" font-size="10" fill="var(--chalk-amber)">✦</text>
           </g>
         `;
       }
@@ -1425,9 +1587,11 @@ const ChalkMeadowPanorama = {
         <!-- Full-column click target hitbox -->
         <rect x="-45" y="10" width="90" height="245" fill="transparent" class="meadow-day-click-target" style="cursor: pointer;" />
         ${todayPedestal}
-        <!-- Living Plant Specimen (anchored at soil line 0, 215) -->
-        <g class="${hotspotClasses}" ${delayStyle} id="plant-hotspot-d${day}">
-          ${plantArtwork}
+        <!-- Living Plant Specimen (anchored at soil line 0, 215 and gently enlarged for legibility) -->
+        <g transform="translate(0, 215) scale(1.14) translate(0, -215)">
+          <g class="${hotspotClasses}" ${delayStyle} id="plant-hotspot-d${day}">
+            ${plantArtwork}
+          </g>
         </g>
         <!-- Ground Day Number & Highlight (anchored, static) -->
         ${isToday ? `<rect x="-19" y="222" width="38" height="15" rx="4" fill="rgba(255, 209, 102, 0.22)" />` : ''}
@@ -1495,64 +1659,106 @@ const ChalkMeadowPanorama = {
       return this.renderPlantStage(slot.x, slot.day, dayData, isToday, isFuture, animClass, animDelay);
     }).join('\n');
 
-    // Generate continuous ground tufts & pebbles between each day's plant
+    // Generate organic ground tufts, clover trefoils, small fern curls, pebbles, and soft grass variation
     let sceneryTufts = '';
     for (let day = 1; day < totalDays; day++) {
       const midX = startX + (day - 1) * slotWidth + (slotWidth / 2);
+      const bladeH = 11 + (day % 4) * 3;
+      const swayOffset = (day % 2 === 0) ? 2 : -2;
       sceneryTufts += `
-        <ellipse cx="${midX - 16}" cy="217" rx="3.5" ry="1.6" fill="none" stroke="var(--border-chalk)" stroke-width="1" opacity="0.5" />
-        <path d="M ${midX} 215 Q ${midX - 3} 204 ${midX - 7} 200 M ${midX + 1} 215 Q ${midX + 2} 202 ${midX + 5} 198 M ${midX + 3} 215 Q ${midX + 7} 205 ${midX + 11} 201" stroke="var(--chalk-mint)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.75" />
+        <ellipse cx="${midX - 18}" cy="217.5" rx="4.2" ry="1.8" fill="var(--bg-surface)" stroke="var(--botanical-soil)" stroke-width="1" opacity="0.65" />
+        <ellipse cx="${midX + 16}" cy="218" rx="2.5" ry="1.2" fill="none" stroke="var(--botanical-soil)" stroke-width="0.9" opacity="0.55" />
+        <path d="M ${midX - 4} 215 Q ${midX - 6 + swayOffset} ${215 - bladeH} ${midX - 10} ${212 - bladeH} M ${midX} 215 Q ${midX + 1} ${213 - bladeH} ${midX + 4} ${210 - bladeH} M ${midX + 3} 215 Q ${midX + 7} ${215 - bladeH + 3} ${midX + 12} ${213 - bladeH + 2}" stroke="var(--chalk-mint)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.72" />
       `;
+      if (day % 3 === 0) {
+        // Gentle three-leaf meadow clover accent
+        sceneryTufts += `
+          <g transform="translate(${midX + 24}, 215)" opacity="0.7">
+            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--chalk-mint)" stroke-width="1.2" />
+            <circle cx="-2.8" cy="-9" r="2.2" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1" />
+            <circle cx="2.8" cy="-9" r="2.2" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1" />
+            <circle cx="0" cy="-12" r="2.2" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1" />
+          </g>
+        `;
+      }
     }
 
-    // Sky fauna: butterflies & bees gliding at intervals along the continuous month landscape
+    // Soft distant horizon hill contour + drifting sunlit pollen motes
+    const hillWaves = [];
+    for (let hx = 0; hx <= totalWidth; hx += 220) {
+      hillWaves.push(`Q ${hx + 110} 190 ${hx + 220} 215`);
+    }
+    const horizonContourPath = `M 0 215 ${hillWaves.join(' ')}`;
+
+    let pollenMotes = '';
+    for (let day = 1; day <= totalDays; day += 3) {
+      const mx = startX + (day - 1) * slotWidth + 24;
+      const my = 72 + ((day * 19) % 78);
+      const delay = ((day % 5) * 0.9).toFixed(1);
+      pollenMotes += `<circle class="meadow-pollen-mote" cx="${mx}" cy="${my}" r="1.8" fill="var(--chalk-amber)" style="animation-delay: ${delay}s;" />`;
+    }
+
+    // Sky fauna: high-contrast butterflies & bees gliding at intervals along the continuous month landscape
     let skyFauna = '';
     for (let day = 1; day <= totalDays; day += 4) {
       const fx = startX + (day - 1) * slotWidth + 45;
       if (day % 8 === 1) {
         skyFauna += `
-          <g class="meadow-sky-butterfly" transform="translate(${fx}, 48)">
-            <line x1="0" y1="-7" x2="0" y2="7" stroke="var(--chalk-white)" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M 0 -2 C -10 -10 -14 2 -2 3 Z" fill="rgba(250, 240, 202, 0.35)" stroke="#FAF0CA" stroke-width="1.2" />
-            <path d="M 0 2 C -8 3 -10 10 -2 6 Z" fill="rgba(6, 214, 160, 0.3)" stroke="#06D6A0" stroke-width="1.1" />
-            <path d="M 0 -2 C 10 -10 14 2 2 3 Z" fill="rgba(250, 240, 202, 0.35)" stroke="#FAF0CA" stroke-width="1.2" />
-            <path d="M 0 2 C 8 3 10 10 2 6 Z" fill="rgba(6, 214, 160, 0.3)" stroke="#06D6A0" stroke-width="1.1" />
+          <g class="meadow-sky-butterfly" transform="translate(${fx}, 44)">
+            <line x1="0" y1="-7" x2="0" y2="7" stroke="var(--botanical-outline)" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M 0 -2 C -11 -10 -15 2 -2 3 Z" fill="rgba(245, 199, 101, 0.42)" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+            <path d="M 0 2 C -8 3 -10 10 -2 6 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.1" />
+            <path d="M 0 -2 C 11 -10 15 2 2 3 Z" fill="rgba(245, 199, 101, 0.42)" stroke="var(--botanical-petal-stroke)" stroke-width="1.2" />
+            <path d="M 0 2 C 8 3 10 10 2 6 Z" fill="var(--botanical-leaf-fill)" stroke="var(--chalk-mint)" stroke-width="1.1" />
           </g>
         `;
       } else {
         skyFauna += `
-          <g class="meadow-sky-bee" transform="translate(${fx}, 44)">
-            <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill="#FFD166" stroke="#FAF0CA" stroke-width="1.1" />
+          <g class="meadow-sky-bee" transform="translate(${fx}, 40)">
+            <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill="#FFD166" stroke="var(--botanical-outline)" stroke-width="1.1" />
             <line x1="-1.5" y1="-3.2" x2="-1.5" y2="3.2" stroke="#181A1D" stroke-width="1.1" />
             <line x1="2" y1="-3.2" x2="2" y2="3.2" stroke="#181A1D" stroke-width="1.1" />
-            <ellipse cx="-1.5" cy="-5" rx="3.5" ry="2" transform="rotate(-25 -1.5 -5)" fill="rgba(255,255,255,0.7)" stroke="#FAF0CA" stroke-width="0.9" />
-            <ellipse cx="2" cy="-5" rx="3.5" ry="2" transform="rotate(25 2 -5)" fill="rgba(255,255,255,0.7)" stroke="#FAF0CA" stroke-width="0.9" />
+            <ellipse cx="-1.5" cy="-5" rx="3.5" ry="2" transform="rotate(-25 -1.5 -5)" fill="var(--botanical-ivory)" opacity="0.85" stroke="var(--botanical-outline)" stroke-width="0.9" />
+            <ellipse cx="2" cy="-5" rx="3.5" ry="2" transform="rotate(25 2 -5)" fill="var(--botanical-ivory)" opacity="0.85" stroke="var(--botanical-outline)" stroke-width="0.9" />
           </g>
         `;
       }
     }
 
     const svgHTML = `
-      <svg viewBox="0 0 ${totalWidth} 280" class="meadow-panorama-svg" style="width:${totalWidth}px; min-width:${totalWidth}px; height:280px;" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 ${totalWidth} 320" class="meadow-panorama-svg" style="width:${totalWidth}px; min-width:${totalWidth}px; height:320px;" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <filter id="chalk-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
+          <linearGradient id="meadowHorizonWash" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--chalk-mint)" stop-opacity="0.02" />
+            <stop offset="100%" stop-color="var(--chalk-mint)" stop-opacity="0.11" />
+          </linearGradient>
         </defs>
 
-        <!-- Continuous Shared Ground Horizon Line across all ${totalDays} Days -->
-        <path d="M 0 215 L ${totalWidth} 215" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.8" />
-        <path d="M 0 219 L ${totalWidth} 219" stroke="var(--border-chalk)" stroke-width="1.4" stroke-dasharray="6,4" fill="none" opacity="0.55" />
+        <!-- Gently Undulating Distant Field Contour & Soft Horizon Atmosphere -->
+        <g transform="translate(0, 36)">
+          <path d="${horizonContourPath} L ${totalWidth} 225 L 0 225 Z" fill="url(#meadowHorizonWash)" opacity="0.55" />
+          <path d="${horizonContourPath}" stroke="var(--border-chalk-dashed)" stroke-width="1.2" fill="none" opacity="0.45" />
 
-        <!-- Meadow Grass Tufts & Ground Stipples along Horizon -->
-        ${sceneryTufts}
+          <!-- Ambient Drifting Pollen Motes -->
+          ${pollenMotes}
 
-        <!-- Sky Fauna (Butterflies & Bees) -->
-        ${skyFauna}
+          <!-- Continuous Shared Ground Horizon Line across all ${totalDays} Days -->
+          <path d="M 0 215 L ${totalWidth} 215" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.72" />
+          <path d="M 0 220 L ${totalWidth} 220" stroke="var(--border-chalk)" stroke-width="1.2" stroke-dasharray="6,4" fill="none" opacity="0.55" />
 
-        <!-- Dynamic Botanical Plants (Full Month Days 1 to ${totalDays}) -->
-        ${plantsSVG}
+          <!-- Meadow Grass Tufts, Clovers & Pebbles along Horizon -->
+          ${sceneryTufts}
+
+          <!-- Sky Fauna (Butterflies & Bees) -->
+          ${skyFauna}
+
+          <!-- Dynamic Botanical Plants (Full Month Days 1 to ${totalDays}) -->
+          ${plantsSVG}
+        </g>
       </svg>
     `;
 
@@ -3273,17 +3479,23 @@ function renderDashboard() {
         </div>
       `;
     } else {
-      collectedSpecies.forEach(plant => {
+      collectedSpecies.forEach((plant, idx) => {
         const card = document.createElement('div');
         card.className = 'dash-plant-card';
         card.style.cursor = 'pointer';
         card.title = `Click to inspect or rename ${plant.name}`;
+        const plateNum = String(idx + 1).padStart(2, '0');
+        const shortMonth = (CurrentDateInfo?.monthName || 'Nov').slice(0, 3);
         card.innerHTML = `
+          <div class="herbarium-plate-header">
+            <span>Plate ${plateNum}</span>
+            <span>${shortMonth} ${plant.day}</span>
+          </div>
           <div class="dash-plant-svg-wrap">
-            ${ChalkBotanicals.getBotanicalSVG(4, 76, plant.day, '', plant.name)}
+            ${ChalkBotanicals.getBotanicalSVG(4, 88, plant.day, '', plant.name)}
           </div>
           <div class="dash-plant-name">${plant.name}</div>
-          <div class="dash-plant-meta">${plant.tasks} tasks • ${plant.focus}m focus</div>
+          <div class="dash-plant-meta">${plant.tasks} tasks · ${plant.focus}m focus</div>
         `;
         card.addEventListener('click', () => {
           const g = AppState.gardenData[plant.day] || { stage: 4, specimen: plant.name, tasks: plant.tasks, focus: plant.focus };
@@ -4612,16 +4824,16 @@ function initProgressGarden() {
       saveState();
       AudioEngine.playChalkScratch();
       if (saveBtn) emitDustParticles(saveBtn.getBoundingClientRect());
-      if (speciesTitle) speciesTitle.innerText = '\uD83C\uDF38 ' + newName;
+      if (speciesTitle) speciesTitle.innerHTML = `${uiIcon('sprout')} ${newName}`;
       const modalFlowerVisual = document.getElementById('modal-flower-visual');
       if (modalFlowerVisual) {
         const curStage = GardenView.isCurrentMonth
           ? (AppState.gardenData[day]?.stage ?? 0)
           : (AppState.monthlyGardens?.[GardenView.monthKey]?.[day]?.stage ?? 0);
-        modalFlowerVisual.innerHTML = ChalkBotanicals.getBotanicalSVG(curStage, 150, day, '', newName);
+        modalFlowerVisual.innerHTML = ChalkBotanicals.getBotanicalSVG(curStage, 176, day, '', newName);
       }
       if (renameBox) renameBox.style.display = 'none';
-      showToast(`🌸 Renamed Day ${day}'s flower to "${newName}"!`);
+      showToast(`Renamed Day ${day}'s flower to "${newName}"!`);
       renderProgressGarden();
       if (GardenView.isCurrentMonth) renderDashboard();
     }
@@ -4845,7 +5057,11 @@ function renderProgressGarden() {
     }, 60);
   }
 
-  // 2. Illustrated Nature Journal Grid
+  // 2. Illustrated Nature Journal Grid + Curated Herbarium Showcase
+  const herbariumGrid = document.getElementById('garden-herbarium-grid');
+  const herbariumCountEl = document.getElementById('garden-herbarium-count');
+  const harvestedPlates = [];
+
   if (grid) {
     grid.innerHTML = '';
     let fullBlooms = 0;
@@ -4871,16 +5087,33 @@ function renderProgressGarden() {
       }
 
       // Only count blooms and focus from past days and today (or legitimate imports)
-      if (dayData.stage === 4) fullBlooms++;
+      if (dayData.stage === 4) {
+        fullBlooms++;
+        if (!isFuture || dayData.isImported) {
+          harvestedPlates.push({
+            day,
+            specimen: dayData.specimen,
+            tasks: dayData.tasks || 0,
+            focus: dayData.focus || 0,
+            data: dayData
+          });
+        }
+      }
       if (!isFuture || dayData.isImported) totalFocusMinutes += (dayData.focus || 0);
 
-      const stageNamesShort = ['Seed', 'Sprout', 'Stem', 'Bud', 'Bloom'];
+      const stageNamesShort = ['Rest', 'Sprout', 'Stem', 'Bud', 'Bloom'];
       const currentStage = dayData ? (dayData.stage ?? 0) : 0;
       const isBloom = currentStage === 4;
-      const stageTagText = isBloom ? 'Bloom' : (isToday ? 'Today' : (isFuture ? 'Seed' : (stageNamesShort[currentStage] || 'Seed')));
+      const isRestDay = !isFuture && !isToday && currentStage === 0;
+      const stageTagText = isBloom ? 'Bloom' : (isToday ? 'Today' : (isFuture ? 'Upcoming' : (stageNamesShort[currentStage] || 'Rest')));
+      const effortSummary = isFuture
+        ? 'Upcoming plot'
+        : (currentStage === 0 && (dayData.tasks || 0) === 0 && (dayData.focus || 0) === 0
+          ? 'Quiet rest'
+          : `${dayData.tasks || 0} tasks · ${dayData.focus || 0}m`);
 
       const tile = document.createElement('div');
-      tile.className = `calendar-day-tile ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future-tile' : ''} ${isBloom ? 'is-bloom' : ''}`;
+      tile.className = `calendar-day-tile ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future-tile' : ''} ${isBloom ? 'is-bloom' : ''} ${isRestDay ? 'is-rest-day' : ''}`;
       tile.dataset.day = day;
       tile.title = `Day ${day}: ${dayData.specimen} (${isFuture ? 'Upcoming Plot - Resting Seed' : (GROWTH_STAGE_NAMES[currentStage] || 'Resting Seed')})`;
       tile.innerHTML = `
@@ -4888,8 +5121,11 @@ function renderProgressGarden() {
           <span class="day-num">${day < 10 ? '0' + day : day}</span>
           <span class="stage-tag stage-${currentStage} ${isToday ? 'today-tag' : ''} ${isFuture ? 'future-tag' : ''}">${stageTagText}</span>
         </div>
-        <div class="tile-artwork-svg">${ChalkBotanicals.getBotanicalSVG(currentStage, 44, day, '', dayData.specimen)}</div>
-        <div class="tile-bottom" title="${dayData.specimen}">${dayData.specimen}</div>
+        <div class="tile-artwork-svg">${ChalkBotanicals.getBotanicalSVG(currentStage, 66, day, '', dayData.specimen)}</div>
+        <div class="tile-footer-meta">
+          <div class="tile-bottom" title="${dayData.specimen}">${dayData.specimen}</div>
+          <div class="tile-effort-meta">${effortSummary}</div>
+        </div>
       `;
 
       tile.addEventListener('click', () => {
@@ -4906,6 +5142,43 @@ function renderProgressGarden() {
       const hrs = Math.floor(totalFocusMinutes / 60);
       const mins = totalFocusMinutes % 60;
       totalFocusEl.innerText = `${hrs}h ${mins}m`;
+    }
+  }
+
+  if (herbariumGrid) {
+    herbariumGrid.innerHTML = '';
+    const shortMonth = (GardenView?.monthName || 'Month').slice(0, 3);
+    if (herbariumCountEl) {
+      herbariumCountEl.innerText = harvestedPlates.length === 0
+        ? `Complete all daily tasks and 45m focus to press your first ${GardenView?.monthName || 'month'} specimen`
+        : `${harvestedPlates.length} pressed specimen plate${harvestedPlates.length === 1 ? '' : 's'} from ${GardenView?.monthName || ''} ${GardenView?.year || ''}`;
+    }
+    if (harvestedPlates.length === 0) {
+      herbariumGrid.innerHTML = `<div class="herbarium-empty-state">No pressed full-bloom specimens yet for ${GardenView?.monthName || 'this month'}. Your field plates will gather here peacefully as you reach Full Bloom.</div>`;
+    } else {
+      harvestedPlates.forEach((item, idx) => {
+        const plateNum = String(idx + 1).padStart(2, '0');
+        const card = document.createElement('div');
+        card.className = 'dash-plant-card';
+        card.style.cursor = 'pointer';
+        card.title = `Click to inspect or rename ${item.specimen}`;
+        card.innerHTML = `
+          <div class="herbarium-plate-header">
+            <span>Plate ${plateNum}</span>
+            <span>${shortMonth} ${item.day}</span>
+          </div>
+          <div class="dash-plant-svg-wrap">
+            ${ChalkBotanicals.getBotanicalSVG(4, 88, item.day, '', item.specimen)}
+          </div>
+          <div class="dash-plant-name">${item.specimen}</div>
+          <div class="dash-plant-meta">${item.tasks} tasks · ${item.focus}m focus</div>
+        `;
+        card.addEventListener('click', () => {
+          AudioEngine.playChalkScratch();
+          openGardenDayModal(item.day, item.data, 'Full Bloom');
+        });
+        herbariumGrid.appendChild(card);
+      });
     }
   }
 }
@@ -4945,7 +5218,7 @@ function openGardenDayModal(day, dayData, stageName = null) {
 
   if (speciesNameEl) speciesNameEl.innerHTML = `${uiIcon('sprout')} ${specimenName}`;
   if (dateTitleEl) dateTitleEl.innerText = `${GardenView.monthName} ${day}, ${GardenView.year}`;
-  if (flowerVisualEl) flowerVisualEl.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 150, day, '', specimenName);
+  if (flowerVisualEl) flowerVisualEl.innerHTML = ChalkBotanicals.getBotanicalSVG(currentStage, 176, day, '', specimenName);
   if (growthStageEl) growthStageEl.innerText = currentStageName;
   if (tasksRatioEl) tasksRatioEl.innerText = tasksRatio;
   if (habitsRatioEl) habitsRatioEl.innerText = habitsRatio;

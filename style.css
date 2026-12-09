@@ -47,6 +47,16 @@
   --logo-text-color: #FAF8F5;
   --logo-sub-color: #96ABA0;
 
+  /* Botanical Journal & Herbarium Illustration Tokens: Black Board */
+  --botanical-outline: rgba(250, 240, 202, 0.82);
+  --botanical-petal-stroke: #FAF0CA;
+  --botanical-cream: #FAF0CA;
+  --botanical-ivory: #FFFFFF;
+  --botanical-soil: #C2A87E;
+  --botanical-leaf-fill: rgba(90, 196, 158, 0.24);
+  --herbarium-plate-bg: rgba(15, 20, 18, 0.6);
+  --herbarium-plate-border: rgba(242, 246, 244, 0.14);
+
   --nav-width: 18vw;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -92,6 +102,16 @@ body.theme-vintage-green {
   --logo-chalk-stroke: #FAF6ED;
   --logo-text-color: #FAF6ED;
   --logo-sub-color: #9BB2A4;
+
+  /* Botanical Journal & Herbarium Illustration Tokens: Green Board */
+  --botanical-outline: rgba(250, 246, 237, 0.84);
+  --botanical-petal-stroke: #FAF0CA;
+  --botanical-cream: #FAF0CA;
+  --botanical-ivory: #FAF6ED;
+  --botanical-soil: #C9B28B;
+  --botanical-leaf-fill: rgba(116, 190, 152, 0.25);
+  --herbarium-plate-bg: rgba(15, 24, 19, 0.58);
+  --herbarium-plate-border: rgba(244, 247, 243, 0.14);
 }
 
 /* Theme 3: Studio White Board (Warm Botanical Parchment & Crisp Ivory Cards) */
@@ -133,6 +153,16 @@ body.theme-parchment-cream {
   --logo-chalk-stroke: #212825;
   --logo-text-color: #212825;
   --logo-sub-color: #54615B;
+
+  /* Botanical Journal & Herbarium Illustration Tokens: White Board (Crisp Ink & Pressed Paper) */
+  --botanical-outline: #2D3B34;
+  --botanical-petal-stroke: #3B4942;
+  --botanical-cream: #6A5337;
+  --botanical-ivory: #FFFDF8;
+  --botanical-soil: #7D6A54;
+  --botanical-leaf-fill: rgba(35, 122, 87, 0.22);
+  --herbarium-plate-bg: #F3EEE3;
+  --herbarium-plate-border: #D9D0BE;
 }
 
 /* --------------------------------------------------------------------------
@@ -2438,7 +2468,7 @@ body.theme-vintage-green .meadow-scenery-container::after {
 
 .meadow-panorama-svg {
   display: block;
-  height: 280px;
+  height: 320px;
   user-select: none;
 }
 
@@ -2450,16 +2480,31 @@ body.theme-vintage-green .meadow-scenery-container::after {
 
 .meadow-plant-hotspot:hover {
   transform: translateY(-3px);
-  filter: drop-shadow(0 0 6px rgba(250, 240, 202, 0.45));
+  filter: drop-shadow(0 0 8px rgba(90, 196, 158, 0.35));
 }
 
 .meadow-plant-hotspot.is-today-plant {
-  animation: gentlePlantBreathe 4s ease-in-out infinite alternate;
+  animation: gentlePlantBreathe 4.5s ease-in-out infinite alternate;
+}
+
+.dash-flower-display svg {
+  animation: gentlePlantBreathe 6s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+
+.meadow-pollen-mote {
+  animation: meadowMoteDrift 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes meadowMoteDrift {
+  0% { transform: translate(0, 0); opacity: 0.35; }
+  50% { transform: translate(4px, -7px); opacity: 0.78; }
+  100% { transform: translate(-3px, -12px); opacity: 0.4; }
 }
 
 @keyframes gentlePlantBreathe {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-1.5px); }
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-2px) scale(1.012); }
 }
 
 /* ==========================================================================
@@ -2857,6 +2902,7 @@ svg.anim-unfurl-bloom .plant-stage-label {
   .meadow-plant-hotspot,
   .meadow-plant-hotspot.is-wind-swaying,
   .meadow-plant-hotspot.subtle-visit-sway,
+  .meadow-pollen-mote,
   .plant-stem,
   .plant-leaves,
   .plant-bud,
@@ -2871,9 +2917,14 @@ svg.anim-unfurl-bloom .plant-stage-label {
   .subtle-visit-sway,
   .plant-growth-anim,
   .meadow-plant-hotspot.is-stage-growing,
+  .calendar-day-tile,
   .calendar-day-tile.is-today.tile-growth-pulse,
+  .calendar-day-tile:hover .tile-artwork-svg,
   .meadow-plant-hotspot.is-today-plant,
-  .dash-flower-display svg {
+  .dash-flower-display svg,
+  .inspection-flower-preview svg,
+  .dash-plant-card,
+  .dash-plant-svg-wrap {
     animation: none !important;
     transition: none !important;
     filter: none !important;
@@ -2912,24 +2963,24 @@ svg.anim-unfurl-bloom .plant-stage-label {
 .botanical-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   box-sizing: border-box;
 }
 
 .calendar-day-tile {
   background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-chalk);
-  border-radius: var(--radius-sm);
-  padding: 10px 8px;
-  min-height: 126px;
+  border: 1px solid var(--herbarium-plate-border);
+  border-radius: 12px;
+  padding: 12px 10px 11px;
+  min-height: 158px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   user-select: none;
   overflow: hidden;
   position: relative;
@@ -2938,18 +2989,29 @@ svg.anim-unfurl-bloom .plant-stage-label {
 .calendar-day-tile:hover {
   border-color: var(--chalk-mint);
   transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+}
+
+.calendar-day-tile.is-rest-day {
+  background: var(--bg-surface);
+  border-style: dashed;
+  border-color: var(--border-chalk);
+}
+
+.calendar-day-tile.is-rest-day:hover {
+  border-style: solid;
+  border-color: var(--chalk-mint);
 }
 
 .calendar-day-tile.is-today {
-  border: 1px solid var(--border-chalk);
+  border: 1px solid var(--chalk-amber);
   background: rgba(255, 209, 102, 0.08) !important;
-  box-shadow: 0 0 10px rgba(255, 209, 102, 0.14);
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.14);
 }
 
 body.theme-parchment-cream .calendar-day-tile.is-today {
-  background: rgba(220, 160, 40, 0.12) !important;
-  border-color: rgba(220, 160, 40, 0.35);
+  background: rgba(220, 160, 40, 0.11) !important;
+  border-color: rgba(166, 101, 9, 0.55);
 }
 
 .tile-top {
@@ -2984,35 +3046,60 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 }
 
 .tile-artwork-svg {
-  width: 46px;
-  height: 46px;
+  width: 72px;
+  height: 72px;
   margin: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  border-radius: 10px;
+  background: var(--herbarium-plate-bg);
+  border: 1px solid transparent;
+  transition: transform 0.22s ease, border-color 0.2s ease;
 }
 
 .calendar-day-tile:hover .tile-artwork-svg {
-  transform: scale(1.08);
+  transform: scale(1.07);
+  border-color: var(--herbarium-plate-border);
+}
+
+.tile-footer-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .tile-bottom {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   width: 100%;
-  line-height: 1.25;
+  line-height: 1.2;
   flex-shrink: 0;
-  margin-top: 2px;
+}
+
+.tile-effort-meta {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  line-height: 1.2;
 }
 
 .stage-tag {
-  font-size: 12px;
+  font-size: 11.5px;
   font-family: 'Inter', -apple-system, sans-serif;
   padding: 2px 7px;
   border-radius: 6px;
@@ -3028,26 +3115,26 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 }
 
 .stage-tag.stage-3 {
-  color: #EF476F;
-  background: rgba(239, 71, 111, 0.14);
-  border: 1px solid rgba(239, 71, 111, 0.35);
+  color: var(--chalk-coral);
+  background: rgba(240, 123, 123, 0.14);
+  border: 1px solid rgba(240, 123, 123, 0.35);
 }
 
 .stage-tag.stage-2 {
   color: var(--chalk-mint);
-  background: rgba(6, 214, 160, 0.14);
-  border: 1px solid rgba(6, 214, 160, 0.35);
+  background: rgba(90, 196, 158, 0.14);
+  border: 1px solid rgba(90, 196, 158, 0.35);
 }
 
 .stage-tag.stage-1 {
   color: var(--chalk-mint);
-  background: rgba(6, 214, 160, 0.08);
-  border: 1px solid rgba(6, 214, 160, 0.25);
+  background: rgba(90, 196, 158, 0.08);
+  border: 1px solid rgba(90, 196, 158, 0.25);
 }
 
 .stage-tag.stage-0 {
-  color: var(--text-muted);
-  background: var(--bg-surface);
+  color: var(--text-faint);
+  background: transparent;
   border: 1px solid var(--border-chalk);
 }
 
@@ -3060,23 +3147,49 @@ body.theme-parchment-cream .is-today .tile-top .day-num {
 
 .stage-tag.future-tag {
   background: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--border-chalk);
-  opacity: 0.78;
+  color: var(--text-faint);
+  border: 1px dashed var(--border-chalk);
+  opacity: 0.85;
 }
 
 .calendar-day-tile.is-future-tile {
   opacity: 0.72;
-  border-style: solid;
+  border-style: dashed;
 }
 
 .calendar-day-tile.is-future-tile:hover {
   opacity: 0.95;
+  border-style: solid;
   border-color: var(--chalk-mint);
 }
 
 .calendar-day-tile.is-future-tile .tile-bottom {
-  opacity: 0.75;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+/* Garden Curated Herbarium Showcase Grid */
+.garden-herbarium-wrapper {
+  padding: 20px 22px;
+}
+
+.herbarium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.herbarium-empty-state {
+  grid-column: 1 / -1;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-chalk);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -6389,14 +6502,21 @@ body.theme-parchment-cream .focus-preferences-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 6px auto 22px auto;
-  min-height: 150px;
+  margin: 4px auto 20px auto;
+  width: 196px;
+  height: 196px;
+  border-radius: 16px;
+  background: var(--herbarium-plate-bg);
+  border: 1px solid var(--herbarium-plate-border);
+  box-shadow: inset 0 0 0 5px var(--bg-surface-elevated);
 }
 
 .inspection-flower-preview svg {
-  width: 150px !important;
-  height: 150px !important;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+  width: 176px !important;
+  height: 176px !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  animation: gentlePlantBreathe 6.5s ease-in-out infinite;
+  transform-origin: 50% 90%;
 }
 
 .inspection-stats-grid {
@@ -7614,8 +7734,8 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 .dash-collected-plants-grid,
 .dash-collected-plants-scroll-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 16px;
   width: 100%;
   padding: 2px 0;
   overflow-x: visible;
@@ -7624,38 +7744,68 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-plant-card {
+  position: relative;
   width: 100%;
-  min-height: 152px;
+  min-height: 184px;
   background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-chalk);
-  border-radius: 14px;
-  padding: 14px 12px;
+  border: 1px solid var(--herbarium-plate-border);
+  border-radius: 12px;
+  padding: 12px 12px 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: 7px;
+  transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
 }
 
 .dash-plant-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--chalk-mint);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.herbarium-plate-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 0 2px;
 }
 
 .dash-plant-svg-wrap {
-  width: 80px;
-  height: 80px;
+  width: 100%;
+  height: 104px;
+  background: var(--herbarium-plate-bg);
+  border: 1px solid var(--herbarium-plate-border);
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.22s ease, border-color 0.2s ease;
+}
+
+.dash-plant-card:hover .dash-plant-svg-wrap {
+  transform: scale(1.03);
+  border-color: rgba(90, 196, 158, 0.4);
+}
+
+.dash-plant-svg-wrap svg {
+  width: 88px !important;
+  height: 88px !important;
 }
 
 .dash-plant-name {
-  font-size: 15.5px;
+  font-family: 'Kalam', cursive;
+  font-size: 16.5px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -7664,8 +7814,11 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 }
 
 .dash-plant-meta {
-  font-size: 13.5px;
+  font-size: 12px;
   color: var(--text-muted);
+  border-top: 1px dashed var(--border-chalk);
+  width: 100%;
+  padding-top: 6px;
 }
 
 .dash-plant-badge {
@@ -7928,15 +8081,15 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 @media (max-width: 480px) {
   .botanical-calendar-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
+    gap: 6px;
   }
   .calendar-day-tile {
-    min-height: 72px;
-    padding: 5px 4px;
+    min-height: 112px;
+    padding: 8px 6px;
   }
   .tile-artwork-svg {
-    width: 28px;
-    height: 28px;
+    width: 48px;
+    height: 48px;
   }
   .form-row-2col {
     grid-template-columns: 1fr;
@@ -8541,9 +8694,9 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 
 /* --- 6. Progress Garden: Completed Flower Visibility & Journal Readability --- */
 .calendar-day-tile.is-bloom {
-  border-color: rgba(255, 209, 102, 0.5) !important;
+  border-color: rgba(255, 209, 102, 0.45) !important;
   background: rgba(255, 209, 102, 0.05);
-  box-shadow: 0 0 10px rgba(255, 209, 102, 0.12);
+  box-shadow: 0 2px 10px rgba(255, 209, 102, 0.09);
 }
 
 .calendar-day-tile.is-bloom .tile-bottom {
@@ -8552,7 +8705,7 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 }
 
 .calendar-day-tile.is-bloom .stage-tag.stage-4 {
-  background: rgba(255, 209, 102, 0.2);
+  background: rgba(255, 209, 102, 0.18);
   color: var(--chalk-amber);
   border: 1px solid rgba(255, 209, 102, 0.4);
 }
@@ -8564,8 +8717,8 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 }
 
 .calendar-day-tile .tile-bottom {
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: 15px;
+  line-height: 1.25;
 }
 
 /* --- 7. Theme Specific Adjustments for Cohesion --- */
