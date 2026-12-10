@@ -3272,6 +3272,9 @@ function applyTheme(themeName) {
     document.body.classList.remove(t);
   });
   document.body.classList.add(themeName);
+  if (typeof window.applyFocusBackground === 'function') {
+    window.applyFocusBackground(AppState.focusBackground);
+  }
 }
 
 function initTheme() {
@@ -7923,10 +7926,17 @@ function initDeepFocus() {
   let currentLoadedBgUrl = FOCUS_BG_ASSETS['classic-chalkboard'];
 
   // Gently preload local atmosphere images for seamless transitions
-  Object.values(FOCUS_BG_ASSETS).forEach((src) => {
+  [...Object.values(FOCUS_BG_ASSETS), 'assets/backgrounds/classic-whiteboard.jpg'].forEach((src) => {
     const img = new Image();
     img.src = src;
   });
+
+  function getResolvedFocusBgUrl(bgKey) {
+    if (bgKey === 'classic-chalkboard' && document.body.classList.contains('theme-parchment-cream')) {
+      return 'assets/backgrounds/classic-whiteboard.jpg';
+    }
+    return FOCUS_BG_ASSETS[bgKey] || FOCUS_BG_ASSETS['classic-chalkboard'];
+  }
 
   function applyFocusBackground(bgKey) {
     const safeBg = VALID_FOCUS_BACKGROUNDS.includes(bgKey) ? bgKey : 'classic-chalkboard';
@@ -7934,7 +7944,7 @@ function initDeepFocus() {
     if (focusPanelEl) focusPanelEl.setAttribute('data-focus-bg', safeBg);
     document.body.setAttribute('data-focus-bg', safeBg);
 
-    const targetUrl = FOCUS_BG_ASSETS[safeBg];
+    const targetUrl = getResolvedFocusBgUrl(safeBg);
     if (focusBgLayerA && focusBgLayerB && targetUrl !== currentLoadedBgUrl) {
       const incoming = activeBgLayer === 'a' ? focusBgLayerB : focusBgLayerA;
       const outgoing = activeBgLayer === 'a' ? focusBgLayerA : focusBgLayerB;
@@ -7958,6 +7968,7 @@ function initDeepFocus() {
     });
   }
 
+  window.applyFocusBackground = applyFocusBackground;
   applyFocusBackground(AppState.focusBackground);
 
   focusBgButtons.forEach(btn => {
