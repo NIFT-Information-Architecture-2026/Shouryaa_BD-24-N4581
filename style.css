@@ -4298,7 +4298,7 @@ body:has(#view-deep-focus.active) #main-workspace-header {
 
 body.surface-deep-focus-active .main-content,
 body:has(#view-deep-focus.active) .main-content {
-  padding: 24px;
+  padding: 0 !important;
   overflow-y: hidden;
 }
 
@@ -4306,7 +4306,7 @@ body:has(#view-deep-focus.active) .main-content {
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-height: calc(100dvh - 48px);
+  max-height: 100dvh;
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -4317,7 +4317,7 @@ body:has(#view-deep-focus.active) .main-content {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 12px 16px;
+  padding: clamp(22px, 2.8vh, 30px) clamp(24px, 3vw, 38px);
   height: 100%;
   max-height: 100%;
   min-height: 0;
@@ -4332,7 +4332,7 @@ body:has(#view-deep-focus.active) .main-content {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  transition: all 0.3s ease;
+  transition: background-color 0.4s ease, color 0.35s ease;
 }
 
 body.theme-parchment-cream .deep-focus-fullscreen-container {
@@ -4832,7 +4832,11 @@ body.theme-parchment-cream .focus-popover-panel::after {
 }
 
 #popover-settings {
-  width: min(90vw, 320px);
+  width: min(92vw, 430px);
+  max-height: min(76vh, 580px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .popover-header {
@@ -4967,13 +4971,159 @@ body.theme-parchment-cream #popover-sound .sound-pill.active {
 .popover-settings-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .settings-group {
   display: flex;
   flex-direction: column;
+  gap: 5px;
+}
+
+/* Focus Atmosphere Image Selector inside Settings Popover */
+.focus-bg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.focus-bg-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border-chalk);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.focus-bg-option-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.focus-bg-option-btn.active {
+  background: rgba(82, 183, 149, 0.14);
+  border-color: var(--chalk-mint);
+  color: var(--chalk-mint);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(82, 183, 149, 0.2);
+}
+
+body.theme-parchment-cream .focus-bg-option-btn {
+  background: rgba(45, 55, 72, 0.04);
+  color: var(--text-muted);
+}
+
+body.theme-parchment-cream .focus-bg-option-btn:hover {
+  background: rgba(45, 55, 72, 0.08);
+  color: var(--text-primary);
+}
+
+body.theme-parchment-cream .focus-bg-option-btn.active {
+  background: rgba(22, 122, 89, 0.12);
+  border-color: var(--chalk-mint);
+  color: var(--chalk-mint);
+}
+
+.focus-bg-swatch {
+  width: 26px;
+  height: 20px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+body.theme-parchment-cream .focus-bg-swatch {
+  border-color: rgba(45, 55, 72, 0.22);
+}
+
+.focus-bg-swatch.swatch-classic {
+  background-image: url('assets/backgrounds/classic-chalkboard.jpg');
+}
+
+.focus-bg-swatch.swatch-rainy {
+  background-image: url('assets/backgrounds/rainy-window.jpg');
+}
+
+.focus-bg-swatch.swatch-forest {
+  background-image: url('assets/backgrounds/forest-retreat.jpg');
+}
+
+.focus-bg-swatch.swatch-waters {
+  background-image: url('assets/backgrounds/still-waters.jpg');
+}
+
+.focus-bg-swatch.swatch-library {
+  background-image: url('assets/backgrounds/quiet-library.jpg');
+}
+
+.focus-bg-swatch.swatch-journal {
+  background-image: url('assets/backgrounds/quiet-journal.jpg');
+}
+
+.focus-bg-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Background Motion Segmented Control (Static / Subtle / Immersive) */
+.focus-motion-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-chalk);
+  border-radius: 10px;
+}
+
+body.theme-parchment-cream .focus-motion-toggle {
+  background: rgba(45, 55, 72, 0.04);
+}
+
+.motion-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 5px 8px;
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.motion-pill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-parchment-cream .motion-pill:hover {
+  background: rgba(45, 55, 72, 0.07);
+}
+
+.motion-pill.active {
+  background: rgba(82, 183, 149, 0.16);
+  border-color: var(--chalk-mint);
+  color: var(--chalk-mint);
+  font-weight: 600;
+}
+
+body.theme-parchment-cream .motion-pill.active {
+  background: rgba(22, 122, 89, 0.14);
 }
 
 .settings-reset-group .reset-action-btn {
@@ -5080,7 +5230,18 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
   border-color: rgba(45, 55, 72, 0.12) !important;
 }
 
-/* Static Atmospheric Overlay, Faint Chalk Grain & Botanical Fern Silhouettes (Corner Accents) */
+/* Keep Deep Focus interactive chrome above atmosphere & corner ferns */
+.deep-focus-fullscreen-container > .focus-top-bar {
+  position: relative;
+  z-index: 10;
+}
+
+.deep-focus-fullscreen-container > .focus-body-layout {
+  position: relative;
+  z-index: 10;
+}
+
+/* Atmospheric Layer Stack: Realistic Local Images, Smooth Crossfade, Scrim & Static Chalk Grain */
 .focus-atmosphere-overlay {
   position: absolute;
   inset: 0;
@@ -5090,10 +5251,83 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
   border-radius: inherit;
 }
 
-.focus-scene-layer {
+.focus-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: opacity;
+  z-index: 0;
+}
+
+.focus-bg-layer.is-active {
+  opacity: 1;
+}
+
+.focus-contrast-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 1;
+  transition: background 0.6s ease, opacity 0.6s ease;
+}
+
+/* Atmosphere Contrast Overlays (maintain timer & control legibility across normal & fullscreen) */
+#deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 82% 74% at 50% 48%, rgba(28, 38, 34, 0.14) 0%, rgba(12, 16, 14, 0.44) 100%);
+}
+
+body.theme-vintage-green #deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 82% 74% at 50% 48%, rgba(22, 46, 33, 0.24) 0%, rgba(12, 23, 17, 0.56) 100%);
+}
+
+#deep-focus-panel[data-focus-bg="rainy-window"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 76% 70% at 50% 48%, rgba(12, 20, 29, 0.42) 0%, rgba(8, 15, 23, 0.64) 100%);
+}
+
+#deep-focus-panel[data-focus-bg="forest-retreat"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 78% 72% at 50% 48%, rgba(10, 18, 13, 0.24) 0%, rgba(7, 13, 9, 0.56) 100%);
+}
+
+#deep-focus-panel[data-focus-bg="still-waters"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 78% 72% at 50% 48%, rgba(10, 21, 27, 0.44) 0%, rgba(7, 16, 21, 0.66) 100%);
+}
+
+#deep-focus-panel[data-focus-bg="quiet-library"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 78% 72% at 50% 48%, rgba(15, 12, 10, 0.34) 0%, rgba(9, 8, 7, 0.62) 100%);
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-contrast-scrim {
+  background: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(246, 239, 223, 0.48) 0%, rgba(235, 224, 200, 0.16) 72%, rgba(215, 201, 172, 0.06) 100%);
+}
+
+.focus-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+#deep-focus-panel[data-focus-motion="static"] .focus-ambient-canvas,
+#deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-ambient-canvas,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-ambient-canvas {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-bg-layer {
+    transition: none !important;
+  }
+  .focus-ambient-canvas {
+    display: none !important;
+  }
 }
 
 .focus-chalk-grain {
@@ -5101,20 +5335,157 @@ body.focus-maximized.theme-parchment-cream .sound-bar-header {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.035;
+  opacity: 0;
   pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.45s ease;
 }
 
-body.theme-parchment-cream .focus-chalk-grain {
-  opacity: 0.02;
+#deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-chalk-grain {
+  opacity: 0.04;
 }
 
+/* Atmosphere-Independent Foreground Readability Across All 3 Board Themes */
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-screen-heading,
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .time-readout,
+body.focus-maximized #deep-focus-panel:not([data-focus-bg="quiet-journal"]) .time-readout,
+body.focus-maximized #deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-top-bar {
+  color: #F7F5EB !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .time-label {
+  color: #6CE0B7 !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.42);
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .timer-dash.inactive {
+  stroke: rgba(226, 234, 230, 0.34);
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .timer-dash.dash-12.inactive {
+  stroke: rgba(255, 255, 255, 0.65);
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .timer-dash.active {
+  stroke: #5CE0B1;
+  filter: drop-shadow(0 0 5px rgba(92, 224, 177, 0.7));
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .maximize-focus-btn,
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-task-pill-selector,
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-control-tab,
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .end-btn {
+  background: rgba(15, 22, 19, 0.58) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #E7EBE8 !important;
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-task-select {
+  color: #F4F6F4 !important;
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-task-select option {
+  background: #171E1A;
+  color: #F4F6F4;
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-control-tab.active,
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .focus-control-tab[aria-expanded="true"] {
+  border-color: #5CE0B1 !important;
+  color: #6CE0B7 !important;
+  background: rgba(22, 54, 42, 0.72) !important;
+}
+
+#deep-focus-panel:not([data-focus-bg="quiet-journal"]) .play-btn {
+  background: #52B795 !important;
+  color: #0b1410 !important;
+}
+
+/* Quiet Journal Archival Paper Ink Contrast Across All 3 Board Themes */
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-screen-heading,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .time-readout,
+body.focus-maximized #deep-focus-panel[data-focus-bg="quiet-journal"] .time-readout,
+body.focus-maximized #deep-focus-panel[data-focus-bg="quiet-journal"] .focus-top-bar {
+  color: #24201A !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .time-label {
+  color: #2D6F52 !important;
+  text-shadow: none;
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .timer-dash.inactive {
+  stroke: rgba(74, 64, 52, 0.28);
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .timer-dash.dash-12.inactive {
+  stroke: rgba(44, 38, 30, 0.62);
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .timer-dash.active {
+  stroke: #2D7557;
+  filter: drop-shadow(0 0 3px rgba(45, 117, 87, 0.4));
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .maximize-focus-btn,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-task-pill-selector,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-control-tab,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .end-btn {
+  background: rgba(250, 245, 232, 0.82) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(72, 60, 44, 0.22) !important;
+  color: #2E2922 !important;
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-task-select {
+  color: #24201A !important;
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-task-select option {
+  background: #F6EFE2;
+  color: #24201A;
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-control-tab.active,
+#deep-focus-panel[data-focus-bg="quiet-journal"] .focus-control-tab[aria-expanded="true"] {
+  border-color: #2D7557 !important;
+  color: #225E44 !important;
+  background: rgba(226, 239, 230, 0.9) !important;
+}
+
+#deep-focus-panel[data-focus-bg="quiet-journal"] .play-btn {
+  background: #2D7557 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(45, 117, 87, 0.28);
+}
+
+/* Previous Standard Deep Focus Botanical Corner Ferns (shown only on Classic Chalkboard) */
 .focus-fern-corner {
   display: block;
   position: absolute;
   pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.3s ease, color 0.3s ease;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.45s ease, color 0.35s ease;
+}
+
+#deep-focus-panel:not([data-focus-bg="classic-chalkboard"]) .focus-fern-corner {
+  opacity: 0 !important;
+}
+
+#deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-fern-corner {
+  color: #79CAA3;
+  opacity: 0.16;
+}
+
+body.theme-vintage-green #deep-focus-panel[data-focus-bg="classic-chalkboard"] .focus-fern-corner {
+  color: #82CFA8;
+  opacity: 0.18;
 }
 
 .focus-fern-top-left {
@@ -5159,21 +5530,7 @@ body.focus-maximized .focus-fern-bottom-right {
   display: block;
 }
 
-/* Corner Fern Palettes Across Themes */
-body.theme-vintage-green .focus-fern-corner {
-  color: #52B795;
-  opacity: 0.16;
-}
-
-body.theme-dark-slate .focus-fern-corner {
-  color: #52B795;
-  opacity: 0.14;
-}
-
-body.theme-parchment-cream .focus-fern-corner {
-  color: #2E8B66;
-  opacity: 0.13;
-}
+/* Corner Fern Palettes handled cleanly via [data-focus-bg="classic-chalkboard"] above */
 
 /* Frond layer depths for organic silhouette effect */
 .fern-frond.frond-bg {

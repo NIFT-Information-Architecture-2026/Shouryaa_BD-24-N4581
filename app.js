@@ -2219,6 +2219,8 @@ const DEFAULT_STATE = {
   focusTimeLoggedToday: 0,
   completedFocusSessionsToday: 0,
   focusSessions: [],
+  focusBackground: 'classic-chalkboard',
+  focusAnimationMode: 'subtle',
   habitHistory: {},
   soundPrefs: {
     interfaceEnabled: false,
@@ -2385,6 +2387,14 @@ function loadState() {
       }
       sanitizeFocusAndGrowthData(parsed);
       ensureSoundPrefs(parsed);
+      const VALID_BG_KEYS = ['classic-chalkboard', 'rainy-window', 'forest-retreat', 'still-waters', 'quiet-library', 'quiet-journal'];
+      if (!VALID_BG_KEYS.includes(parsed.focusBackground)) {
+        parsed.focusBackground = 'classic-chalkboard';
+      }
+      const VALID_ANIM_MODES = ['static', 'subtle', 'immersive'];
+      if (!VALID_ANIM_MODES.includes(parsed.focusAnimationMode)) {
+        parsed.focusAnimationMode = 'subtle';
+      }
       return parsed;
     }
     const oldSaved = localStorage.getItem('chalkflow_state_v7') || localStorage.getItem('chalkflow_state_v6');
@@ -3333,6 +3343,10 @@ function navigateToSurface(surfaceId, linkedTaskId = null) {
         if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
       }
     }
+  }
+
+  if (window.FocusAtmosphereAnimator && typeof window.FocusAtmosphereAnimator.syncVisibility === 'function') {
+    window.FocusAtmosphereAnimator.syncVisibility();
   }
 }
 
@@ -7890,6 +7904,468 @@ function initDeepFocus() {
       toggleFocusPopover(tabBtnSettings, popoverSettings);
     });
   }
+
+  // Deep Focus Realistic Background Image Environments (Independent of Board Themes)
+  const FOCUS_BG_ASSETS = {
+    'classic-chalkboard': 'assets/backgrounds/classic-chalkboard.jpg',
+    'rainy-window': 'assets/backgrounds/rainy-window.jpg',
+    'forest-retreat': 'assets/backgrounds/forest-retreat.jpg',
+    'still-waters': 'assets/backgrounds/still-waters.jpg',
+    'quiet-library': 'assets/backgrounds/quiet-library.jpg',
+    'quiet-journal': 'assets/backgrounds/quiet-journal.jpg'
+  };
+  const VALID_FOCUS_BACKGROUNDS = Object.keys(FOCUS_BG_ASSETS);
+  const focusPanelEl = document.getElementById('deep-focus-panel');
+  const focusBgLayerA = document.getElementById('focus-bg-layer-a');
+  const focusBgLayerB = document.getElementById('focus-bg-layer-b');
+  const focusBgButtons = document.querySelectorAll('.focus-bg-option-btn');
+  let activeBgLayer = 'a';
+  let currentLoadedBgUrl = FOCUS_BG_ASSETS['classic-chalkboard'];
+
+  // Gently preload local atmosphere images for seamless transitions
+  Object.values(FOCUS_BG_ASSETS).forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+
+  function applyFocusBackground(bgKey) {
+    const safeBg = VALID_FOCUS_BACKGROUNDS.includes(bgKey) ? bgKey : 'classic-chalkboard';
+    AppState.focusBackground = safeBg;
+    if (focusPanelEl) focusPanelEl.setAttribute('data-focus-bg', safeBg);
+    document.body.setAttribute('data-focus-bg', safeBg);
+
+    const targetUrl = FOCUS_BG_ASSETS[safeBg];
+    if (focusBgLayerA && focusBgLayerB && targetUrl !== currentLoadedBgUrl) {
+      const incoming = activeBgLayer === 'a' ? focusBgLayerB : focusBgLayerA;
+      const outgoing = activeBgLayer === 'a' ? focusBgLayerA : focusBgLayerB;
+      incoming.style.backgroundImage = `url('${targetUrl}')`;
+      // Force layout flush so opacity crossfade always animates cleanly
+      void incoming.offsetWidth;
+      incoming.classList.add('is-active');
+      outgoing.classList.remove('is-active');
+      activeBgLayer = activeBgLayer === 'a' ? 'b' : 'a';
+      currentLoadedBgUrl = targetUrl;
+    } else if (focusBgLayerA && !focusBgLayerA.style.backgroundImage) {
+      focusBgLayerA.style.backgroundImage = `url('${targetUrl}')`;
+      focusBgLayerA.classList.add('is-active');
+      currentLoadedBgUrl = targetUrl;
+    }
+
+    focusBgButtons.forEach(btn => {
+      const isSelected = btn.dataset.focusBg === safeBg;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+  }
+
+  applyFocusBackground(AppState.focusBackground);
+
+  focusBgButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyFocusBackground(btn.dataset.focusBg);
+      if (window.FocusAtmosphereAnimator) {
+        window.FocusAtmosphereAnimator.setScene(btn.dataset.focusBg);
+      }
+      saveState();
+      AudioEngine.playButtonTap();
+    });
+  });
+
+  // Lightweight, Distraction-Free Environmental Canvas Animations
+  const VALID_MOTION_MODES = ['static', 'subtle', 'immersive'];
+  const ANIMATED_SCENES = ['rainy-window', 'forest-retreat', 'still-waters', 'quiet-library'];
+  const focusMotionButtons = document.querySelectorAll('.motion-pill');
+  const ambientCanvas = document.getElementById('focus-ambient-canvas');
+  const motionNoteEl = document.getElementById('focus-motion-note');
+
+  const animator = (() => {
+    let ctx = ambientCanvas ? ambientCanvas.getContext('2d') : null;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+    let lastTs = 0;
+    let clock = 0;
+    let sceneKey = AppState.focusBackground || 'classic-chalkboard';
+    let motionMode = VALID_MOTION_MODES.includes(AppState.focusAnimationMode) ? AppState.focusAnimationMode : 'subtle';
+    const reducedQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : { matches: false };
+
+    let rainDrops = [];
+    let glassBeads = [];
+    let fogBanks = [];
+    let forestLeaves = [];
+    let waterRipples = [];
+    let dustMotes = [];
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function resize() {
+      if (!ambientCanvas || !focusPanelEl) return;
+      const rect = focusPanelEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      ambientCanvas.width = Math.floor(width * dpr);
+      ambientCanvas.height = Math.floor(height * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedParticles();
+    }
+
+    function seedParticles() {
+      const w = width || 1200;
+      const h = height || 800;
+      const immersive = motionMode === 'immersive';
+
+      const trickleCount = immersive ? 15 : 8;
+      rainDrops = Array.from({ length: trickleCount }, () => ({
+        x: rand(0, w),
+        y: rand(-h * 0.2, h),
+        vy: rand(14, immersive ? 32 : 24),
+        vx: rand(-1.5, 2.5),
+        r: rand(1.6, 3.1),
+        trail: rand(18, immersive ? 48 : 34),
+        alpha: rand(0.16, immersive ? 0.3 : 0.24),
+        wobblePhase: rand(0, Math.PI * 2)
+      }));
+
+      const beadCount = immersive ? 34 : 18;
+      glassBeads = Array.from({ length: beadCount }, () => ({
+        x: rand(0, w),
+        y: rand(0, h),
+        r: rand(1.1, 2.5),
+        vy: rand(1.2, 3.8),
+        alpha: rand(0.1, immersive ? 0.22 : 0.16),
+        pulse: rand(0, Math.PI * 2)
+      }));
+
+      const fogCount = immersive ? 7 : 4;
+      fogBanks = Array.from({ length: fogCount }, (_, i) => ({
+        x: rand(0, w),
+        y: rand(h * 0.42, h * 0.92),
+        rx: rand(w * 0.22, w * 0.42),
+        ry: rand(h * 0.09, h * 0.17),
+        vx: (i % 2 === 0 ? 1 : -1) * rand(4, immersive ? 10 : 7),
+        alpha: rand(0.024, immersive ? 0.048 : 0.036),
+        phase: rand(0, Math.PI * 2)
+      }));
+
+      const leafCount = immersive ? 18 : 9;
+      forestLeaves = Array.from({ length: leafCount }, () => ({
+        x: rand(0, w),
+        y: rand(0, h),
+        vx: rand(6, 15),
+        vy: rand(4, 11),
+        size: rand(2.5, 5.2),
+        angle: rand(0, Math.PI * 2),
+        spin: rand(-0.6, 0.6),
+        swayPhase: rand(0, Math.PI * 2),
+        alpha: rand(0.14, immersive ? 0.28 : 0.2)
+      }));
+
+      const rippleCount = immersive ? 18 : 10;
+      waterRipples = Array.from({ length: rippleCount }, () => ({
+        x: rand(w * 0.08, w * 0.92),
+        y: rand(h * 0.56, h * 0.96),
+        age: rand(0, 1),
+        duration: rand(5.5, 9.5),
+        maxRx: rand(26, immersive ? 70 : 54),
+        alpha: rand(0.12, immersive ? 0.22 : 0.16)
+      }));
+
+      const dustCount = immersive ? 42 : 22;
+      dustMotes = Array.from({ length: dustCount }, () => ({
+        x: rand(0, w),
+        y: rand(0, h),
+        vx: rand(-3.5, 4.5),
+        vy: rand(-5.5, -1.5),
+        r: rand(0.9, 2.1),
+        alpha: rand(0.12, immersive ? 0.3 : 0.22),
+        twinkle: rand(0, Math.PI * 2)
+      }));
+    }
+
+    function clearCanvas() {
+      if (!ctx || !ambientCanvas) return;
+      ctx.clearRect(0, 0, width || ambientCanvas.width, height || ambientCanvas.height);
+    }
+
+    function drawRainyWindow(dt) {
+      glassBeads.forEach(b => {
+        b.y += b.vy * dt;
+        b.pulse += dt * 0.9;
+        if (b.y > height + 10) {
+          b.y = -8;
+          b.x = rand(0, width);
+        }
+        const a = b.alpha * (0.75 + 0.25 * Math.sin(b.pulse));
+        ctx.fillStyle = `rgba(210, 228, 244, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      rainDrops.forEach(d => {
+        d.wobblePhase += dt * 1.4;
+        d.y += d.vy * dt;
+        d.x += (d.vx + Math.sin(d.wobblePhase) * 3.5) * dt;
+        if (d.y - d.trail > height + 20) {
+          d.y = rand(-40, -10);
+          d.x = rand(0, width);
+        }
+        const grad = ctx.createLinearGradient(d.x, d.y - d.trail, d.x, d.y);
+        grad.addColorStop(0, 'rgba(215, 232, 246, 0)');
+        grad.addColorStop(1, `rgba(220, 236, 248, ${(d.alpha * 0.55).toFixed(3)})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = Math.max(0.9, d.r * 0.55);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(d.x - d.vx * 0.25, d.y - d.trail);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(232, 244, 255, ${d.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawForestRetreat(dt) {
+      fogBanks.forEach(f => {
+        f.x += f.vx * dt;
+        f.phase += dt * 0.35;
+        if (f.x - f.rx > width) f.x = -f.rx;
+        if (f.x + f.rx < 0) f.x = width + f.rx;
+
+        const a = f.alpha * (0.8 + 0.2 * Math.sin(f.phase));
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(1, f.ry / f.rx);
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, f.rx);
+        grad.addColorStop(0, `rgba(196, 224, 204, ${a.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(176, 210, 186, ${(a * 0.45).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(176, 210, 186, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, f.rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      forestLeaves.forEach(l => {
+        l.swayPhase += dt * 1.15;
+        l.x += (l.vx + Math.sin(l.swayPhase) * 8) * dt;
+        l.y += (l.vy + Math.cos(l.swayPhase * 0.7) * 3) * dt;
+        l.angle += l.spin * dt;
+        if (l.x > width + 20) l.x = -16;
+        if (l.y > height + 20) {
+          l.y = -12;
+          l.x = rand(0, width);
+        }
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.angle);
+        ctx.fillStyle = `rgba(172, 214, 174, ${l.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, l.size, l.size * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawStillWaters(dt) {
+      // Gentle mountain-valley mist along the distant cove horizon
+      const mistA = (motionMode === 'immersive' ? 0.042 : 0.028) * (0.85 + 0.15 * Math.sin(clock * 0.4));
+      const mistX = width * 0.5 + Math.sin(clock * 0.15) * (width * 0.08);
+      const mistGrad = ctx.createRadialGradient(mistX, height * 0.49, 10, mistX, height * 0.49, width * 0.36);
+      mistGrad.addColorStop(0, `rgba(218, 232, 236, ${mistA.toFixed(3)})`);
+      mistGrad.addColorStop(1, 'rgba(218, 232, 236, 0)');
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, height * 0.32, width, height * 0.32);
+
+      // Subtle expanding water ripples across the lake surface (lower 45%)
+      waterRipples.forEach(rp => {
+        rp.age += dt / rp.duration;
+        if (rp.age >= 1) {
+          rp.age = 0;
+          rp.x = rand(width * 0.08, width * 0.92);
+          rp.y = rand(height * 0.56, height * 0.96);
+        }
+        const progress = rp.age;
+        const fade = Math.sin(progress * Math.PI);
+        const rx = 8 + progress * rp.maxRx;
+        const ry = rx * 0.16;
+        ctx.strokeStyle = `rgba(205, 232, 238, ${(rp.alpha * fade).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    }
+
+    function drawQuietLibrary(dt) {
+      // Subtle warm candlelight ambient breathing on the left desk area
+      const flicker = 0.032 + 0.012 * Math.sin(clock * 2.1) + 0.006 * Math.cos(clock * 3.7);
+      const cx = width * 0.18;
+      const cy = height * 0.58;
+      const cGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(140, width * 0.22));
+      cGrad.addColorStop(0, `rgba(255, 196, 110, ${(flicker * (motionMode === 'immersive' ? 1.4 : 1)).toFixed(3)})`);
+      cGrad.addColorStop(0.5, `rgba(240, 165, 80, ${(flicker * 0.45).toFixed(3)})`);
+      cGrad.addColorStop(1, 'rgba(240, 165, 80, 0)');
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(0, height * 0.2, width * 0.5, height * 0.8);
+
+      // Faint floating sunlit dust particles drifting lazily through library beams
+      dustMotes.forEach(m => {
+        m.twinkle += dt * 1.1;
+        m.x += (m.vx + Math.sin(m.twinkle * 0.8) * 1.8) * dt;
+        m.y += m.vy * dt;
+        if (m.y < -8) {
+          m.y = height + 8;
+          m.x = rand(0, width);
+        }
+        if (m.x < -8) m.x = width + 8;
+        if (m.x > width + 8) m.x = -8;
+        const a = m.alpha * (0.65 + 0.35 * Math.sin(m.twinkle));
+        const inWarmSide = m.x < width * 0.52;
+        ctx.fillStyle = inWarmSide
+          ? `rgba(255, 224, 170, ${a.toFixed(3)})`
+          : `rgba(220, 232, 236, ${(a * 0.85).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function step(ts) {
+      rafId = null;
+      if (!shouldRun()) {
+        clearCanvas();
+        return;
+      }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      clock += dt;
+
+      clearCanvas();
+      if (ctx && width > 0 && height > 0) {
+        if (sceneKey === 'rainy-window') drawRainyWindow(dt);
+        else if (sceneKey === 'forest-retreat') drawForestRetreat(dt);
+        else if (sceneKey === 'still-waters') drawStillWaters(dt);
+        else if (sceneKey === 'quiet-library') drawQuietLibrary(dt);
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    function shouldRun() {
+      const deepView = document.getElementById('view-deep-focus');
+      const isDeepActive = deepView ? deepView.classList.contains('active') : false;
+      return Boolean(
+        ambientCanvas &&
+        ctx &&
+        !document.hidden &&
+        isDeepActive &&
+        motionMode !== 'static' &&
+        !reducedQuery.matches &&
+        ANIMATED_SCENES.includes(sceneKey)
+      );
+    }
+
+    function syncVisibility() {
+      if (shouldRun()) {
+        if (!width || !height) resize();
+        if (rafId === null) {
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(step);
+        }
+      } else {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        clearCanvas();
+      }
+      if (motionNoteEl) {
+        if (reducedQuery.matches) {
+          motionNoteEl.innerText = 'Paused automatically to match your device reduced-motion preference.';
+        } else if (!ANIMATED_SCENES.includes(sceneKey)) {
+          motionNoteEl.innerText = 'This background remains calmly static while keeping your motion setting.';
+        } else {
+          motionNoteEl.innerText = 'Gentle ambient motion pauses away from Deep Focus or when this tab is hidden.';
+        }
+      }
+    }
+
+    function setScene(nextScene) {
+      sceneKey = nextScene || 'classic-chalkboard';
+      clearCanvas();
+      syncVisibility();
+    }
+
+    function setMotion(nextMode) {
+      motionMode = VALID_MOTION_MODES.includes(nextMode) ? nextMode : 'subtle';
+      seedParticles();
+      syncVisibility();
+    }
+
+    function init() {
+      resize();
+      if (typeof ResizeObserver === 'function' && focusPanelEl) {
+        const ro = new ResizeObserver(() => resize());
+        ro.observe(focusPanelEl);
+      } else {
+        window.addEventListener('resize', resize);
+      }
+      document.addEventListener('visibilitychange', syncVisibility);
+      if (typeof reducedQuery.addEventListener === 'function') {
+        reducedQuery.addEventListener('change', syncVisibility);
+      } else if (typeof reducedQuery.addListener === 'function') {
+        reducedQuery.addListener(syncVisibility);
+      }
+      syncVisibility();
+    }
+
+    return {
+      init,
+      setScene,
+      setMotion,
+      syncVisibility,
+      isRunning: () => rafId !== null
+    };
+  })();
+
+  window.FocusAtmosphereAnimator = animator;
+
+  function applyFocusMotionMode(mode) {
+    const safeMode = VALID_MOTION_MODES.includes(mode) ? mode : 'subtle';
+    AppState.focusAnimationMode = safeMode;
+    if (focusPanelEl) focusPanelEl.setAttribute('data-focus-motion', safeMode);
+    document.body.setAttribute('data-focus-motion', safeMode);
+    focusMotionButtons.forEach(btn => {
+      const isSelected = btn.dataset.focusMotion === safeMode;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+    animator.setMotion(safeMode);
+  }
+
+  applyFocusMotionMode(AppState.focusAnimationMode);
+  animator.setScene(AppState.focusBackground);
+  animator.init();
+
+  focusMotionButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyFocusMotionMode(btn.dataset.focusMotion);
+      saveState();
+      AudioEngine.playButtonTap();
+    });
+  });
 
   // Popover close buttons (x)
   document.querySelectorAll('.popover-close-btn').forEach(btn => {
