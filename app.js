@@ -2559,37 +2559,8 @@ class SoundscapeEngine {
     this.currentSound = 'none';
   }
 
-  // Soft wooden tap for general buttons, navigation tabs & view controls
-  playButtonTap() {
-    if (!this.interfaceEnabled || this.interfaceVolume <= 0) return;
-    if (!this._canPlay('tap', 95, 'ui')) return;
-    try {
-      const ctx = this.initContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(750, now);
-
-      const level = Math.max(0.001, 0.11 * this.interfaceVolume);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(level, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.getDestination());
-      osc.start(now);
-      osc.stop(now + 0.06);
-    } catch (e) {}
-  }
+  // Button clicks intentionally remain silent
+  playButtonTap() {}
 
   // Crisp graphite pencil tick for checking off tasks & habits
   playPencilTick() {
@@ -3149,28 +3120,9 @@ function initSoundDesignSystem() {
     });
   }
 
-  // Delegated soft wooden tap for general interactive buttons & navigation (skipped for specific semantic sounds)
-  document.addEventListener('click', (e) => {
+  // Unlock Web Audio cleanly on first user interaction; button clicks remain silent
+  document.addEventListener('click', () => {
     AudioEngine.unlockFromGesture();
-    const target = e.target.closest('button, .nav-item, .calendar-day-tile, .dash-plant-card');
-    if (!target) return;
-    if (
-      target.closest('#user-name-modal .sound-prefs-section') ||
-      target.closest('#popover-sound') ||
-      target.closest('.task-checkbox-wrap') ||
-      target.closest('.dash-task-check') ||
-      target.closest('.habit-chalk-checkbox') ||
-      target.closest('.btn-habit-plus') ||
-      target.closest('.btn-habit-minus') ||
-      target.closest('.weekly-grid-cell') ||
-      target.matches('[data-delete-id], [data-action="delete-subtask"], #btn-erase-completed, #btn-delete-habit, #btn-timer-toggle') ||
-      target.matches('#today-add-form button[type="submit"], #upcoming-add-form button[type="submit"], #dash-quick-add-form button[type="submit"], #new-habit-form button[type="submit"]')
-    ) {
-      return;
-    }
-    try {
-      AudioEngine.playButtonTap();
-    } catch (err) {}
   });
 }
 
