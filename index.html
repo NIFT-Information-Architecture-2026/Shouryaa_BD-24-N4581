@@ -236,6 +236,10 @@
             <span class="nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-hourglass"></use></svg></span>
             <span class="nav-label">Deep Focus</span>
             <span class="nav-indicator-live" id="focus-live-indicator" style="display:none;"></span>
+            <span class="sidebar-timer-pill" id="sidebar-timer-pill" style="display: none;">
+              <span class="sidebar-timer-dot" aria-hidden="true"></span>
+              <span id="sidebar-timer-text">25:00</span>
+            </span>
           </button>
         </nav>
 
@@ -1130,9 +1134,9 @@
                   <p class="focus-calming-whisper chalk-font" id="focus-calming-whisper" style="display: none;">Just this moment.</p>
                 </div>
 
-                <!-- 2. Large Dashed Circular Countdown Clock (Centerpiece) -->
+                <!-- 2. Large Dashed Circular Countdown Clock (Centerpiece - Click to enter Fullscreen) -->
                 <div class="focus-clock-centerpiece" id="focus-clock-centerpiece">
-                  <div class="clock-display-wrapper" id="botanical-dash-wrapper">
+                  <div class="clock-display-wrapper" id="botanical-dash-wrapper" role="button" tabindex="0" aria-label="Click timer to enter Fullscreen Focus" title="Click timer to enter Fullscreen">
                     <div class="clock-ring-svg-container">
                       <svg class="clock-progress-ring" viewBox="0 0 460 460" id="clock-dial-svg">
                         <!-- 60 Segmented Rounded Dashes (Populated by JS: Inactive muted & Active soft mint) -->
@@ -1165,6 +1169,7 @@
                         <div class="celebration-content">
                           <h3 class="celebration-title chalk-font">Well done!</h3>
                           <p class="celebration-subtitle">One step closer to your goals.</p>
+                          <button type="button" class="celebration-break-btn" id="btn-start-optional-break">Start 5m Break</button>
                         </div>
                       </div>
                     </div>
@@ -1260,7 +1265,10 @@
                         <div class="sound-mixer-channel">
                           <div class="sound-mixer-label-row">
                             <span class="sound-channel-name">Ambient Sound</span>
-                            <button type="button" class="sound-channel-state-btn" id="btn-ambient-state-pill" aria-pressed="true">On</button>
+                            <div class="sound-channel-actions">
+                              <span class="sound-volume-pct" id="ambient-volume-pct">50%</span>
+                              <button type="button" class="sound-channel-state-btn" id="btn-ambient-state-pill" aria-pressed="true">On</button>
+                            </div>
                           </div>
                           <div class="pref-volume-row">
                             <button class="sound-quick-mute-btn" id="btn-sound-quick-mute" type="button" title="Mute or unmute ambient sound">
@@ -1316,18 +1324,24 @@
                         <button type="button" class="popover-close-btn" data-close="settings" aria-label="Close settings panel">&times;</button>
                       </div>
                       <div class="popover-settings-body">
-                        <!-- Mode Selector: Deep Focus vs Gentle Rest -->
+                        <!-- Mode Selector: Deep Focus vs Optional Break Session -->
                         <div class="settings-group">
                           <label class="pref-section-label">Session Mode</label>
                           <div class="focus-mode-toggle pref-mode-toggle">
                             <button class="mode-pill active" id="mode-btn-focus" data-mode="FOCUS" title="Deep Focus Session">
                               <svg class="ui-icon" aria-hidden="true"><use href="#icon-focus"></use></svg> Deep Focus
                             </button>
-                            <button class="mode-pill" id="mode-btn-rest" data-mode="REST" title="Gentle 5-Minute Recharge">
-                              <svg class="ui-icon" aria-hidden="true"><use href="#icon-mug"></use></svg> Gentle Rest (5m)
+                            <button class="mode-pill" id="mode-btn-rest" data-mode="REST" title="Optional Break Session">
+                              <svg class="ui-icon" aria-hidden="true"><use href="#icon-mug"></use></svg> Break Session
                             </button>
                           </div>
-                          <p class="pref-note-text">Gentle Rest gives a quick 5-minute break without counting toward daily garden bloom.</p>
+                          <div class="break-duration-row" id="break-duration-options" style="display: none;" role="group" aria-label="Break Duration">
+                            <span class="break-duration-label">Break length:</span>
+                            <button type="button" class="break-duration-chip active" data-break-mins="5">5m</button>
+                            <button type="button" class="break-duration-chip" data-break-mins="10">10m</button>
+                            <button type="button" class="break-duration-chip" data-break-mins="15">15m</button>
+                          </div>
+                          <p class="pref-note-text">Optional break sessions let you recharge between blocks without counting toward daily bloom.</p>
                         </div>
                         
                         <!-- Focus Atmosphere Image Selector (6 Realistic Environments) -->

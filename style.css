@@ -542,6 +542,69 @@ body {
   animation: pulse-glow 1.5s infinite;
 }
 
+/* Compact Sidebar Running Timer Indicator */
+.sidebar-timer-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(82, 183, 149, 0.14);
+  border: 1px solid rgba(82, 183, 149, 0.35);
+  color: #6CE0B7;
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.sidebar-timer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5CE0B1;
+  box-shadow: 0 0 6px rgba(92, 224, 177, 0.7);
+  animation: pulse-glow 1.8s infinite;
+}
+
+.sidebar-timer-pill.is-paused {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-chalk);
+  color: var(--text-muted);
+}
+
+.sidebar-timer-pill.is-paused .sidebar-timer-dot {
+  background: var(--text-muted);
+  box-shadow: none;
+  animation: none;
+}
+
+.sidebar-timer-pill.is-rest {
+  background: rgba(96, 200, 167, 0.14);
+  border-color: rgba(96, 200, 167, 0.38);
+  color: #79E4C1;
+}
+
+body.theme-parchment-cream .sidebar-timer-pill {
+  background: rgba(45, 117, 87, 0.12);
+  border-color: rgba(45, 117, 87, 0.32);
+  color: #246148;
+}
+
+body.theme-parchment-cream .sidebar-timer-dot {
+  background: #2D7557;
+  box-shadow: none;
+}
+
+body.theme-parchment-cream .sidebar-timer-pill.is-paused {
+  background: rgba(45, 55, 72, 0.07);
+  border-color: rgba(45, 55, 72, 0.2);
+  color: #4A5568;
+}
+
 @keyframes pulse-glow {
   0% { transform: scale(0.9); opacity: 0.6; }
   70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 6px rgba(255, 107, 107, 0); }
@@ -5579,9 +5642,15 @@ body.focus-maximized .focus-fern-bottom-right {
   opacity: 0.95;
 }
 
-/* 3. Chrome Elimination */
+/* 3. Chrome Elimination (Pure distraction-free Fullscreen Focus) */
 body.focus-maximized #main-side-nav,
-body.focus-maximized #main-workspace-header {
+body.focus-maximized #main-workspace-header,
+body.focus-maximized .focus-heading-wrap,
+body.focus-maximized #focus-brand-wrap,
+body.focus-maximized #btn-header-toggle-sidebar,
+body.focus-maximized #focus-right-sidebar,
+body.focus-maximized #btn-toggle-focus-sidebar,
+body.focus-maximized #focus-calming-whisper {
   display: none !important;
 }
 
@@ -5670,13 +5739,13 @@ body.focus-maximized .focus-top-bar {
   width: 100%;
   max-width: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   border-bottom: none !important;
   padding: 0;
   margin-bottom: 0 !important;
   position: relative;
-  z-index: 10;
+  z-index: 20;
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -5936,12 +6005,28 @@ body.focus-maximized .focus-clock-centerpiece {
 /* 6. Clock Display Wrapper & Segmented Dashed Ring Dial */
 .clock-display-wrapper {
   position: relative;
-  width: clamp(300px, 38vh, 360px);
-  height: clamp(300px, 38vh, 360px);
+  width: clamp(340px, 41vh, 410px);
+  height: clamp(340px, 41vh, 410px);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.25s ease;
+}
+
+.clock-display-wrapper:hover {
+  transform: scale(1.015);
+}
+
+.clock-display-wrapper:focus-visible {
+  outline: 2px solid var(--chalk-mint);
+  outline-offset: 6px;
+}
+
+body.focus-maximized .clock-display-wrapper:hover {
+  transform: none;
 }
 
 .clock-ring-svg-container {
@@ -5960,14 +6045,15 @@ body.focus-maximized .focus-clock-centerpiece {
   transform: none !important;
 }
 
-/* Maximized Mode: responsive dashed ring scaled to browser height and width */
+/* Maximized Mode: enlarged, centered 60-dash timer proportioned cleanly across viewport */
 body.focus-maximized .clock-display-wrapper {
-  width: min(440px, 48vh, 50vw);
-  height: min(440px, 48vh, 50vw);
-  min-width: 360px;
-  min-height: 360px;
+  width: min(500px, 52vh, 58vw);
+  height: min(500px, 52vh, 58vw);
+  min-width: 340px;
+  min-height: 340px;
   margin: 0 auto;
   position: relative;
+  cursor: default;
   filter: none !important;
 }
 
@@ -6098,7 +6184,11 @@ body.theme-parchment-cream.mode-gentle-rest .timer-dash.active {
 }
 
 body.focus-maximized .time-readout {
-  font-size: clamp(74px, 10.5vh, 92px);
+  font-size: clamp(82px, 11vh, 108px);
+}
+
+body.focus-maximized .time-label {
+  font-size: 18px;
 }
 
 .time-label-wrap {
@@ -6136,10 +6226,10 @@ body.theme-parchment-cream .time-status-underline {
 
 /* 7. Maximized Deep Focus Hierarchy & Scaling */
 body.focus-maximized .clock-display-wrapper {
-  width: min(440px, 46vh, 50vw) !important;
-  height: min(440px, 46vh, 50vw) !important;
-  min-width: 280px !important;
-  min-height: 280px !important;
+  width: min(520px, 56vh, 60vw) !important;
+  height: min(520px, 56vh, 60vw) !important;
+  min-width: 320px !important;
+  min-height: 320px !important;
   margin: 0 auto !important;
 }
 
@@ -6149,15 +6239,15 @@ body.focus-maximized .clock-ring-svg-container {
 }
 
 body.focus-maximized .time-readout {
-  font-size: clamp(66px, 10.5vh, 96px) !important;
+  font-size: clamp(84px, 11.5vh, 112px) !important;
 }
 
 body.focus-maximized .time-label {
-  font-size: clamp(16px, 2.4vh, 22px) !important;
+  font-size: clamp(16px, 2.3vh, 21px) !important;
 }
 
 body.focus-maximized .focus-primary-controls-wrap {
-  margin-top: clamp(28px, 3.8vh, 40px) !important;
+  margin-top: clamp(20px, 2.8vh, 30px) !important;
   margin-bottom: 0 !important;
 }
 
@@ -6167,7 +6257,7 @@ body.focus-maximized .play-btn {
 }
 
 body.focus-maximized .focus-secondary-control-bar {
-  margin-top: clamp(22px, 2.8vh, 30px) !important;
+  margin-top: clamp(14px, 2vh, 22px) !important;
   margin-bottom: 0 !important;
 }
 
@@ -7101,6 +7191,63 @@ body.theme-parchment-cream .focus-preferences-panel {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+.sound-channel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sound-volume-pct {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  min-width: 34px;
+  text-align: right;
+}
+
+.break-duration-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.break-duration-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.break-duration-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-chalk);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.break-duration-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--chalk-mint);
+}
+
+.break-duration-chip.active {
+  background: rgba(82, 183, 149, 0.18);
+  border-color: var(--chalk-mint);
+  color: var(--chalk-mint);
+}
+
+body.theme-parchment-cream .break-duration-chip {
+  background: rgba(45, 55, 72, 0.04);
 }
 
 .sound-channel-state-btn {
@@ -9630,8 +9777,8 @@ body.theme-parchment-cream .rhythm-ring-percentage {
   align-items: center;
   justify-content: center;
   position: relative;
-  width: clamp(380px, 46vh, 440px);
-  height: clamp(380px, 46vh, 440px);
+  width: clamp(340px, 42vh, 410px);
+  height: clamp(340px, 42vh, 410px);
   margin: 0 auto;
 }
 
@@ -9655,7 +9802,7 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 .time-readout {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(72px, 10vh, 92px) !important;
+  font-size: clamp(66px, 8.2vh, 80px);
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1;
@@ -10025,5 +10172,35 @@ body.theme-parchment-cream .celebration-check-path {
 }
 body.theme-parchment-cream .celebration-subtitle {
   color: #2e6b52;
+}
+
+.celebration-break-btn {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(82, 183, 149, 0.18);
+  border: 1px solid rgba(82, 183, 149, 0.45);
+  color: #7AE5BF;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.2s ease;
+}
+
+.celebration-break-btn:hover {
+  background: rgba(82, 183, 149, 0.3);
+  border-color: #6CE0B7;
+}
+
+body.mode-gentle-rest .celebration-break-btn {
+  display: none !important;
+}
+
+body.theme-parchment-cream .celebration-break-btn {
+  background: rgba(45, 117, 87, 0.12);
+  border-color: rgba(45, 117, 87, 0.35);
+  color: #225E44;
 }
 

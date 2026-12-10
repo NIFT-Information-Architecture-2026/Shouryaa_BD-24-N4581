@@ -2959,8 +2959,13 @@ function syncSoundControlsUI() {
 
   const ambVolEl = document.getElementById('sound-volume');
   const modalAmbVolEl = document.getElementById('modal-ambient-volume');
+  const ambVolPctEl = document.getElementById('ambient-volume-pct');
   if (ambVolEl) ambVolEl.value = sp.ambientVolume;
   if (modalAmbVolEl) modalAmbVolEl.value = sp.ambientVolume;
+  if (ambVolPctEl) {
+    const pct = sp.ambientMuted ? 0 : Math.round((Number(sp.ambientVolume) || 0) * 100);
+    ambVolPctEl.innerText = `${pct}%`;
+  }
 
   const chimeVolEl = document.getElementById('chime-volume');
   const modalChimeVolEl = document.getElementById('modal-chime-volume');
@@ -3302,6 +3307,11 @@ function navigateToSurface(surfaceId, linkedTaskId = null) {
 
   if (window.FocusAtmosphereAnimator && typeof window.FocusAtmosphereAnimator.syncVisibility === 'function') {
     window.FocusAtmosphereAnimator.syncVisibility();
+  }
+  if (typeof window.syncFocusTimer === 'function' && FocusTimer.isRunning) {
+    window.syncFocusTimer();
+  } else if (typeof updateDisplay === 'function') {
+    updateDisplay();
   }
 }
 
@@ -7383,6 +7393,26 @@ function updateDisplay() {
       dash.style.opacity = (i === 0 && progress === 0) ? '1' : '';
     }
   }
+
+  // 3. Synchronize Compact Sidebar Running Timer Indicator
+  const sidebarPill = document.getElementById('sidebar-timer-pill');
+  const sidebarText = document.getElementById('sidebar-timer-text');
+  const liveDot = document.getElementById('focus-live-indicator');
+  const hasActiveClock = FocusTimer.isRunning || (FocusTimer.elapsedSeconds > 0 && FocusTimer.remainingSeconds > 0);
+  if (sidebarPill && sidebarText) {
+    if (hasActiveClock) {
+      sidebarText.innerText = `${minsStr}:${secsStr}`;
+      sidebarPill.style.display = 'inline-flex';
+      sidebarPill.classList.toggle('is-paused', !FocusTimer.isRunning);
+      sidebarPill.classList.toggle('is-rest', FocusTimer.mode === 'REST');
+      if (liveDot) liveDot.style.display = 'none';
+    } else {
+      sidebarPill.style.display = 'none';
+      if (liveDot) liveDot.style.display = 'none';
+    }
+  } else if (liveDot) {
+    liveDot.style.display = FocusTimer.isRunning ? 'inline-block' : 'none';
+  }
 }
 
 function endFocusSession(shouldRedirect = false) {
@@ -7398,7 +7428,7 @@ function endFocusSession(shouldRedirect = false) {
   const iconState = document.getElementById('timer-icon-state');
   const liveDot = document.getElementById('focus-live-indicator');
   if (toggleBtn) toggleBtn.classList.remove('running');
-  if (actionText) actionText.innerText = 'Begin Focus';
+  if (actionText) actionText.innerText = FocusTimer.mode === 'REST' ? 'Begin Break' : 'Begin Focus';
   setUiIcon(iconState, 'play');
   if (liveDot) liveDot.style.display = 'none';
 
@@ -7419,8 +7449,10 @@ function endFocusSession(shouldRedirect = false) {
     showToast('Focus session ended. Ready for your next block.');
   }
 
-  // Exit fullscreen / maximized if active
-  if (document.body.classList.contains('focus-maximized')) {
+  // Exit fullscreen / maximized cleanly (including native Fullscreen API)
+  if (typeof window.exitDeepFocusFullscreen === 'function') {
+    window.exitDeepFocusFullscreen(true);
+  } else if (document.body.classList.contains('focus-maximized')) {
     document.body.classList.remove('focus-maximized');
     const maximizeIcon = document.getElementById('maximize-icon');
     const maximizeLabel = document.getElementById('maximize-label');
@@ -8441,25 +8473,106 @@ function initDeepFocus() {
         closePreferences();
       }
       closeAllFocusPopovers();
+      if (document.body.classList.contains('focus-maximized')) {
+        exitDeepFocusFullscreen(false);
+      }
     }
   });
 
   // Generate 60 precision clock dial ticks inside the centerpiece dial
   generateClockDialTicks();
 
+  // True Browser Fullscreen API Helpers & Circular Timer Click Activation
+  const dialWrapper = document.getElementById('botanical-dash-wrapper');
 
-  // Maximize Fullscreen Focus Handler
+  function syncFullscreenButtonUI(isMax) {
+    if (maximizeIcon) setUiIcon(maximizeIcon, isMax ? 'compress' : 'expand');
+    if (maximizeLabel) maximizeLabel.innerText = isMax ? 'Exit Fullscreen' : 'Fullscreen';
+  }
+
+  function enterDeepFocusFullscreen() {
+    if (document.body.classList.contains('focus-maximized')) return;
+    document.body.classList.add('focus-maximized');
+    closeAllFocusPopovers();
+    setSidebarCollapsed(true);
+    syncFullscreenButtonUI(true);
+
+    const fsTarget = document.documentElement;
+    try {
+      if (fsTarget.requestFullscreen && !document.fullscreenElement) {
+        Promise.resolve(fsTarget.requestFullscreen()).catch(() => {});
+      } else if (fsTarget.webkitRequestFullscreen && !document.webkitFullscreenElement) {
+        fsTarget.webkitRequestFullscreen();
+      }
+    } catch (err) {}
+
+    if (typeof window.syncFocusTimer === 'function' && FocusTimer.isRunning) {
+      window.syncFocusTimer();
+    }
+    showToast('Entering Distraction-Free Fullscreen Focus');
+  }
+
+  function exitDeepFocusFullscreen(silent = false) {
+    const wasMax = document.body.classList.contains('focus-maximized');
+    document.body.classList.remove('focus-maximized');
+    syncFullscreenButtonUI(false);
+
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        Promise.resolve(document.exitFullscreen()).catch(() => {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (err) {}
+
+    if (typeof window.syncFocusTimer === 'function' && FocusTimer.isRunning) {
+      window.syncFocusTimer();
+    }
+    if (wasMax && !silent) {
+      showToast('Exited Fullscreen Focus');
+    }
+  }
+
+  window.enterDeepFocusFullscreen = enterDeepFocusFullscreen;
+  window.exitDeepFocusFullscreen = exitDeepFocusFullscreen;
+
+  const handleNativeFullscreenChange = () => {
+    const nativeFsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!nativeFsActive && document.body.classList.contains('focus-maximized')) {
+      exitDeepFocusFullscreen(false);
+    } else if (nativeFsActive && !document.body.classList.contains('focus-maximized')) {
+      document.body.classList.add('focus-maximized');
+      setSidebarCollapsed(true);
+      syncFullscreenButtonUI(true);
+    }
+    if (typeof window.syncFocusTimer === 'function' && FocusTimer.isRunning) {
+      window.syncFocusTimer();
+    }
+  };
+  document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+
   if (maximizeBtn) {
     maximizeBtn.addEventListener('click', () => {
-      const isMax = document.body.classList.toggle('focus-maximized');
-      if (isMax) {
-        setUiIcon(maximizeIcon, 'compress');
-        if (maximizeLabel) maximizeLabel.innerText = 'Exit Focus';
-        showToast('Entering Distraction-Free Fullscreen Focus');
+      if (document.body.classList.contains('focus-maximized')) {
+        exitDeepFocusFullscreen(false);
       } else {
-        setUiIcon(maximizeIcon, 'expand');
-        if (maximizeLabel) maximizeLabel.innerText = 'Fullscreen';
-        showToast('Exited Fullscreen Focus');
+        enterDeepFocusFullscreen();
+      }
+    });
+  }
+
+  if (dialWrapper) {
+    dialWrapper.addEventListener('click', (e) => {
+      if (e.target.closest('button, .focus-celebration-container.is-celebrating')) return;
+      if (!document.body.classList.contains('focus-maximized')) {
+        enterDeepFocusFullscreen();
+      }
+    });
+    dialWrapper.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !document.body.classList.contains('focus-maximized')) {
+        e.preventDefault();
+        enterDeepFocusFullscreen();
       }
     });
   }
@@ -8510,17 +8623,52 @@ function initDeepFocus() {
     });
   }
 
+  const breakDurationRow = document.getElementById('break-duration-options');
+  const breakDurationChips = document.querySelectorAll('.break-duration-chip');
+  const celebrationBreakBtn = document.getElementById('btn-start-optional-break');
+  let selectedBreakMins = 5;
+
   if (modeBtnFocus && modeBtnRest) {
     modeBtnFocus.addEventListener('click', () => setFocusMode('FOCUS'));
     modeBtnRest.addEventListener('click', () => setFocusMode('REST'));
   }
 
+  breakDurationChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const mins = parseInt(chip.dataset.breakMins, 10) || 5;
+      selectedBreakMins = mins;
+      breakDurationChips.forEach(c => c.classList.toggle('active', c === chip));
+      if (FocusTimer.mode === 'REST') {
+        if (FocusTimer.intervalId) {
+          clearInterval(FocusTimer.intervalId);
+          FocusTimer.intervalId = null;
+        }
+        FocusTimer.isRunning = false;
+        if (toggleBtn) toggleBtn.classList.remove('running');
+        if (actionText) actionText.innerText = 'Begin Break';
+        setUiIcon(iconState, 'play');
+        if (statusLabel) statusLabel.innerText = 'Gentle Rest & Recharge';
+        setTimerDuration(mins);
+        showToast(`Break duration set to ${mins} minutes ☕`);
+      }
+    });
+  });
+
+  if (celebrationBreakBtn) {
+    celebrationBreakBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissDeepFocusCelebration();
+      setFocusMode('REST');
+      closeAllFocusPopovers();
+    });
+  }
+
   function setFocusMode(newMode) {
     if (FocusTimer.isRunning) {
       clearInterval(FocusTimer.intervalId);
+      FocusTimer.intervalId = null;
       FocusTimer.isRunning = false;
       if (toggleBtn) toggleBtn.classList.remove('running');
-      if (actionText) actionText.innerText = 'Begin Session';
       setUiIcon(iconState, 'play');
       if (liveDot) liveDot.style.display = 'none';
     }
@@ -8530,17 +8678,23 @@ function initDeepFocus() {
     FocusTimer.creditedMinutes = 0;
     document.body.classList.remove('focus-session-active');
 
+    if (actionText) {
+      actionText.innerText = newMode === 'REST' ? 'Begin Break' : 'Begin Focus';
+    }
+
     if (newMode === 'REST') {
       document.body.classList.add('mode-gentle-rest');
       modeBtnRest.classList.add('active');
       modeBtnFocus.classList.remove('active');
+      if (breakDurationRow) breakDurationRow.style.display = 'flex';
       if (statusLabel) statusLabel.innerText = 'Gentle Rest & Recharge';
-      setTimerDuration(5);
-      showToast('Switched to 5-min Gentle Rest Mode ☕');
+      setTimerDuration(selectedBreakMins || 5);
+      showToast(`Switched to ${selectedBreakMins || 5}-min Break Session ☕`);
     } else {
       document.body.classList.remove('mode-gentle-rest');
       modeBtnFocus.classList.add('active');
       modeBtnRest.classList.remove('active');
+      if (breakDurationRow) breakDurationRow.style.display = 'none';
       if (statusLabel) statusLabel.innerText = 'Ready to focus';
       setTimerDuration(25);
       showToast('Switched to Deep Focus Mode 🎯');
@@ -8689,18 +8843,120 @@ function initDeepFocus() {
     });
   }
 
+  function syncFocusTimer() {
+    if (!FocusTimer.isRunning || !FocusTimer.lastTickTimestamp) return;
+    const now = Date.now();
+    const rawStepSec = Math.floor((now - FocusTimer.lastTickTimestamp) / 1000);
+    if (rawStepSec < 1) return;
+
+    // Advance strictly on exact 1-second boundaries to eliminate interval drift
+    FocusTimer.lastTickTimestamp += rawStepSec * 1000;
+    const deltaSec = Math.min(rawStepSec, FocusTimer.remainingSeconds);
+    FocusTimer.remainingSeconds -= deltaSec;
+    FocusTimer.elapsedSeconds += deltaSec;
+
+    // Accurate elapsed minute accumulation:
+    // Every full 60 seconds accrued in FOCUS mode earns 1 real minute
+    if (FocusTimer.mode === 'FOCUS') {
+      const totalEarnedMins = Math.floor(FocusTimer.elapsedSeconds / 60);
+      const uncreditedMins = totalEarnedMins - FocusTimer.creditedMinutes;
+      if (uncreditedMins > 0) {
+        FocusTimer.creditedMinutes += uncreditedMins;
+        creditFocusMinutes(uncreditedMins, FocusTimer.currentTaskId, FocusTimer.currentTaskTitle);
+      }
+    }
+
+    updateDisplay();
+
+    if (FocusTimer.remainingSeconds <= 0) {
+      clearInterval(FocusTimer.intervalId);
+      FocusTimer.intervalId = null;
+      FocusTimer.isRunning = false;
+      if (toggleBtn) toggleBtn.classList.remove('running');
+      if (actionText) actionText.innerText = FocusTimer.mode === 'REST' ? 'Begin Break' : 'Begin Focus';
+      setUiIcon(iconState, 'play');
+      if (liveDot) liveDot.style.display = 'none';
+      if (statusLabel) statusLabel.innerText = 'Session complete!';
+      document.body.classList.remove('focus-session-active');
+      syncCalmingFocusMessage(true);
+
+      // Play focus completion chime if enabled (regardless of active page)
+      AudioEngine.playFocusCompleteChime();
+
+      const isOnDeepFocus = (AppState.activeSurface === 'deep-focus') &&
+        Boolean(document.getElementById('view-deep-focus')?.classList.contains('active'));
+
+      if (FocusTimer.mode === 'FOCUS') {
+        // Save completed focus time & update botanical growth regardless of active page
+        const totalEarnedMins = Math.floor(FocusTimer.elapsedSeconds / 60);
+        const uncreditedMins = totalEarnedMins - FocusTimer.creditedMinutes;
+        if (uncreditedMins > 0) {
+          FocusTimer.creditedMinutes += uncreditedMins;
+          creditFocusMinutes(uncreditedMins, FocusTimer.currentTaskId, FocusTimer.currentTaskTitle);
+        }
+
+        AppState.completedFocusSessionsToday = (AppState.completedFocusSessionsToday || 0) + 1;
+        if (!AppState.gardenData[TODAY_DAY_NUM]) {
+          AppState.gardenData[TODAY_DAY_NUM] = {
+            specimen: BOTANICAL_SPECIMENS[TODAY_DAY_NUM - 1] || 'Sunburst Dahlia',
+            tasks: 0,
+            planned: 0,
+            focus: 0,
+            stage: 0
+          };
+        }
+        AppState.gardenData[TODAY_DAY_NUM].completedSessions = AppState.completedFocusSessionsToday;
+        saveState();
+        updateGlobalGrowthMetrics();
+        if (typeof renderSidebarSummary === 'function') renderSidebarSummary();
+
+        if (isOnDeepFocus) {
+          triggerDeepFocusCompletionCelebration();
+          showToast(`🌸 Focus complete! ${FocusTimer.creditedMinutes}m credited to today's garden flower.`);
+        } else {
+          // Do not redirect or queue missed completion animation; reset timer cleanly & show subtle toast
+          FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
+          FocusTimer.elapsedSeconds = 0;
+          const savedMins = FocusTimer.creditedMinutes;
+          FocusTimer.creditedMinutes = 0;
+          updateDisplay();
+          showToast(`🌸 Deep Focus finished (${savedMins}m saved to your garden).`, { duration: 4200 });
+        }
+      } else {
+        if (isOnDeepFocus) {
+          showToast('🌱 Break session complete. Ready when you are!');
+        } else {
+          FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
+          FocusTimer.elapsedSeconds = 0;
+          FocusTimer.creditedMinutes = 0;
+          updateDisplay();
+          showToast('🌱 Break finished.', { duration: 3500 });
+        }
+      }
+    }
+  }
+
+  window.syncFocusTimer = syncFocusTimer;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && FocusTimer.isRunning) {
+      syncFocusTimer();
+    }
+  });
+
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
       if (FocusTimer.isRunning) {
-        // Pause timer
+        // Sync partial boundary & pause timer accurately
+        syncFocusTimer();
         clearInterval(FocusTimer.intervalId);
+        FocusTimer.intervalId = null;
         FocusTimer.isRunning = false;
         toggleBtn.classList.remove('running');
         actionText.innerText = 'Resume';
         setUiIcon(iconState, 'play');
-        if (liveDot) liveDot.style.display = 'none';
-        if (statusLabel) statusLabel.innerText = 'Session paused';
+        if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Break paused' : 'Session paused';
         updateSessionActiveState();
+        updateDisplay();
       } else {
         // Start or resume timer
         dismissDeepFocusCelebration();
@@ -8715,103 +8971,16 @@ function initDeepFocus() {
         toggleBtn.classList.add('running');
         actionText.innerText = 'Pause';
         setUiIcon(iconState, 'pause');
-        if (liveDot) liveDot.style.display = 'inline-block';
         if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Resting & recharging...' : 'Focus in progress';
         closeAllFocusPopovers();
-        
-        // Hide sidebar by default when focus session is running to keep timer centered
+
+        // Hide right drawer by default when session is running to keep timer centered
         setSidebarCollapsed(true);
         updateSessionActiveState();
+        updateDisplay();
 
-        FocusTimer.intervalId = setInterval(() => {
-          const now = Date.now();
-          let deltaSec = Math.floor((now - FocusTimer.lastTickTimestamp) / 1000);
-          if (deltaSec >= 1) {
-            FocusTimer.lastTickTimestamp = now;
-            deltaSec = Math.min(deltaSec, FocusTimer.remainingSeconds);
-            FocusTimer.remainingSeconds -= deltaSec;
-            FocusTimer.elapsedSeconds += deltaSec;
-
-            // Accurate elapsed minute accumulation:
-            // Every full 60 seconds accrued in FOCUS mode earns 1 real minute
-            if (FocusTimer.mode === 'FOCUS') {
-              const totalEarnedMins = Math.floor(FocusTimer.elapsedSeconds / 60);
-              const uncreditedMins = totalEarnedMins - FocusTimer.creditedMinutes;
-              if (uncreditedMins > 0) {
-                FocusTimer.creditedMinutes += uncreditedMins;
-                creditFocusMinutes(uncreditedMins, FocusTimer.currentTaskId, FocusTimer.currentTaskTitle);
-              }
-            }
-
-            updateDisplay();
-
-            if (FocusTimer.remainingSeconds <= 0) {
-              clearInterval(FocusTimer.intervalId);
-              FocusTimer.isRunning = false;
-              toggleBtn.classList.remove('running');
-              actionText.innerText = 'Begin Focus';
-              setUiIcon(iconState, 'play');
-              if (liveDot) liveDot.style.display = 'none';
-              if (statusLabel) statusLabel.innerText = 'Session complete!';
-              document.body.classList.remove('focus-session-active');
-              syncCalmingFocusMessage(true);
-
-              // Play focus completion chime if enabled (regardless of active page)
-              AudioEngine.playFocusCompleteChime();
-
-              const isOnDeepFocus = (AppState.activeSurface === 'deep-focus') &&
-                Boolean(document.getElementById('view-deep-focus')?.classList.contains('active'));
-
-              if (FocusTimer.mode === 'FOCUS') {
-                // Save completed focus time & update botanical growth regardless of active page
-                const totalEarnedMins = Math.floor(FocusTimer.elapsedSeconds / 60);
-                const uncreditedMins = totalEarnedMins - FocusTimer.creditedMinutes;
-                if (uncreditedMins > 0) {
-                  FocusTimer.creditedMinutes += uncreditedMins;
-                  creditFocusMinutes(uncreditedMins, FocusTimer.currentTaskId, FocusTimer.currentTaskTitle);
-                }
-
-                AppState.completedFocusSessionsToday = (AppState.completedFocusSessionsToday || 0) + 1;
-                if (!AppState.gardenData[TODAY_DAY_NUM]) {
-                  AppState.gardenData[TODAY_DAY_NUM] = {
-                    specimen: BOTANICAL_SPECIMENS[TODAY_DAY_NUM - 1] || 'Sunburst Dahlia',
-                    tasks: 0,
-                    planned: 0,
-                    focus: 0,
-                    stage: 0
-                  };
-                }
-                AppState.gardenData[TODAY_DAY_NUM].completedSessions = AppState.completedFocusSessionsToday;
-                saveState();
-                updateGlobalGrowthMetrics();
-                if (typeof renderSidebarSummary === 'function') renderSidebarSummary();
-
-                if (isOnDeepFocus) {
-                  triggerDeepFocusCompletionCelebration();
-                  showToast(`🌸 Focus complete! ${FocusTimer.creditedMinutes}m credited to today's garden flower.`);
-                } else {
-                  // Do not redirect or queue missed completion animation; reset timer cleanly & show subtle toast
-                  FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
-                  FocusTimer.elapsedSeconds = 0;
-                  const savedMins = FocusTimer.creditedMinutes;
-                  FocusTimer.creditedMinutes = 0;
-                  updateDisplay();
-                  showToast(`🌸 Deep Focus finished (${savedMins}m saved to your garden).`, { duration: 4200 });
-                }
-              } else {
-                if (isOnDeepFocus) {
-                  showToast('🌱 Gentle rest complete. Mind refreshed & centered!');
-                } else {
-                  FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
-                  FocusTimer.elapsedSeconds = 0;
-                  FocusTimer.creditedMinutes = 0;
-                  updateDisplay();
-                  showToast('🌱 Gentle rest finished.', { duration: 3500 });
-                }
-              }
-            }
-          }
-        }, 1000);
+        if (FocusTimer.intervalId) clearInterval(FocusTimer.intervalId);
+        FocusTimer.intervalId = setInterval(syncFocusTimer, 500);
       }
     });
   }
@@ -8820,12 +8989,13 @@ function initDeepFocus() {
     resetBtn.addEventListener('click', () => {
       dismissDeepFocusCelebration();
       clearInterval(FocusTimer.intervalId);
+      FocusTimer.intervalId = null;
       FocusTimer.isRunning = false;
       FocusTimer.remainingSeconds = FocusTimer.durationSeconds;
       FocusTimer.elapsedSeconds = 0;
       FocusTimer.creditedMinutes = 0;
       if (toggleBtn) toggleBtn.classList.remove('running');
-      if (actionText) actionText.innerText = 'Begin Focus';
+      if (actionText) actionText.innerText = FocusTimer.mode === 'REST' ? 'Begin Break' : 'Begin Focus';
       setUiIcon(iconState, 'play');
       if (liveDot) liveDot.style.display = 'none';
       if (statusLabel) statusLabel.innerText = FocusTimer.mode === 'REST' ? 'Gentle Rest & Recharge' : 'Ready to focus';
