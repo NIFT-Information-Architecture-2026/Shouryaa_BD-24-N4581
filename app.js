@@ -7984,70 +7984,76 @@ function initDeepFocus() {
       const h = height || 800;
       const immersive = motionMode === 'immersive';
 
-      const trickleCount = immersive ? 15 : 8;
+      const trickleCount = immersive ? 24 : 14;
       rainDrops = Array.from({ length: trickleCount }, () => ({
         x: rand(0, w),
-        y: rand(-h * 0.2, h),
-        vy: rand(14, immersive ? 32 : 24),
-        vx: rand(-1.5, 2.5),
-        r: rand(1.6, 3.1),
-        trail: rand(18, immersive ? 48 : 34),
-        alpha: rand(0.16, immersive ? 0.3 : 0.24),
+        y: rand(-h * 0.25, h),
+        vy: rand(26, immersive ? 56 : 42),
+        vx: rand(-2, 3),
+        r: rand(2.1, immersive ? 4.1 : 3.4),
+        trail: rand(36, immersive ? 88 : 64),
+        alpha: rand(0.28, immersive ? 0.52 : 0.40),
         wobblePhase: rand(0, Math.PI * 2)
       }));
 
-      const beadCount = immersive ? 34 : 18;
+      const beadCount = immersive ? 56 : 32;
       glassBeads = Array.from({ length: beadCount }, () => ({
         x: rand(0, w),
         y: rand(0, h),
-        r: rand(1.1, 2.5),
-        vy: rand(1.2, 3.8),
-        alpha: rand(0.1, immersive ? 0.22 : 0.16),
+        r: rand(1.4, 2.9),
+        vy: rand(2.5, immersive ? 7.5 : 5.2),
+        alpha: rand(0.18, immersive ? 0.36 : 0.28),
         pulse: rand(0, Math.PI * 2)
       }));
 
-      const fogCount = immersive ? 7 : 4;
+      const fogCount = immersive ? 11 : 7;
       fogBanks = Array.from({ length: fogCount }, (_, i) => ({
         x: rand(0, w),
-        y: rand(h * 0.42, h * 0.92),
-        rx: rand(w * 0.22, w * 0.42),
-        ry: rand(h * 0.09, h * 0.17),
-        vx: (i % 2 === 0 ? 1 : -1) * rand(4, immersive ? 10 : 7),
-        alpha: rand(0.024, immersive ? 0.048 : 0.036),
+        y: rand(h * 0.38, h * 0.90),
+        rx: rand(w * 0.22, w * 0.44),
+        ry: rand(h * 0.08, h * 0.16),
+        vx: (i % 2 === 0 ? 1 : -1) * rand(8, immersive ? 18 : 13),
+        alpha: rand(0.055, immersive ? 0.125 : 0.088),
         phase: rand(0, Math.PI * 2)
       }));
 
-      const leafCount = immersive ? 18 : 9;
+      const leafCount = immersive ? 28 : 16;
       forestLeaves = Array.from({ length: leafCount }, () => ({
         x: rand(0, w),
         y: rand(0, h),
-        vx: rand(6, 15),
-        vy: rand(4, 11),
-        size: rand(2.5, 5.2),
+        vx: rand(10, immersive ? 24 : 18),
+        vy: rand(5, 13),
+        size: rand(3.2, 6.4),
         angle: rand(0, Math.PI * 2),
-        spin: rand(-0.6, 0.6),
+        spin: rand(-0.9, 0.9),
+        pitch: rand(0, Math.PI * 2),
+        pitchSpeed: rand(1.1, 2.2),
         swayPhase: rand(0, Math.PI * 2),
-        alpha: rand(0.14, immersive ? 0.28 : 0.2)
+        alpha: rand(0.24, immersive ? 0.44 : 0.34)
       }));
 
-      const rippleCount = immersive ? 18 : 10;
-      waterRipples = Array.from({ length: rippleCount }, () => ({
-        x: rand(w * 0.08, w * 0.92),
-        y: rand(h * 0.56, h * 0.96),
+      const rippleCount = immersive ? 26 : 16;
+      waterRipples = Array.from({ length: rippleCount }, (_, idx) => ({
+        isReflectionBand: idx < (immersive ? 12 : 7),
+        x: rand(w * 0.06, w * 0.94),
+        y: rand(h * 0.51, h * 0.96),
         age: rand(0, 1),
-        duration: rand(5.5, 9.5),
-        maxRx: rand(26, immersive ? 70 : 54),
-        alpha: rand(0.12, immersive ? 0.22 : 0.16)
+        duration: rand(4.5, 8.2),
+        maxRx: rand(32, immersive ? 92 : 68),
+        bandWidth: rand(42, immersive ? 130 : 95),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(0.6, 1.4),
+        alpha: rand(0.18, immersive ? 0.34 : 0.26)
       }));
 
-      const dustCount = immersive ? 42 : 22;
+      const dustCount = immersive ? 72 : 42;
       dustMotes = Array.from({ length: dustCount }, () => ({
-        x: rand(0, w),
-        y: rand(0, h),
-        vx: rand(-3.5, 4.5),
-        vy: rand(-5.5, -1.5),
-        r: rand(0.9, 2.1),
-        alpha: rand(0.12, immersive ? 0.3 : 0.22),
+        x: rand(w * 0.05, w * 0.88),
+        y: rand(h * 0.08, h * 0.94),
+        vx: rand(-4, 7),
+        vy: rand(-8, -2.5),
+        r: rand(1.1, immersive ? 2.7 : 2.2),
+        alpha: rand(0.22, immersive ? 0.48 : 0.36),
         twinkle: rand(0, Math.PI * 2)
       }));
     }
@@ -8060,40 +8066,58 @@ function initDeepFocus() {
     function drawRainyWindow(dt) {
       glassBeads.forEach(b => {
         b.y += b.vy * dt;
-        b.pulse += dt * 0.9;
+        b.pulse += dt * 1.1;
         if (b.y > height + 10) {
           b.y = -8;
           b.x = rand(0, width);
         }
         const a = b.alpha * (0.75 + 0.25 * Math.sin(b.pulse));
-        ctx.fillStyle = `rgba(210, 228, 244, ${a.toFixed(3)})`;
+        ctx.fillStyle = `rgba(218, 236, 228, ${(a * 0.72).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp lower water meniscus glint
+        ctx.fillStyle = `rgba(255, 255, 255, ${(a * 1.15).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.22, b.y + b.r * 0.34, Math.max(0.6, b.r * 0.36), 0, Math.PI * 2);
         ctx.fill();
       });
 
       rainDrops.forEach(d => {
-        d.wobblePhase += dt * 1.4;
+        d.wobblePhase += dt * 2.1;
         d.y += d.vy * dt;
-        d.x += (d.vx + Math.sin(d.wobblePhase) * 3.5) * dt;
-        if (d.y - d.trail > height + 20) {
-          d.y = rand(-40, -10);
+        d.x += (d.vx + Math.sin(d.wobblePhase) * 5.2) * dt;
+        if (d.y - d.trail > height + 24) {
+          d.y = rand(-50, -10);
           d.x = rand(0, width);
         }
         const grad = ctx.createLinearGradient(d.x, d.y - d.trail, d.x, d.y);
-        grad.addColorStop(0, 'rgba(215, 232, 246, 0)');
-        grad.addColorStop(1, `rgba(220, 236, 248, ${(d.alpha * 0.55).toFixed(3)})`);
+        grad.addColorStop(0, 'rgba(225, 240, 232, 0)');
+        grad.addColorStop(0.65, `rgba(225, 240, 232, ${(d.alpha * 0.36).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(240, 250, 245, ${(d.alpha * 0.78).toFixed(3)})`);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = Math.max(0.9, d.r * 0.55);
+        ctx.lineWidth = Math.max(1.1, d.r * 0.62);
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(d.x - d.vx * 0.25, d.y - d.trail);
+        ctx.moveTo(d.x - d.vx * 0.35, d.y - d.trail);
         ctx.lineTo(d.x, d.y);
         ctx.stroke();
 
-        ctx.fillStyle = `rgba(232, 244, 255, ${d.alpha.toFixed(3)})`;
+        // Soft dark refracted top edge + glassy pearl bead
+        ctx.fillStyle = `rgba(18, 36, 28, ${(d.alpha * 0.45).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.arc(d.x, d.y - d.r * 0.18, d.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(226, 244, 236, ${d.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, d.alpha * 1.35).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x - d.r * 0.25, d.y + d.r * 0.32, Math.max(0.7, d.r * 0.38), 0, Math.PI * 2);
         ctx.fill();
       });
     }
@@ -8101,18 +8125,18 @@ function initDeepFocus() {
     function drawForestRetreat(dt) {
       fogBanks.forEach(f => {
         f.x += f.vx * dt;
-        f.phase += dt * 0.35;
+        f.phase += dt * 0.45;
         if (f.x - f.rx > width) f.x = -f.rx;
         if (f.x + f.rx < 0) f.x = width + f.rx;
 
-        const a = f.alpha * (0.8 + 0.2 * Math.sin(f.phase));
+        const a = f.alpha * (0.78 + 0.22 * Math.sin(f.phase));
         ctx.save();
         ctx.translate(f.x, f.y);
         ctx.scale(1, f.ry / f.rx);
         const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, f.rx);
-        grad.addColorStop(0, `rgba(196, 224, 204, ${a.toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(176, 210, 186, ${(a * 0.45).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(176, 210, 186, 0)');
+        grad.addColorStop(0, `rgba(210, 232, 214, ${a.toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(190, 218, 196, ${(a * 0.52).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(180, 212, 186, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(0, 0, f.rx, 0, Math.PI * 2);
@@ -8121,84 +8145,140 @@ function initDeepFocus() {
       });
 
       forestLeaves.forEach(l => {
-        l.swayPhase += dt * 1.15;
-        l.x += (l.vx + Math.sin(l.swayPhase) * 8) * dt;
-        l.y += (l.vy + Math.cos(l.swayPhase * 0.7) * 3) * dt;
+        l.swayPhase += dt * 1.45;
+        l.pitch += l.pitchSpeed * dt;
+        l.x += (l.vx + Math.sin(l.swayPhase) * 14) * dt;
+        l.y += (l.vy + Math.cos(l.swayPhase * 0.8) * 5) * dt;
         l.angle += l.spin * dt;
-        if (l.x > width + 20) l.x = -16;
-        if (l.y > height + 20) {
-          l.y = -12;
+        if (l.x > width + 24) l.x = -18;
+        if (l.y > height + 24) {
+          l.y = -14;
           l.x = rand(0, width);
         }
+        const tiltScale = 0.35 + 0.65 * Math.abs(Math.cos(l.pitch));
         ctx.save();
         ctx.translate(l.x, l.y);
         ctx.rotate(l.angle);
-        ctx.fillStyle = `rgba(172, 214, 174, ${l.alpha.toFixed(3)})`;
+        ctx.scale(1, tiltScale);
+        ctx.fillStyle = `rgba(182, 224, 176, ${l.alpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.ellipse(0, 0, l.size, l.size * 0.42, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, l.size, l.size * 0.44, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
     }
 
     function drawStillWaters(dt) {
-      // Gentle mountain-valley mist along the distant cove horizon
-      const mistA = (motionMode === 'immersive' ? 0.042 : 0.028) * (0.85 + 0.15 * Math.sin(clock * 0.4));
-      const mistX = width * 0.5 + Math.sin(clock * 0.15) * (width * 0.08);
-      const mistGrad = ctx.createRadialGradient(mistX, height * 0.49, 10, mistX, height * 0.49, width * 0.36);
-      mistGrad.addColorStop(0, `rgba(218, 232, 236, ${mistA.toFixed(3)})`);
-      mistGrad.addColorStop(1, 'rgba(218, 232, 236, 0)');
+      // Gentle mountain-valley mist drifting slowly above the distant shoreline
+      const immersive = motionMode === 'immersive';
+      const mistA = (immersive ? 0.085 : 0.058) * (0.82 + 0.18 * Math.sin(clock * 0.45));
+      const mistX = width * 0.5 + Math.sin(clock * 0.18) * (width * 0.12);
+      const mistGrad = ctx.createRadialGradient(mistX, height * 0.48, 12, mistX, height * 0.48, width * 0.42);
+      mistGrad.addColorStop(0, `rgba(222, 236, 240, ${mistA.toFixed(3)})`);
+      mistGrad.addColorStop(1, 'rgba(222, 236, 240, 0)');
       ctx.fillStyle = mistGrad;
-      ctx.fillRect(0, height * 0.32, width, height * 0.32);
+      ctx.fillRect(0, height * 0.34, width, height * 0.3);
 
-      // Subtle expanding water ripples across the lake surface (lower 45%)
+      // Moving lake surface reflections & gentle expanding ripples (lower 50%)
       waterRipples.forEach(rp => {
+        if (rp.isReflectionBand) {
+          rp.phase += dt * rp.speed;
+          const swayX = rp.x + Math.sin(rp.phase) * 18;
+          const shimmerA = rp.alpha * 0.55 * (0.6 + 0.4 * Math.sin(rp.phase * 1.4));
+          const bGrad = ctx.createLinearGradient(swayX - rp.bandWidth, rp.y, swayX + rp.bandWidth, rp.y);
+          bGrad.addColorStop(0, 'rgba(210, 235, 242, 0)');
+          bGrad.addColorStop(0.5, `rgba(218, 240, 245, ${shimmerA.toFixed(3)})`);
+          bGrad.addColorStop(1, 'rgba(210, 235, 242, 0)');
+          ctx.strokeStyle = bGrad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(swayX - rp.bandWidth, rp.y);
+          ctx.lineTo(swayX + rp.bandWidth, rp.y);
+          ctx.stroke();
+          return;
+        }
+
         rp.age += dt / rp.duration;
         if (rp.age >= 1) {
           rp.age = 0;
           rp.x = rand(width * 0.08, width * 0.92);
-          rp.y = rand(height * 0.56, height * 0.96);
+          rp.y = rand(height * 0.52, height * 0.95);
         }
         const progress = rp.age;
         const fade = Math.sin(progress * Math.PI);
-        const rx = 8 + progress * rp.maxRx;
+        const rx = 10 + progress * rp.maxRx;
         const ry = rx * 0.16;
-        ctx.strokeStyle = `rgba(205, 232, 238, ${(rp.alpha * fade).toFixed(3)})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(218, 240, 246, ${(rp.alpha * fade).toFixed(3)})`;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.ellipse(rp.x, rp.y, rx, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
+
+        if (progress > 0.22) {
+          const rx2 = rx * 0.65;
+          const ry2 = rx2 * 0.16;
+          ctx.strokeStyle = `rgba(218, 240, 246, ${(rp.alpha * 0.55 * fade).toFixed(3)})`;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rx2, ry2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       });
     }
 
     function drawQuietLibrary(dt) {
-      // Subtle warm candlelight ambient breathing on the left desk area
-      const flicker = 0.032 + 0.012 * Math.sin(clock * 2.1) + 0.006 * Math.cos(clock * 3.7);
-      const cx = width * 0.18;
-      const cy = height * 0.58;
-      const cGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(140, width * 0.22));
-      cGrad.addColorStop(0, `rgba(255, 196, 110, ${(flicker * (motionMode === 'immersive' ? 1.4 : 1)).toFixed(3)})`);
-      cGrad.addColorStop(0.5, `rgba(240, 165, 80, ${(flicker * 0.45).toFixed(3)})`);
-      cGrad.addColorStop(1, 'rgba(240, 165, 80, 0)');
-      ctx.fillStyle = cGrad;
-      ctx.fillRect(0, height * 0.2, width * 0.5, height * 0.8);
+      const immersive = motionMode === 'immersive';
+      // Feathered diagonal golden sunbeam (radial ellipse, zero hard edges) + subtle moving shadows
+      const sway = Math.sin(clock * 0.55) * 0.015 + Math.cos(clock * 0.9) * 0.008;
+      const beamAlpha = (immersive ? 0.11 : 0.075) + sway;
+      ctx.save();
+      ctx.translate(width * 0.30, height * 0.44);
+      ctx.rotate(0.68);
+      ctx.scale(1.0, 0.28);
+      const beamRadius = Math.max(width, height) * 0.58;
+      const beamGrad = ctx.createRadialGradient(0, 0, beamRadius * 0.05, 0, 0, beamRadius);
+      beamGrad.addColorStop(0, `rgba(255, 212, 134, ${beamAlpha.toFixed(3)})`);
+      beamGrad.addColorStop(0.45, `rgba(248, 192, 108, ${(beamAlpha * 0.52).toFixed(3)})`);
+      beamGrad.addColorStop(1, 'rgba(248, 192, 108, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, beamRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
-      // Faint floating sunlit dust particles drifting lazily through library beams
+      // Subtle drifting leaf/window mullion shadow band gliding slowly across the beam
+      ctx.save();
+      const shadowShift = Math.sin(clock * 0.32) * (width * 0.035);
+      const shadowA = immersive ? 0.085 : 0.055;
+      const sGrad = ctx.createRadialGradient(
+        width * 0.34 + shadowShift,
+        height * 0.44 + Math.cos(clock * 0.28) * 14,
+        10,
+        width * 0.34 + shadowShift,
+        height * 0.44,
+        width * 0.16
+      );
+      sGrad.addColorStop(0, `rgba(10, 7, 4, ${shadowA.toFixed(3)})`);
+      sGrad.addColorStop(1, 'rgba(10, 7, 4, 0)');
+      ctx.fillStyle = sGrad;
+      ctx.beginPath();
+      ctx.arc(width * 0.34 + shadowShift, height * 0.44, width * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Floating warm golden dust particles swirling gently through window light & book glow
       dustMotes.forEach(m => {
-        m.twinkle += dt * 1.1;
-        m.x += (m.vx + Math.sin(m.twinkle * 0.8) * 1.8) * dt;
+        m.twinkle += dt * 1.4;
+        m.x += (m.vx + Math.sin(m.twinkle * 0.85) * 3.5) * dt;
         m.y += m.vy * dt;
         if (m.y < -8) {
           m.y = height + 8;
-          m.x = rand(0, width);
+          m.x = rand(width * 0.05, width * 0.88);
         }
         if (m.x < -8) m.x = width + 8;
         if (m.x > width + 8) m.x = -8;
-        const a = m.alpha * (0.65 + 0.35 * Math.sin(m.twinkle));
-        const inWarmSide = m.x < width * 0.52;
-        ctx.fillStyle = inWarmSide
-          ? `rgba(255, 224, 170, ${a.toFixed(3)})`
-          : `rgba(220, 232, 236, ${(a * 0.85).toFixed(3)})`;
+        const a = m.alpha * (0.58 + 0.42 * Math.sin(m.twinkle));
+        ctx.fillStyle = `rgba(255, 224, 162, ${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
