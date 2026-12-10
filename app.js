@@ -2635,13 +2635,14 @@ class SoundscapeEngine {
       const now = ctx.currentTime;
       const dest = this.getDestination();
 
-      // Warm damped wooden body thump
+      // Warm damped wooden body thump with tiny organic pitch variation
+      const basePitch = 176 + Math.random() * 18;
       const bodyOsc = ctx.createOscillator();
       const bodyLp = ctx.createBiquadFilter();
       const bodyGain = ctx.createGain();
       bodyOsc.type = 'sine';
-      bodyOsc.frequency.setValueAtTime(185, now);
-      bodyOsc.frequency.exponentialRampToValueAtTime(84, now + 0.022);
+      bodyOsc.frequency.setValueAtTime(basePitch, now);
+      bodyOsc.frequency.exponentialRampToValueAtTime(82, now + 0.022);
       bodyLp.type = 'lowpass';
       bodyLp.frequency.setValueAtTime(680, now);
 
@@ -8505,9 +8506,9 @@ function initDeepFocus() {
     });
   }
 
-  // Deep Focus Realistic Background Image Environments (Independent of Board Themes)
+  // Deep Focus Realistic Background Image Environments (Classic Chalkboard uses native theme board)
   const FOCUS_BG_ASSETS = {
-    'classic-chalkboard': 'assets/backgrounds/classic-chalkboard.jpg',
+    'classic-chalkboard': null,
     'rainy-window': 'assets/backgrounds/rainy-window.jpg',
     'forest-retreat': 'assets/backgrounds/forest-retreat.jpg',
     'still-waters': 'assets/backgrounds/still-waters.jpg',
@@ -8520,19 +8521,16 @@ function initDeepFocus() {
   const focusBgLayerB = document.getElementById('focus-bg-layer-b');
   const focusBgButtons = document.querySelectorAll('.focus-bg-option-btn');
   let activeBgLayer = 'a';
-  let currentLoadedBgUrl = FOCUS_BG_ASSETS['classic-chalkboard'];
+  let currentLoadedBgUrl = null;
 
   // Gently preload local atmosphere images for seamless transitions
-  [...Object.values(FOCUS_BG_ASSETS), 'assets/backgrounds/classic-whiteboard.jpg'].forEach((src) => {
+  Object.values(FOCUS_BG_ASSETS).filter(Boolean).forEach((src) => {
     const img = new Image();
     img.src = src;
   });
 
   function getResolvedFocusBgUrl(bgKey) {
-    if (bgKey === 'classic-chalkboard' && document.body.classList.contains('theme-parchment-cream')) {
-      return 'assets/backgrounds/classic-whiteboard.jpg';
-    }
-    return FOCUS_BG_ASSETS[bgKey] || FOCUS_BG_ASSETS['classic-chalkboard'];
+    return FOCUS_BG_ASSETS[bgKey] || null;
   }
 
   function applyFocusBackground(bgKey) {
@@ -8542,7 +8540,11 @@ function initDeepFocus() {
     document.body.setAttribute('data-focus-bg', safeBg);
 
     const targetUrl = getResolvedFocusBgUrl(safeBg);
-    if (focusBgLayerA && focusBgLayerB && targetUrl !== currentLoadedBgUrl) {
+    if (!targetUrl) {
+      if (focusBgLayerA) focusBgLayerA.classList.remove('is-active');
+      if (focusBgLayerB) focusBgLayerB.classList.remove('is-active');
+      currentLoadedBgUrl = null;
+    } else if (focusBgLayerA && focusBgLayerB && targetUrl !== currentLoadedBgUrl) {
       const incoming = activeBgLayer === 'a' ? focusBgLayerB : focusBgLayerA;
       const outgoing = activeBgLayer === 'a' ? focusBgLayerA : focusBgLayerB;
       incoming.style.backgroundImage = `url('${targetUrl}')`;
@@ -8552,7 +8554,7 @@ function initDeepFocus() {
       outgoing.classList.remove('is-active');
       activeBgLayer = activeBgLayer === 'a' ? 'b' : 'a';
       currentLoadedBgUrl = targetUrl;
-    } else if (focusBgLayerA && !focusBgLayerA.style.backgroundImage) {
+    } else if (focusBgLayerA && targetUrl) {
       focusBgLayerA.style.backgroundImage = `url('${targetUrl}')`;
       focusBgLayerA.classList.add('is-active');
       currentLoadedBgUrl = targetUrl;
@@ -8604,6 +8606,8 @@ function initDeepFocus() {
     let glassBeads = [];
     let fogBanks = [];
     let forestLeaves = [];
+    let fernFronds = [];
+    let forestSpores = [];
     let waterRipples = [];
     let dustMotes = [];
 
@@ -8662,19 +8666,40 @@ function initDeepFocus() {
         phase: rand(0, Math.PI * 2)
       }));
 
-      const leafCount = immersive ? 28 : 16;
+      const leafCount = immersive ? 20 : 12;
       forestLeaves = Array.from({ length: leafCount }, () => ({
         x: rand(0, w),
         y: rand(0, h),
-        vx: rand(10, immersive ? 24 : 18),
-        vy: rand(5, 13),
-        size: rand(3.2, 6.4),
+        vx: rand(8, immersive ? 20 : 15),
+        vy: rand(4, 11),
+        size: rand(3.0, 5.8),
         angle: rand(0, Math.PI * 2),
-        spin: rand(-0.9, 0.9),
+        spin: rand(-0.75, 0.75),
         pitch: rand(0, Math.PI * 2),
-        pitchSpeed: rand(1.1, 2.2),
+        pitchSpeed: rand(1.0, 1.9),
         swayPhase: rand(0, Math.PI * 2),
-        alpha: rand(0.24, immersive ? 0.44 : 0.34)
+        alpha: rand(0.20, immersive ? 0.36 : 0.28)
+      }));
+
+      // Anchored lower-edge woodland fern fronds swaying gently in breeze (camera stationary)
+      fernFronds = [
+        { side: 'left', xFrac: 0.03, yFrac: 1.02, lenFrac: 0.26, baseAngle: -0.95, amp: 0.055, speed: 0.55, phase: 0.2, alpha: 0.28 },
+        { side: 'left', xFrac: 0.09, yFrac: 1.03, lenFrac: 0.21, baseAngle: -1.18, amp: 0.048, speed: 0.68, phase: 1.4, alpha: 0.24 },
+        { side: 'left', xFrac: 0.16, yFrac: 1.02, lenFrac: 0.16, baseAngle: -1.32, amp: 0.042, speed: 0.62, phase: 2.6, alpha: 0.20 },
+        { side: 'right', xFrac: 0.97, yFrac: 1.02, lenFrac: 0.27, baseAngle: -2.18, amp: 0.055, speed: 0.58, phase: 0.8, alpha: 0.28 },
+        { side: 'right', xFrac: 0.90, yFrac: 1.03, lenFrac: 0.22, baseAngle: -1.96, amp: 0.048, speed: 0.71, phase: 2.1, alpha: 0.24 },
+        { side: 'right', xFrac: 0.83, yFrac: 1.02, lenFrac: 0.17, baseAngle: -1.80, amp: 0.040, speed: 0.64, phase: 3.3, alpha: 0.20 }
+      ];
+
+      const sporeCount = immersive ? 56 : 34;
+      forestSpores = Array.from({ length: sporeCount }, () => ({
+        x: rand(w * 0.14, w * 0.86),
+        y: rand(h * 0.12, h * 0.92),
+        vx: rand(-3.5, 4.5),
+        vy: rand(-7.5, -2.0),
+        r: rand(1.1, immersive ? 2.5 : 2.1),
+        alpha: rand(0.20, immersive ? 0.44 : 0.34),
+        twinkle: rand(0, Math.PI * 2)
       }));
 
       const rippleCount = immersive ? 26 : 16;
@@ -8768,20 +8793,24 @@ function initDeepFocus() {
     }
 
     function drawForestRetreat(dt) {
+      const immersive = motionMode === 'immersive';
+      const motionBoost = immersive ? 1.35 : 1.0;
+
+      // 1. Drifting layered woodland fog along trail & tree canopy
       fogBanks.forEach(f => {
         f.x += f.vx * dt;
-        f.phase += dt * 0.45;
+        f.phase += dt * 0.42;
         if (f.x - f.rx > width) f.x = -f.rx;
         if (f.x + f.rx < 0) f.x = width + f.rx;
 
-        const a = f.alpha * (0.78 + 0.22 * Math.sin(f.phase));
+        const a = f.alpha * (0.76 + 0.24 * Math.sin(f.phase));
         ctx.save();
         ctx.translate(f.x, f.y);
         ctx.scale(1, f.ry / f.rx);
         const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, f.rx);
-        grad.addColorStop(0, `rgba(210, 232, 214, ${a.toFixed(3)})`);
-        grad.addColorStop(0.5, `rgba(190, 218, 196, ${(a * 0.52).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(180, 212, 186, 0)');
+        grad.addColorStop(0, `rgba(214, 238, 212, ${a.toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(192, 224, 194, ${(a * 0.52).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(180, 214, 184, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(0, 0, f.rx, 0, Math.PI * 2);
@@ -8789,11 +8818,74 @@ function initDeepFocus() {
         ctx.restore();
       });
 
+      // 2. Gentle foreground fern frond movement (stationary root, natural breeze sway)
+      fernFronds.forEach(frond => {
+        const baseX = width * frond.xFrac;
+        const baseY = height * frond.yFrac;
+        const len = Math.min(width, height) * frond.lenFrac;
+        const sway = (Math.sin(clock * frond.speed + frond.phase) * 0.72 + Math.sin(clock * frond.speed * 1.7 + frond.phase) * 0.28) * frond.amp * motionBoost;
+        const angle = frond.baseAngle + sway;
+        const tipX = baseX + Math.cos(angle) * len;
+        const tipY = baseY + Math.sin(angle) * len;
+        const ctrlX = baseX + Math.cos(angle - sway * 0.4) * (len * 0.52);
+        const ctrlY = baseY + Math.sin(angle - sway * 0.4) * (len * 0.52) - len * 0.08;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(22, 54, 28, ${(frond.alpha * 1.1).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+        ctx.stroke();
+
+        const pairs = 11;
+        for (let i = 2; i <= pairs; i++) {
+          const t = i / (pairs + 1);
+          const mt = 1 - t;
+          const sx = mt * mt * baseX + 2 * mt * t * ctrlX + t * t * tipX;
+          const sy = mt * mt * baseY + 2 * mt * t * ctrlY + t * t * tipY;
+          const pinLen = len * 0.16 * (1 - t * 0.65);
+          ctx.fillStyle = `rgba(34, 78, 38, ${frond.alpha.toFixed(3)})`;
+
+          [-1, 1].forEach(dir => {
+            const pAngle = angle + dir * 0.92 + sway * 0.45 * t;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(pAngle);
+            ctx.beginPath();
+            ctx.ellipse(pinLen * 0.5, 0, pinLen * 0.52, pinLen * 0.17, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+        ctx.restore();
+      });
+
+      // 3. Subtle sunlit floating natural forest pollen/mist particles
+      forestSpores.forEach(p => {
+        p.twinkle += dt * 1.35;
+        p.x += (p.vx + Math.sin(p.twinkle * 0.8) * 3.2) * dt;
+        p.y += p.vy * dt;
+        if (p.y < -8) {
+          p.y = height + 8;
+          p.x = rand(width * 0.14, width * 0.86);
+        }
+        if (p.x < -8) p.x = width + 8;
+        if (p.x > width + 8) p.x = -8;
+        const a = p.alpha * (0.55 + 0.45 * Math.sin(p.twinkle));
+        ctx.fillStyle = `rgba(224, 245, 198, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Soft drifting canopy leaves
       forestLeaves.forEach(l => {
-        l.swayPhase += dt * 1.45;
+        l.swayPhase += dt * 1.35;
         l.pitch += l.pitchSpeed * dt;
-        l.x += (l.vx + Math.sin(l.swayPhase) * 14) * dt;
-        l.y += (l.vy + Math.cos(l.swayPhase * 0.8) * 5) * dt;
+        l.x += (l.vx + Math.sin(l.swayPhase) * 12) * dt;
+        l.y += (l.vy + Math.cos(l.swayPhase * 0.8) * 4.5) * dt;
         l.angle += l.spin * dt;
         if (l.x > width + 24) l.x = -18;
         if (l.y > height + 24) {
@@ -8805,7 +8897,7 @@ function initDeepFocus() {
         ctx.translate(l.x, l.y);
         ctx.rotate(l.angle);
         ctx.scale(1, tiltScale);
-        ctx.fillStyle = `rgba(182, 224, 176, ${l.alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(176, 224, 164, ${l.alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.ellipse(0, 0, l.size, l.size * 0.44, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -8814,15 +8906,23 @@ function initDeepFocus() {
     }
 
     function drawStillWaters(dt) {
-      // Gentle mountain-valley mist drifting slowly above the distant shoreline
+      // Gentle mountain-valley mist drifting slowly above the distant shoreline (feathered ellipse, zero hard edges)
       const immersive = motionMode === 'immersive';
       const mistA = (immersive ? 0.085 : 0.058) * (0.82 + 0.18 * Math.sin(clock * 0.45));
       const mistX = width * 0.5 + Math.sin(clock * 0.18) * (width * 0.12);
-      const mistGrad = ctx.createRadialGradient(mistX, height * 0.48, 12, mistX, height * 0.48, width * 0.42);
+      const mistRx = width * 0.44;
+      ctx.save();
+      ctx.translate(mistX, height * 0.48);
+      ctx.scale(1, 0.24);
+      const mistGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, mistRx);
       mistGrad.addColorStop(0, `rgba(222, 236, 240, ${mistA.toFixed(3)})`);
+      mistGrad.addColorStop(0.5, `rgba(222, 236, 240, ${(mistA * 0.45).toFixed(3)})`);
       mistGrad.addColorStop(1, 'rgba(222, 236, 240, 0)');
       ctx.fillStyle = mistGrad;
-      ctx.fillRect(0, height * 0.34, width, height * 0.3);
+      ctx.beginPath();
+      ctx.arc(0, 0, mistRx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       // Moving lake surface reflections & gentle expanding ripples (lower 50%)
       waterRipples.forEach(rp => {
