@@ -2275,7 +2275,14 @@ body.theme-parchment-cream .sidebar-timer-pill.is-paused {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 10px;
+}
+
+.meadow-month-nav-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .month-nav-btn {
@@ -4896,7 +4903,7 @@ body.theme-parchment-cream .focus-popover-panel::after {
 
 #popover-settings {
   width: min(92vw, 430px);
-  max-height: min(76vh, 580px);
+  max-height: min(82vh, 660px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -5034,7 +5041,7 @@ body.theme-parchment-cream #popover-sound .sound-pill.active {
 .popover-settings-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .settings-group {
@@ -8306,8 +8313,8 @@ body.theme-vintage-green .ring-bg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-top: 1px;
 }
 
@@ -8354,9 +8361,9 @@ body.theme-vintage-green .ring-bg {
 .metric-caption {
   font-size: 13.5px;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.3;
 }
 
 /* Row 2: 2 Main Sections Grid (Prominent Tasks 62:38 Botanical) */
@@ -9952,6 +9959,144 @@ body.theme-parchment-cream .slate-next-suggestion-card {
 
 body.theme-parchment-cream .dash-breather-banner {
   background: var(--bg-surface-elevated);
+}
+
+/* Mobile Navigation Controls & Drawer (hidden on desktop) */
+.mobile-nav-toggle-btn,
+.mobile-nav-backdrop {
+  display: none;
+}
+
+.mobile-nav-toggle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-chalk);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-nav-toggle-btn:hover {
+  border-color: var(--chalk-mint);
+  background: var(--bg-hover);
+}
+
+.header-title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.focus-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 860px) {
+  .mobile-nav-toggle-btn {
+    display: inline-flex;
+  }
+  body.focus-maximized .mobile-nav-toggle-btn {
+    display: none !important;
+  }
+  .workspace-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .side-nav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 268px;
+    min-width: 0;
+    max-width: 84vw;
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+    z-index: 320;
+  }
+  body.mobile-nav-open .side-nav {
+    transform: translateX(0);
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+  }
+  body.mobile-nav-open .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 310;
+  }
+  .main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 14px 14px 24px 14px;
+  }
+  .workspace-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  .current-screen-title {
+    font-size: 26px;
+  }
+  .focus-secondary-control-bar {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .focus-control-tab-item {
+    position: static;
+  }
+  .focus-popover-panel,
+  #popover-duration,
+  #popover-sound,
+  #popover-settings {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 380px) !important;
+    max-width: 92vw !important;
+  }
+  .focus-task-pill-selector {
+    min-width: 0;
+    width: min(320px, 88vw);
+  }
+}
+
+@media (max-width: 520px) {
+  .clock-display-wrapper {
+    width: min(290px, 76vw, 36vh) !important;
+    height: min(290px, 76vw, 36vh) !important;
+  }
+  .time-readout {
+    font-size: clamp(46px, 12vw, 62px) !important;
+  }
+  .focus-control-tab {
+    padding: 0 13px;
+    font-size: 13.5px;
+    min-height: 40px;
+    height: 40px;
+  }
+  .focus-top-actions {
+    gap: 6px;
+  }
+  .toggle-sidebar-header-btn,
+  .maximize-focus-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
 }
 
 /* --- 8. Responsive Adjustments --- */

@@ -89,6 +89,9 @@
     <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <path d="M18 6 6 18M6 6l12 12"/>
     </symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+    </symbol>
     <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 6 9 17l-5-5"/>
     </symbol>
@@ -277,6 +280,7 @@
           </div>
         </div>
       </aside>
+      <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
 
       <!-- ================================================================= -->
       <!-- MAIN WORKSPACE CONTAINER                                          -->
@@ -286,8 +290,13 @@
         <!-- TOP HEADER BAR -->
         <header class="workspace-header" id="main-workspace-header">
           <div class="header-left">
-            <h2 class="current-screen-title chalk-font" id="page-title">Dashboard</h2>
-            <span class="current-date-badge" id="live-date-str">Thursday, October 15, 2026</span>
+            <button type="button" class="mobile-nav-toggle-btn" id="btn-mobile-nav-toggle" aria-label="Open navigation menu" aria-expanded="false">
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+            </button>
+            <div class="header-title-group">
+              <h2 class="current-screen-title chalk-font" id="page-title">Dashboard</h2>
+              <span class="current-date-badge" id="live-date-str">Thursday, October 15, 2026</span>
+            </div>
           </div>
           
           <!-- Botanical Growth Badge in Top Right of Header -->
@@ -314,7 +323,7 @@
             <div class="greeting-header-row">
               <div class="greeting-text-block">
                 <h2 class="greeting-title chalk-font">
-                  Your day, at your pace, <span class="editable-user-name" id="display-user-name" title="Click to personalize name">Shouryaa</span>
+                  <span>Your day, at your pace,&nbsp;</span><span class="editable-user-name" id="display-user-name" title="Click to personalize name">Shouryaa</span>
                   <button type="button" class="btn-edit-user-name" id="btn-edit-user-name" title="Change your name" aria-label="Change user name">
                     <svg class="ui-icon" aria-hidden="true"><use href="#icon-pen"></use></svg>
                   </button>
@@ -831,13 +840,15 @@
             <div class="meadow-header">
               <div class="meadow-title-block">
                 <div class="meadow-month-selector">
-                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-prev-month" title="Previous Month" aria-label="Previous Month">
-                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
-                  </button>
+                  <div class="meadow-month-nav-pair">
+                    <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-prev-month" title="Previous Month" aria-label="Previous Month">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+                    </button>
+                    <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-next-month" title="Next Month" aria-label="Next Month">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                  </div>
                   <h3 class="meadow-heading chalk-font" id="current-month-heading">November 2026 — Botanical Wildflower Meadow</h3>
-                  <button type="button" class="chalk-icon-btn month-nav-btn" id="btn-garden-next-month" title="Next Month" aria-label="Next Month">
-                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
-                  </button>
                   <span class="month-status-pill" id="garden-month-status-pill">Active Month</span>
                 </div>
                 <p class="meadow-subtext">Every day's effort blooms a unique multi-layered botanical specimen into your shared landscape.</p>
@@ -1103,6 +1114,9 @@
 
               <!-- Center/Left: Deep Focus Heading -->
               <div class="focus-heading-wrap">
+                <button type="button" class="mobile-nav-toggle-btn" id="btn-focus-mobile-nav-toggle" aria-label="Open navigation menu" aria-expanded="false">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+                </button>
                 <h2 class="focus-screen-heading chalk-font">Deep Focus</h2>
               </div>
 

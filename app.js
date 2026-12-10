@@ -3893,11 +3893,56 @@ function initBrandIdentity() {
   }
 }
 
+function setMobileNavOpen(isOpen) {
+  const open = Boolean(isOpen);
+  document.body.classList.toggle('mobile-nav-open', open);
+  ['btn-mobile-nav-toggle', 'btn-focus-mobile-nav-toggle'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+
 function initNavigation() {
   const navItems = document.querySelectorAll('.nav-item');
   navItems.forEach(btn => {
-    btn.addEventListener('click', () => navigateToSurface(btn.dataset.surface));
+    btn.addEventListener('click', () => {
+      setMobileNavOpen(false);
+      navigateToSurface(btn.dataset.surface);
+    });
   });
+
+  ['btn-mobile-nav-toggle', 'btn-focus-mobile-nav-toggle'].forEach(id => {
+    const toggleBtn = document.getElementById(id);
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        setMobileNavOpen(!document.body.classList.contains('mobile-nav-open'));
+      });
+    }
+  });
+
+  const backdrop = document.getElementById('mobile-nav-backdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', () => setMobileNavOpen(false));
+  }
+
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.innerWidth <= 860) setMobileNavOpen(false);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 860 && document.body.classList.contains('mobile-nav-open')) {
+      setMobileNavOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('mobile-nav-open')) {
+      setMobileNavOpen(false);
+    }
+  });
+
   navigateToSurface(AppState.activeSurface || 'dashboard');
 }
 
@@ -4495,7 +4540,7 @@ function renderDashboard() {
             ${ChalkBotanicals.getBotanicalSVG(4, 88, plant.day, '', plant.name)}
           </div>
           <div class="dash-plant-name">${plant.name}</div>
-          <div class="dash-plant-meta">${plant.tasks} tasks · ${plant.focus}m focus</div>
+          <div class="dash-plant-meta">${plant.tasks} task${plant.tasks === 1 ? '' : 's'} · ${plant.focus}m focus</div>
         `;
         card.addEventListener('click', () => {
           const g = AppState.gardenData[plant.day] || { stage: 4, specimen: plant.name, tasks: plant.tasks, focus: plant.focus };
@@ -6114,7 +6159,7 @@ function renderProgressGarden() {
         ? 'Upcoming plot'
         : (currentStage === 0 && (dayData.tasks || 0) === 0 && (dayData.focus || 0) === 0
           ? 'Quiet rest'
-          : `${dayData.tasks || 0} tasks · ${dayData.focus || 0}m`);
+          : `${dayData.tasks || 0} task${(dayData.tasks || 0) === 1 ? '' : 's'} · ${dayData.focus || 0}m`);
 
       const tile = document.createElement('div');
       tile.className = `calendar-day-tile ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future-tile' : ''} ${isBloom ? 'is-bloom' : ''} ${isRestDay ? 'is-rest-day' : ''}`;
@@ -6175,7 +6220,7 @@ function renderProgressGarden() {
             ${ChalkBotanicals.getBotanicalSVG(4, 88, item.day, '', item.specimen)}
           </div>
           <div class="dash-plant-name">${item.specimen}</div>
-          <div class="dash-plant-meta">${item.tasks} tasks · ${item.focus}m focus</div>
+          <div class="dash-plant-meta">${item.tasks} task${item.tasks === 1 ? '' : 's'} · ${item.focus}m focus</div>
         `;
         card.addEventListener('click', () => {
           AudioEngine.playChalkScratch();
@@ -6806,7 +6851,11 @@ function renderHabitConsistencyGraph() {
     if (isWeekly) {
       showLabel = true;
     } else {
-      showLabel = d.dayNum === 1 || d.dayNum % 5 === 0 || d.isToday || d.dayNum === numDays;
+      const todayDay = days.find(item => item.isToday)?.dayNum;
+      const isNearToday = typeof todayDay === 'number' && !d.isToday && Math.abs(d.dayNum - todayDay) <= 1;
+      const isNearEnd = d.dayNum !== numDays && d.dayNum >= numDays - 1;
+      const isNearStart = d.dayNum !== 1 && d.dayNum <= 2;
+      showLabel = d.isToday || (!isNearToday && !isNearEnd && !isNearStart && (d.dayNum === 1 || d.dayNum === numDays || d.dayNum % 5 === 0));
     }
 
     if (showLabel) {
