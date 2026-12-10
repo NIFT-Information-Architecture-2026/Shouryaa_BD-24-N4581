@@ -9359,20 +9359,25 @@ body.theme-parchment-cream .dash-tasks-stream::-webkit-scrollbar-thumb {
 .dash-breather-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 14px;
-  min-height: 36px;
-  height: 36px;
-  border-radius: 20px;
+  gap: 9px;
+  padding: 10px 18px;
+  min-height: 46px;
+  height: 46px;
+  border-radius: 24px;
   background: var(--bg-surface);
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-size: 17px;
   font-weight: 500;
   border: 1px solid var(--border-chalk);
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: none;
   white-space: nowrap;
+}
+
+.dash-breather-pill-btn .ui-icon {
+  width: 19px;
+  height: 19px;
 }
 
 .dash-breather-pill-btn:hover {
@@ -9866,19 +9871,24 @@ body.theme-parchment-cream .rhythm-ring-percentage {
 .dash-breather-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 14px;
-  min-height: 36px;
-  height: 36px;
+  gap: 9px;
+  padding: 10px 18px;
+  min-height: 46px;
+  height: 46px;
   background: var(--bg-surface);
   color: var(--text-muted);
   border: 1px solid var(--border-chalk);
-  border-radius: 20px;
-  font-size: 13.5px;
+  border-radius: 24px;
+  font-size: 17px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+}
+
+.dash-breather-pill-btn .ui-icon {
+  width: 19px;
+  height: 19px;
 }
 
 .dash-breather-pill-btn:hover {
