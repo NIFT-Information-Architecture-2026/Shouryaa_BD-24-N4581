@@ -4490,7 +4490,7 @@ body.theme-parchment-cream .maximize-focus-btn:hover {
 
 /* 3. Task Anchor Pill Neatly Positioned Above Timer */
 .focus-task-headline-wrap {
-  margin: 0 0 clamp(24px, 3.4vh, 36px) 0;
+  margin: 0 0 clamp(24px, calc(20vh - 99px), 84px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4685,7 +4685,7 @@ body.theme-parchment-cream .time-status-underline {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: clamp(28px, 3.8vh, 40px);
+  margin-top: clamp(28px, calc(20vh - 95px), 88px);
   margin-bottom: 0;
   position: relative;
   z-index: 5;
@@ -5680,7 +5680,7 @@ body.focus-maximized .deep-focus-fullscreen-container {
   height: 100vh !important;
   height: 100dvh !important;
   max-width: 100vw !important;
-  padding: clamp(20px, 3vh, 32px) clamp(24px, 3.5vw, 44px) !important;
+  padding: clamp(14px, 2vh, 24px) clamp(24px, 3.5vw, 44px) !important;
   margin: 0 !important;
   border: none !important;
   background: transparent !important;
@@ -5844,7 +5844,7 @@ body.focus-maximized .maximize-focus-btn:hover {
   box-sizing: border-box;
   min-height: 0;
   overflow: hidden;
-  padding: 16px 0;
+  padding: clamp(6px, 1.2vh, 14px) 0;
 }
 
 body.focus-maximized .focus-body-layout {
@@ -5856,7 +5856,7 @@ body.focus-maximized .focus-body-layout {
   min-height: 0 !important;
   width: 100% !important;
   overflow: hidden !important;
-  padding: clamp(16px, 2.5vh, 28px) 0 !important;
+  padding: clamp(4px, 0.8vh, 10px) 0 !important;
 }
 
 .focus-main-cluster {
@@ -5896,7 +5896,7 @@ body.focus-maximized .focus-main-cluster {
 
 /* Task Header & Task Selector Pill */
 .focus-task-headline-wrap {
-  margin: 0 0 clamp(24px, 3.4vh, 36px) 0;
+  margin: 0 0 clamp(24px, calc(20vh - 99px), 84px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5904,7 +5904,7 @@ body.focus-maximized .focus-main-cluster {
 }
 
 body.focus-maximized .focus-task-headline-wrap {
-  margin: 0 0 clamp(24px, 3.4vh, 40px) 0 !important;
+  margin: 0 0 clamp(14px, calc(16vh - 85px), 80px) 0 !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -6247,7 +6247,7 @@ body.focus-maximized .time-label {
 }
 
 body.focus-maximized .focus-primary-controls-wrap {
-  margin-top: clamp(20px, 2.8vh, 30px) !important;
+  margin-top: clamp(14px, calc(16vh - 85px), 80px) !important;
   margin-bottom: 0 !important;
 }
 
