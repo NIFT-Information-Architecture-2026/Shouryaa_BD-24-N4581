@@ -4502,7 +4502,8 @@ body.theme-parchment-cream .maximize-focus-btn:hover {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  z-index: 10;
+  z-index: 45;
+  position: relative;
   width: 100%;
 }
 
@@ -4510,16 +4511,163 @@ body.theme-parchment-cream .maximize-focus-btn:hover {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: 24px;
-  padding: 8px 20px 8px 16px;
+  padding: 0;
   min-width: 300px;
   max-width: 90vw;
   box-sizing: border-box;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.focus-task-dropdown-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 18px 8px 16px;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.focus-task-trigger-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+.focus-task-chevron-icon {
+  font-size: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.focus-task-dropdown-trigger[aria-expanded="true"] .focus-task-chevron-icon {
+  transform: rotate(180deg);
+  color: var(--chalk-mint);
+}
+
+.focus-task-select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+}
+
+.focus-task-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 100%;
+  width: max-content;
+  max-width: min(92vw, 390px);
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: var(--bg-surface-elevated, #171E1A);
+  border: 1px solid var(--border-chalk);
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 120;
+  box-sizing: border-box;
+  animation: dropdown-fade-down 0.18s ease-out;
+}
+
+.focus-task-dropdown-menu::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes dropdown-fade-down {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.focus-task-option-btn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.focus-task-option-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+.focus-task-option-btn.active {
+  background: rgba(82, 183, 149, 0.16);
+  color: var(--chalk-mint);
+  font-weight: 600;
+}
+
+.focus-task-option-btn.is-done {
+  color: var(--text-muted);
+}
+
+.focus-task-option-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-task-option-check {
+  font-size: 14px;
+  color: var(--chalk-mint);
+  flex-shrink: 0;
+}
+
+body.theme-parchment-cream .focus-task-dropdown-menu {
+  background: #FAF7F0;
+  border-color: rgba(45, 55, 72, 0.16);
+  box-shadow: 0 14px 32px rgba(45, 55, 72, 0.18);
+}
+
+body.theme-parchment-cream .focus-task-option-btn.active {
+  background: rgba(22, 122, 89, 0.12);
 }
 
 .focus-task-pill-selector:hover {
@@ -4853,12 +5001,18 @@ body.theme-parchment-cream .focus-control-tab[aria-expanded="true"] {
   transform: translateX(-50%);
   background: var(--bg-surface-elevated, #171E1A);
   border: 1px solid var(--border-chalk);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
   padding: 14px 16px;
   z-index: 100;
   box-sizing: border-box;
   animation: popover-fade-up 0.2s ease-out;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.focus-popover-panel::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes popover-fade-up {
@@ -4902,11 +5056,42 @@ body.theme-parchment-cream .focus-popover-panel::after {
 }
 
 #popover-settings {
-  width: min(92vw, 430px);
-  max-height: min(82vh, 660px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  width: min(94vw, 456px);
+  padding: 12px 16px;
+  max-height: none;
+  overflow: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#popover-settings::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-height: 680px) {
+  #popover-settings {
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+  }
+}
+
+#popover-settings .popover-header {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+}
+
+#popover-settings .pref-note-text {
+  font-size: 11.5px;
+  line-height: 1.25;
+  margin: 1px 0 0 0;
+}
+
+#popover-settings .focus-bg-option-btn {
+  padding: 5px 8px;
+}
+
+#popover-settings .settings-reset-group .reset-action-btn {
+  padding: 7px 12px;
 }
 
 .popover-header {
@@ -5041,13 +5226,13 @@ body.theme-parchment-cream #popover-sound .sound-pill.active {
 .popover-settings-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .settings-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 /* Focus Atmosphere Image Selector inside Settings Popover */
@@ -5924,11 +6109,10 @@ body.focus-maximized .focus-task-headline-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-chalk);
   border-radius: 24px;
-  padding: 8px 20px;
+  padding: 0;
   width: auto;
   min-width: 300px;
   min-height: 44px;

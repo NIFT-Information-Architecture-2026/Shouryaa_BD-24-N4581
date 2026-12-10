@@ -1138,11 +1138,16 @@
                 
                 <!-- 1. Currently Selected Task Neatly Positioned Above Timer -->
                 <div class="focus-task-headline-wrap" id="focus-task-headline-wrap">
-                  <div class="focus-task-pill-selector" title="Choose task anchor for this focus session">
-                    <svg class="ui-icon focus-task-icon" aria-hidden="true"><use href="#icon-target"></use></svg>
-                    <select id="focus-linked-task-select" class="focus-task-select" aria-label="Task Anchor">
+                  <div class="focus-task-pill-selector" id="focus-task-pill-selector" title="Choose task anchor for this focus session">
+                    <button type="button" class="focus-task-dropdown-trigger" id="focus-task-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="focus-task-dropdown-menu">
+                      <svg class="ui-icon focus-task-icon" aria-hidden="true"><use href="#icon-target"></use></svg>
+                      <span class="focus-task-trigger-label" id="focus-task-trigger-label">Free Mindful Focus</span>
+                      <svg class="ui-icon focus-task-chevron-icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                    </button>
+                    <select id="focus-linked-task-select" class="focus-task-select-native" aria-label="Task Anchor" tabindex="-1" aria-hidden="true">
                       <option value="">Free Mindful Focus</option>
                     </select>
+                    <div class="focus-task-dropdown-menu chalk-card" id="focus-task-dropdown-menu" role="listbox" aria-label="Task Anchor Options" style="display: none;"></div>
                   </div>
                   <h2 class="focus-task-title-text chalk-font" id="focus-task-title-display" style="display: none;">Free Mindful Focus</h2>
                   <p class="focus-calming-whisper chalk-font" id="focus-calming-whisper" style="display: none;">Just this moment.</p>

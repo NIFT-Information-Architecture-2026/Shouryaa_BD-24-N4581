@@ -3853,6 +3853,7 @@ function navigateToSurface(surfaceId, linkedTaskId = null) {
       if (focusSelect) {
         focusSelect.value = FocusTimer.currentTaskId || '';
       }
+      if (typeof syncFocusTaskDropdownUI === 'function') syncFocusTaskDropdownUI();
       const titleDisplay = document.getElementById('focus-task-title-display');
       const badgeDisplay = document.getElementById('focus-task-badge');
       if (FocusTimer.currentTaskId && FocusTimer.currentTaskTitle) {
@@ -7936,6 +7937,7 @@ function openFocusSession(taskId = null) {
     if (titleDisplay) titleDisplay.innerText = FocusTimer.currentTaskTitle;
     if (returnBtnLabel) returnBtnLabel.innerText = 'Return to Slate';
     if (selectEl) selectEl.value = taskId;
+    if (typeof syncFocusTaskDropdownUI === 'function') syncFocusTaskDropdownUI();
   } else {
     FocusTimer.currentTaskTitle = 'Free Mindful Focus';
     FocusTimer.returnTaskId = null;
@@ -7943,6 +7945,7 @@ function openFocusSession(taskId = null) {
     if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
     if (returnBtnLabel) returnBtnLabel.innerText = FocusTimer.returnSurface === 'dashboard' ? 'Return to Dashboard' : 'Return to Slate';
     if (selectEl) selectEl.value = '';
+    if (typeof syncFocusTaskDropdownUI === 'function') syncFocusTaskDropdownUI();
   }
 
   // If timer is not currently running, reset elapsed and set ready
@@ -8274,6 +8277,7 @@ function renderSidebarSummary() {
           FocusTimer.returnTaskId = targetTask.id;
           const select = document.getElementById('focus-linked-task-select');
           if (select) select.value = targetTask.id;
+          if (typeof syncFocusTaskDropdownUI === 'function') syncFocusTaskDropdownUI();
           const titleDisplay = document.getElementById('focus-task-title-display');
           if (titleDisplay) titleDisplay.innerText = targetTask.title;
           renderSidebarSummary();
@@ -9205,8 +9209,43 @@ function initDeepFocus() {
     document.body.classList.toggle('focus-session-active', isActive);
   }
 
-  // Linked Task selector change handler
+  // Linked Task selector change handler + custom curved dropdown interactions
   const focusSelect = document.getElementById('focus-linked-task-select');
+  const taskPillWrap = document.getElementById('focus-task-pill-selector');
+  const taskTriggerBtn = document.getElementById('focus-task-dropdown-trigger');
+  const taskMenu = document.getElementById('focus-task-dropdown-menu');
+
+  function closeFocusTaskMenu() {
+    if (taskMenu) taskMenu.style.display = 'none';
+    if (taskTriggerBtn) taskTriggerBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (taskTriggerBtn && taskMenu) {
+    taskTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = taskMenu.style.display === 'flex';
+      if (isOpen) {
+        closeFocusTaskMenu();
+      } else {
+        populateFocusTaskDropdown();
+        taskMenu.style.display = 'flex';
+        taskTriggerBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (taskMenu.style.display === 'flex' && taskPillWrap && !taskPillWrap.contains(e.target)) {
+        closeFocusTaskMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && taskMenu.style.display === 'flex') {
+        closeFocusTaskMenu();
+      }
+    });
+  }
+
   if (focusSelect) {
     focusSelect.addEventListener('change', () => {
       const selectedId = focusSelect.value;
@@ -9228,6 +9267,8 @@ function initDeepFocus() {
         if (titleDisplay) titleDisplay.innerText = 'Free Mindful Focus';
         showToast('Switched to Free Mindful Focus');
       }
+      syncFocusTaskDropdownUI();
+      closeFocusTaskMenu();
       renderSidebarSummary();
     });
   }
@@ -9703,8 +9744,30 @@ function initDeepFocus() {
   renderSidebarSummary();
 }
 
+function syncFocusTaskDropdownUI() {
+  const select = document.getElementById('focus-linked-task-select');
+  const labelEl = document.getElementById('focus-task-trigger-label');
+  const menu = document.getElementById('focus-task-dropdown-menu');
+  const activeVal = select ? select.value : (FocusTimer.currentTaskId || '');
+
+  if (select && labelEl) {
+    const selectedOpt = select.options[select.selectedIndex];
+    labelEl.innerText = selectedOpt ? selectedOpt.innerText : 'Free Mindful Focus';
+  }
+  if (menu) {
+    menu.querySelectorAll('.focus-task-option-btn').forEach(btn => {
+      const isActive = (btn.dataset.value || '') === activeVal;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      const chk = btn.querySelector('.focus-task-option-check');
+      if (chk) chk.style.display = isActive ? 'inline-block' : 'none';
+    });
+  }
+}
+
 function populateFocusTaskDropdown() {
   const select = document.getElementById('focus-linked-task-select');
+  const menu = document.getElementById('focus-task-dropdown-menu');
   if (!select) return;
 
   const currentVal = FocusTimer.currentTaskId || select.value || '';
@@ -9718,6 +9781,37 @@ function populateFocusTaskDropdown() {
     if (opt.value === currentVal) opt.selected = true;
     select.appendChild(opt);
   });
+
+  if (menu) {
+    menu.innerHTML = '';
+    Array.from(select.options).forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'focus-task-option-btn' + (opt.innerText.endsWith('(Done)') ? ' is-done' : '');
+      btn.dataset.value = opt.value;
+      btn.setAttribute('role', 'option');
+
+      const txt = document.createElement('span');
+      txt.className = 'focus-task-option-text';
+      txt.innerText = opt.innerText;
+
+      const chk = document.createElement('span');
+      chk.className = 'focus-task-option-check';
+      chk.innerHTML = uiIcon('check');
+
+      btn.appendChild(txt);
+      btn.appendChild(chk);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        select.value = opt.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        AudioEngine.playButtonTap();
+      });
+      menu.appendChild(btn);
+    });
+  }
+
+  syncFocusTaskDropdownUI();
 }
 
 // --------------------------------------------------------------------------
